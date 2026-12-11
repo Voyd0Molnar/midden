@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: MPL-2.0
+cmake_minimum_required(VERSION 3.21)
+project(midden VERSION 0.1.0 LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(MIDDEN_BUILD_TESTS "Build the unit tests" ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf Concurrent LinguistTools)
+find_package(KF6SyntaxHighlighting REQUIRED)
+find_package(md4c REQUIRED)
+
+include(cmake/MicroTeX.cmake)
+
+# The vi mode is its own MIT-licensed library, usable outside MIDDEN.
+add_library(midden_vimode STATIC
+    src/vimode/ViMode.cpp src/vimode/ViMode.h)
+target_include_directories(midden_vimode PUBLIC src/vimode)
+target_link_libraries(midden_vimode PUBLIC Qt6::Widgets)
+
+# Everything except main(): shared by the app and the tests.
+add_library(midden_core STATIC
+    src/app/Themes.cpp src/app/Themes.h
+    src/app/MainWindow.cpp src/app/MainWindow.h
+    src/editor/Editor.cpp src/editor/Editor.h
+    src/project/Project.cpp src/project/Project.h
+    src/preview/MarkdownRenderer.cpp src/preview/MarkdownRenderer.h
+    src/preview/MathRenderer.cpp src/preview/MathRenderer.h
+    src/preview/LatexBlocks.cpp src/preview/LatexBlocks.h
+    src/preview/PreviewPanel.cpp src/preview/PreviewPanel.h
+    src/export/Exporter.cpp src/export/Exporter.h
+    src/Tools.cpp src/Tools.h)
+target_include_directories(midden_core PUBLIC src)
+target_link_libraries(midden_core PUBLIC
+    Qt6::Widgets Qt6::Pdf Qt6::Concurrent
+    KF6::SyntaxHighlighting md4c::md4c-html
+    microtex midden_vimode)
+add_dependencies(midden_core microtex_res)
+
+add_executable(midden src/main.cpp)
+target_link_libraries(midden PRIVATE midden_core)
+qt_add_resources(midden midden_resources PREFIX "/" BASE resources FILES resources/themes.json)
+target_compile_definitions(midden PRIVATE MIDDEN_VERSION="${PROJECT_VERSION}")
+
+qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimode
+    TS_FILES translations/midden_pl.ts translations/midden_en.ts translations/midden_ru.ts
+        translations/midden_da.ts translations/midden_zh_CN.ts translations/midden_ja.ts RESOURCE_PREFIX /i18n LUPDATE_OPTIONS -no-obsolete)
+
+if (MIDDEN_BUILD_TESTS)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    enable_testing()
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow)
+        add_executable(${t} tests/${t}.cpp)
+        target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
+        add_test(NAME ${t} COMMAND ${t})
+        set_tests_properties(${t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endforeach ()
+endif ()

@@ -1,0 +1,26 @@
+# MicroTeX (MIT): native LaTeX math rendering through its Qt backend.
+set(MICROTEX_DIR ${PROJECT_SOURCE_DIR}/third_party/microtex)
+
+file(GLOB_RECURSE MICROTEX_SOURCES CONFIGURE_DEPENDS ${MICROTEX_DIR}/src/*.cpp)
+list(FILTER MICROTEX_SOURCES EXCLUDE REGEX "/src/platform/")
+list(FILTER MICROTEX_SOURCES EXCLUDE REGEX "/src/samples/")
+list(APPEND MICROTEX_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/graphic_qt.cpp)
+
+add_library(microtex STATIC ${MICROTEX_SOURCES})
+target_include_directories(microtex PUBLIC ${MICROTEX_DIR}/src)
+target_compile_definitions(microtex PUBLIC BUILD_QT)
+set_target_properties(microtex PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
+if (NOT MSVC)
+    # third-party code: keep our build log readable
+    target_compile_options(microtex PRIVATE -w)
+endif ()
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TINYXML2 REQUIRED IMPORTED_TARGET tinyxml2)
+target_link_libraries(microtex PRIVATE PkgConfig::TINYXML2 Qt6::Gui)
+
+# Fonts and symbol tables MicroTeX loads at runtime.
+set(MICROTEX_RES_DIR ${CMAKE_BINARY_DIR}/microtex-res)
+add_custom_target(microtex_res ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${MICROTEX_DIR}/res ${MICROTEX_RES_DIR}
+    COMMENT "Copying MicroTeX resources")

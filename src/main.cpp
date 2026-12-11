@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: MPL-2.0
+#include "app/MainWindow.h"
+#include "app/Themes.h"
+#include "preview/PreviewPanel.h"
+
+#include <QApplication>
+#include <QCommandLineParser>
+#include <QElapsedTimer>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QTranslator>
+
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
+    QApplication::setApplicationName(QStringLiteral("MIDDEN"));
+    QApplication::setOrganizationName(QStringLiteral("midden"));
+    QApplication::setApplicationVersion(QStringLiteral(MIDDEN_VERSION));
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(QStringLiteral("MIDDEN — a writing environment for the humanities"));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    QCommandLineOption fileOpt(QStringLiteral("file"), QStringLiteral("Text to open in the project."), QStringLiteral("path"));
+    QCommandLineOption shotOpt(QStringLiteral("screenshot"),
+                               QStringLiteral("Render the window to an image and quit (for testing)."),
+                               QStringLiteral("png"));
+    QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("Window size for --screenshot."),
+                               QStringLiteral("WxH"), QStringLiteral("1400x860"));
+    QCommandLineOption viOpt(QStringLiteral("vi"), QStringLiteral("Start with the vi mode on."));
+    QCommandLineOption themeOpt(QStringLiteral("theme"), QStringLiteral("Colour theme to use."), QStringLiteral("name"));
+    QCommandLineOption langOpt(QStringLiteral("lang"), QStringLiteral("Interface language (pl, en, ru, da, zh_CN, ja)."),
+                               QStringLiteral("code"));
+    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt});
+    parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("Project folder to open."));
+    parser.process(app);
+
+    const QString shot = parser.value(shotOpt);
+    QTemporaryDir screenshotSettings;
+    if (!shot.isEmpty()) {
+        // A screenshot run must not touch the user's real settings.
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, screenshotSettings.path());
+    }
+
+    // Language: the user's choice, else the system's; English is the source text.
+    const QString language = parser.isSet(langOpt) ? parser.value(langOpt)
+                                                   : QSettings().value(QStringLiteral("ui/language")).toString();
+    const QLocale locale = language.isEmpty() ? QLocale() : QLocale(language);
+    QLocale::setDefault(locale);
+    QTranslator qtTranslator, appTranslator;
+    if (qtTranslator.load(locale, QStringLiteral("qtbase"), QStringLiteral("_"),
+                          QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        app.installTranslator(&qtTranslator);
+    if (appTranslator.load(locale, QStringLiteral("midden"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        app.installTranslator(&appTranslator);
+
+    const QString theme = parser.isSet(themeOpt) ? parser.value(themeOpt)
+                                                 : QSettings().value(QStringLiteral("view/theme")).toString();
+    if (!theme.isEmpty())
+        Themes::apply(theme);
+
+    MainWindow w;
+    const QStringList args = parser.positionalArguments();
+    if (!args.isEmpty())
+        w.openProject(args.first(), parser.value(fileOpt));
+    else if (shot.isEmpty()) {
+        const QString last = QSettings().value(QStringLiteral("project/last")).toString();
+        if (!last.isEmpty())
+            w.openProject(last, QSettings().value(QStringLiteral("project/lastFile")).toString());
+    }
+    if (parser.isSet(viOpt))
+        w.setViMode(true);
+
+    if (!shot.isEmpty()) {
+        const QStringList wh = parser.value(sizeOpt).split(u'x');
+        w.resize(wh.value(0).toInt(), wh.value(1).toInt());
+        w.show();
+        // Wait for LaTeX blocks to finish (at most 60 s), then capture.
+        auto *timer = new QTimer(&w);
+        auto *elapsed = new QElapsedTimer;
+        elapsed->start();
+        QObject::connect(timer, &QTimer::timeout, &w, [&w, shot, timer, elapsed] {
+            if (w.preview()->hasPendingBlocks() && elapsed->elapsed() < 60000)
+                return;
+            timer->stop();
+            delete elapsed;
+            w.grab().save(shot);
+            QApplication::quit();
+        });
+        QTimer::singleShot(800, &w, [timer] { timer->start(200); });
+        return app.exec();
+    }
+
+    w.show();
+    return app.exec();
+}
