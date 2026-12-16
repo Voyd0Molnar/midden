@@ -159,6 +159,10 @@ private slots:
                  QStringLiteral("Mówiły o dumie^[Zob. [@W03 0:43; @W05 12:01].]. Jak pisze Kant, trzeba."));
         QCOMPARE(Claims::forExport(QStringLiteral("Bez wniosków."), true, evidence, QStringLiteral("Zob.")),
                  QStringLiteral("Bez wniosków."));
+        // A colon that only announced the marker goes with it; one followed by words stays.
+        QCOMPARE(Claims::forExport(QStringLiteral("Stąd wniosek: [[w/a]].\nDalej: [[w/a]] i więcej."), false, evidence,
+                                   QStringLiteral("Zob.")),
+                 QStringLiteral("Stąd wniosek.\nDalej: i więcej."));
 
         // The colour of conclusions differs from links and citations.
         for (const QColor link : {QColor(0x3b, 0x82, 0xf6), QColor(0x88, 0xc0, 0xd0), QColor(0x07, 0x66, 0x78),

@@ -120,9 +120,8 @@ bool History::turnOn(QString *error)
                 *error = lastError();
             return false;
         }
-        Config config;
-        if (git_repository_config(config.out(), m_repo) == 0)
-            git_config_set_string(config, "branch.main.description", tr("Main text").toUtf8().constData());
+        // No description for "main": variants() names it in the language of the moment,
+        // not in the one that was set when the history began.
     }
     Config config;
     if (git_repository_config(config.out(), m_repo) == 0)

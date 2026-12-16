@@ -97,6 +97,10 @@ QString PdfImport::cleanText(const QString &text)
             out += u'j';
         else if (fixTelugu && u == 0x0C1D)
             out += QChar(0x0142); // ł
+        else if (u == 0x0133) // "ij" set as one glyph (przyjmĳmy)
+            out += QStringLiteral("ij");
+        else if (u == 0x0132)
+            out += QStringLiteral("IJ");
         else if (u == 0x01F1)
             out += QStringLiteral("DZ");
         else if (u == 0x01F2)

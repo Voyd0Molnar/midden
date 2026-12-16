@@ -62,6 +62,8 @@ public:
     // Replaces part of a file as one undoable edit in the editor when it is open.
     void applyRestore(const QString &relativePath, qsizetype position, qsizetype length, const QString &text);
     void showHistory();
+    // Exports the open text ("docx", "odt") into the project's export folder, in the background.
+    void exportTo(const QString &format);
     bool openFile(const QString &path);
     bool save();
     void insertQuote(const QString &fragmentId);
@@ -146,7 +148,6 @@ private:
     void newProject();
     void chooseProject();
     void newFile();
-    void exportTo(const QString &format);
     void documentChanged();
     void updateStatus();
     void updateTitle();

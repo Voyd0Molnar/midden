@@ -82,10 +82,16 @@ private slots:
     {
         // What the Junicode font of a Wolne Lektury PDF reports, line by line.
         const QString raw = QString::fromUtf16(u"Ta lektura, podobnie \u0C17ak tysi\u0105ce, \u0C17est dost\u0119pna; fun\uFFFEdac\u0C17\u0119\n"
-                                               u"\uF774\u0C1D\uF775\uF76D. \uF731\uF739\uF735\uF738, \u01F3ie\u0142o, \u01F2ie\u0142o, \uEECAazes, nim\uEECD, \uFB01lozof");
+                                               u"\uF774\u0C1D\uF775\uF76D. \uF731\uF739\uF735\uF738, \u01F3ie\u0142o, \u01F2ie\u0142o, \uEECAazes, nim\uEECD, \uFB01lozof, przyjm\u0133my");
         QCOMPARE(PdfImport::cleanText(raw),
                  QStringLiteral("Ta lektura, podobnie jak tysiące, jest dostępna; fundację\n"
-                                "tłum. 1958, dzieło, Dzieło, frazes, nimfy, filozof"));
+                                "tłum. 1958, dzieło, Dzieło, frazes, nimfy, filozof, przyjmijmy"));
+        // The PDF search sees the page's own characters, so a quote is searched in that form.
+        const QString page = QStringLiteral("Oni dla siebie, dla swo\u0C17e\u0C17\nkorzy\u015Bci, \u0C1Dad");
+        QCOMPARE(SourceLocator::pageForm(page, QStringLiteral("dla swojej korzyści")),
+                 QStringLiteral("dla swo\u0C17e\u0C17\nkorzy\u015Bci"));
+        QCOMPARE(SourceLocator::pageForm(page, QStringLiteral("Ład")), QStringLiteral("\u0C1Dad"));
+        QVERIFY(SourceLocator::pageForm(page, QStringLiteral("nie ma")).isEmpty());
         // Real Telugu stays as it is.
         const QString telugu = QString::fromUtf16(u"\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41");
         QCOMPARE(PdfImport::cleanText(telugu), telugu);

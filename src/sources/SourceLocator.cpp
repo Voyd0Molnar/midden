@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "SourceLocator.h"
+#include "PdfImport.h"
 
+#include <QHash>
 #include <QPdfDocument>
 #include <QPdfSearchModel>
 #include <QRegularExpression>
@@ -32,12 +34,45 @@ QStringList searchPhrases(const QString &quote)
         if (phrase.size() >= 4 && !out.contains(phrase))
             out << phrase;
     };
+    // The whole quotation first, so all of it is marked when it fits on one line.
+    if (words.size() > 5 && words.size() <= 24)
+        add(0, words.size());
     add(0, 5);
     add(0, 3);
     add(qMax<qsizetype>(0, words.size() / 2 - 2), 4);
     add(qMax<qsizetype>(0, words.size() - 4), 4);
     add(0, 2);
     return out;
+}
+
+QString pageForm(const QString &pageText, const QString &phrase)
+{
+    // The cleaned page, with whitespace runs as one space, and for each of its
+    // characters the raw character it came from.
+    const bool otherTelugu = PdfImport::cleanText(pageText).contains(QRegularExpression(QStringLiteral("[\\x{0C00}-\\x{0C7F}]")));
+    QString clean;
+    QList<qsizetype> from;
+    for (qsizetype i = 0; i < pageText.size(); ++i) {
+        const QChar c = pageText.at(i);
+        if (c.isSpace()) {
+            if (!clean.isEmpty() && !clean.endsWith(u' ')) {
+                clean += u' ';
+                from << i;
+            }
+            continue;
+        }
+        const QString one = otherTelugu ? QString(c) : PdfImport::cleanText(QString(c));
+        for (const QChar d : one) {
+            clean += d;
+            from << i;
+        }
+    }
+    const QString wanted = phrase.simplified();
+    const qsizetype at = clean.indexOf(wanted, 0, Qt::CaseInsensitive);
+    if (at < 0 || wanted.isEmpty())
+        return QString();
+    const qsizetype start = from.at(at), end = from.at(at + wanted.size() - 1) + 1;
+    return pageText.mid(start, end - start);
 }
 
 Hit locate(QPdfDocument *pdf, QPdfSearchModel *search, int printedPage, int pageShift, const QString &quote)
@@ -64,15 +99,23 @@ Hit locate(QPdfDocument *pdf, QPdfSearchModel *search, int printedPage, int page
             order << p;
     }
     search->setDocument(pdf);
+    QHash<int, QString> pageTexts;
     for (const QString &phrase : searchPhrases(quote)) {
-        search->setSearchString(phrase);
         for (int p : order) {
+            // Search for the page's own characters, which may differ from the cleaned text.
+            if (!pageTexts.contains(p))
+                pageTexts.insert(p, pdf->getAllText(p).text());
+            QString form = pageForm(pageTexts.value(p), phrase);
+            if (form.isEmpty())
+                form = phrase;
+            if (search->searchString() != form)
+                search->setSearchString(form);
             const QList<QPdfLink> results = search->resultsOnPage(p);
             if (!results.isEmpty()) {
                 hit.pdfPage = p;
                 hit.quoteFound = true;
                 hit.link = results.first();
-                hit.searched = phrase;
+                hit.searched = form;
                 return hit;
             }
         }

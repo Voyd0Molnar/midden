@@ -436,32 +436,32 @@ Shift+drag from one conclusion to another to relate them.</source>
         <translation>未知错误</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="125" />
+        <location filename="../src/history/History.cpp" line="410" />
         <source>Main text</source>
         <translation>主文本</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="130" />
+        <location filename="../src/history/History.cpp" line="129" />
         <source>History started</source>
         <translation>历史开始</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="210" />
+        <location filename="../src/history/History.cpp" line="209" />
         <source>The project has no version history yet.</source>
         <translation>项目还没有版本历史。</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="215" />
+        <location filename="../src/history/History.cpp" line="214" />
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="435" />
+        <location filename="../src/history/History.cpp" line="436" />
         <source>Before the variant %1</source>
         <translation>变体 %1 之前</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="466" />
+        <location filename="../src/history/History.cpp" line="467" />
         <source>Before switching to another variant</source>
         <translation>切换到其他变体之前</translation>
     </message>
@@ -494,32 +494,37 @@ Shift+drag from one conclusion to another to relate them.</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="71" />
+        <location filename="../src/history/HistoryDialog.cpp" line="72" />
+        <source>&amp;Close</source>
+        <translation>关闭(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="73" />
         <source>Take back the whole file</source>
         <translation>恢复整个文件</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="152" />
+        <location filename="../src/history/HistoryDialog.cpp" line="154" />
         <source>No versions of this file yet.</source>
         <translation>此文件还没有版本。</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Remove, as in this version</source>
         <translation>删除，与此版本一致</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Take back this paragraph</source>
         <translation>恢复此段落</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="196" />
+        <location filename="../src/history/HistoryDialog.cpp" line="198" />
         <source>The file is the same now as in this version.</source>
         <translation>文件现在与此版本相同。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/history/HistoryDialog.cpp" line="197" />
+        <location filename="../src/history/HistoryDialog.cpp" line="199" />
         <source>%n paragraph(s) changed since this version. Struck out: words of the version that are gone now; marked: words added since.</source>
         <translation><numerusform>自此版本以来有 %n 个段落发生变化。删除线：此版本中现已删去的文字；高亮：之后新增的文字。</numerusform></translation>
     </message>
@@ -1876,62 +1881,67 @@ Link notes with [[name]] or cite a source with [@key].</source>
         <translation>将此模型用于其用途</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="92" />
+        <source>&amp;Close</source>
+        <translation>关闭(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete model</source>
         <translation>删除模型</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete the %1 model from this computer?</source>
         <translation>从本机删除 %1 模型？</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="168" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
         <source>about %1</source>
         <translation>约 %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="170" />
         <source>installed</source>
         <translation>已安装</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="171" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="172" />
         <source>in use</source>
         <translation>正在使用</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="173" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="174" />
         <source>downloading…</source>
         <translation>正在下载…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="205" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="206" />
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="226" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="227" />
         <source>Downloading %1: %2 of %3</source>
         <translation>正在下载 %1：%2 / %3</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="248" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="249" />
         <source>%1 is ready.</source>
         <translation>%1 已就绪。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download stopped.</source>
         <translation>下载已停止。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download failed: %1</source>
         <translation>下载失败：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="253" />
         <source>Download failed: the file is incomplete. Try again.</source>
         <translation>下载失败：文件不完整。请重试。</translation>
     </message>
@@ -1939,23 +1949,23 @@ Link notes with [[name]] or cite a source with [@key].</source>
 <context>
     <name>PdfImport</name>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="137" />
+        <location filename="../src/sources/PdfImport.cpp" line="188" />
         <source>Cannot open the PDF (damaged or password-protected?)</source>
         <translation>无法打开 PDF（已损坏或受密码保护？）</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="145" />
+        <location filename="../src/sources/PdfImport.cpp" line="196" />
         <source>Import cancelled</source>
         <translation>导入已取消</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="160" />
+        <location filename="../src/sources/PdfImport.cpp" line="211" />
         <source>Page %1: OCR failed: %2</source>
         <translation>第 %1 页：OCR 失败：%2</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="172" />
-        <location filename="../src/sources/PdfImport.cpp" line="178" />
+        <location filename="../src/sources/PdfImport.cpp" line="223" />
+        <location filename="../src/sources/PdfImport.cpp" line="229" />
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
     </message>

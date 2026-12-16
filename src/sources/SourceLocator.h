@@ -24,6 +24,10 @@ struct Hit {
 int pdfPageFor(int printedPage, int pageShift, int pageCount);
 // Short phrases worth searching for: PDF text search does not cross line breaks well.
 QStringList searchPhrases(const QString &quote);
+// The phrase as the page itself stores it: some fonts report letters as other code
+// points (see PdfImport::cleanText), and the PDF search sees only those. Empty when
+// the phrase is not on the page.
+QString pageForm(const QString &pageText, const QString &phrase);
 Hit locate(QPdfDocument *pdf, QPdfSearchModel *search, int printedPage, int pageShift, const QString &quote);
 
 } // namespace SourceLocator

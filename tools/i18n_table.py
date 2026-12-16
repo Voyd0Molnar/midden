@@ -542,6 +542,7 @@ T6 = {
 T.update(T6)
 
 T7 = {
+'&Close': dict(pl='&Zamknij', ru='&Закрыть', da='&Luk', zh_CN='关闭(&C)', ja='閉じる(&C)'),
 '%1 (this variant)': dict(pl='%1 (ten wariant)', ru='%1 (этот вариант)', da='%1 (denne variant)', zh_CN='%1（当前变体）', ja='%1（この版）'),
 '&Keep version history': dict(pl='&Prowadź historię wersji', ru='&Вести историю версий', da='&Før versionshistorik', zh_CN='保留版本历史(&K)', ja='版の履歴を残す(&K)'),
 '&Mark this version…': dict(pl='&Oznacz tę wersję…', ru='&Отметить эту версию…', da='&Mærk denne version…', zh_CN='标记此版本(&M)…', ja='この版に印を付ける(&M)…'),

@@ -130,9 +130,18 @@ QString forExport(const QString &markdown, bool footnotes, const QHash<QString, 
         if (footnotes && !evidence.value(r.id).isEmpty())
             replacement += QStringLiteral("^[%1 [%2].]").arg(see, evidence.value(r.id).join(QStringLiteral("; ")));
         // A bare marker after a word: drop the space before it too.
-        if (r.label.isEmpty())
+        if (r.label.isEmpty()) {
             while (start > 0 && out.at(start - 1) == u' ')
                 --start;
+            // "…jak mówi Kalikles: [[w/x]]." would leave "Kalikles:." behind; the colon
+            // only announced the marker, so it goes too when the sentence ends there.
+            const QChar next = r.end < out.size() ? out.at(r.end) : QChar(u'\n');
+            if (start > 0 && out.at(start - 1) == u':' && QStringLiteral(".,;)!?\n").contains(next)) {
+                --start;
+                while (start > 0 && out.at(start - 1) == u' ')
+                    --start;
+            }
+        }
         out.replace(start, r.end - start, replacement);
     }
     return out;

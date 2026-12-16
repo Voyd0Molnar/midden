@@ -436,32 +436,32 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
         <translation>ukendt fejl</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="125" />
+        <location filename="../src/history/History.cpp" line="410" />
         <source>Main text</source>
         <translation>Hovedtekst</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="130" />
+        <location filename="../src/history/History.cpp" line="129" />
         <source>History started</source>
         <translation>Historikken begyndt</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="210" />
+        <location filename="../src/history/History.cpp" line="209" />
         <source>The project has no version history yet.</source>
         <translation>Projektet har endnu ingen versionshistorik.</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="215" />
+        <location filename="../src/history/History.cpp" line="214" />
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="435" />
+        <location filename="../src/history/History.cpp" line="436" />
         <source>Before the variant %1</source>
         <translation>Før varianten %1</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="466" />
+        <location filename="../src/history/History.cpp" line="467" />
         <source>Before switching to another variant</source>
         <translation>Før skift til en anden variant</translation>
     </message>
@@ -494,32 +494,37 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
         <translation>Fil</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="71" />
+        <location filename="../src/history/HistoryDialog.cpp" line="72" />
+        <source>&amp;Close</source>
+        <translation>&amp;Luk</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="73" />
         <source>Take back the whole file</source>
         <translation>Tag hele filen tilbage</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="152" />
+        <location filename="../src/history/HistoryDialog.cpp" line="154" />
         <source>No versions of this file yet.</source>
         <translation>Denne fil har endnu ingen versioner.</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Remove, as in this version</source>
         <translation>Fjern, som i denne version</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Take back this paragraph</source>
         <translation>Tag dette afsnit tilbage</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="196" />
+        <location filename="../src/history/HistoryDialog.cpp" line="198" />
         <source>The file is the same now as in this version.</source>
         <translation>Filen er nu den samme som i denne version.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/history/HistoryDialog.cpp" line="197" />
+        <location filename="../src/history/HistoryDialog.cpp" line="199" />
         <source>%n paragraph(s) changed since this version. Struck out: words of the version that are gone now; marked: words added since.</source>
         <translation><numerusform>%n afsnit er ændret siden denne version. Gennemstreget: versionens ord, som er væk nu; markeret: ord tilføjet siden.</numerusform><numerusform>%n afsnit er ændret siden denne version. Gennemstreget: versionens ord, som er væk nu; markeret: ord tilføjet siden.</numerusform></translation>
     </message>
@@ -1876,62 +1881,67 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
         <translation>Brug denne model til dens formål</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="92" />
+        <source>&amp;Close</source>
+        <translation>&amp;Luk</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete model</source>
         <translation>Slet model</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete the %1 model from this computer?</source>
         <translation>Slet modellen %1 fra denne computer?</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="168" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
         <source>about %1</source>
         <translation>ca. %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="170" />
         <source>installed</source>
         <translation>installeret</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="171" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="172" />
         <source>in use</source>
         <translation>i brug</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="173" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="174" />
         <source>downloading…</source>
         <translation>henter…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="205" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="206" />
         <source>Cannot write %1</source>
         <translation>Kan ikke skrive %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="226" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="227" />
         <source>Downloading %1: %2 of %3</source>
         <translation>Henter %1: %2 af %3</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="248" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="249" />
         <source>%1 is ready.</source>
         <translation>%1 er klar.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download stopped.</source>
         <translation>Download stoppet.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download failed: %1</source>
         <translation>Download mislykkedes: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="253" />
         <source>Download failed: the file is incomplete. Try again.</source>
         <translation>Download mislykkedes: filen er ufuldstændig. Prøv igen.</translation>
     </message>
@@ -1939,23 +1949,23 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
 <context>
     <name>PdfImport</name>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="137" />
+        <location filename="../src/sources/PdfImport.cpp" line="188" />
         <source>Cannot open the PDF (damaged or password-protected?)</source>
         <translation>Kan ikke åbne PDF'en (beskadiget eller beskyttet med adgangskode?)</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="145" />
+        <location filename="../src/sources/PdfImport.cpp" line="196" />
         <source>Import cancelled</source>
         <translation>Import annulleret</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="160" />
+        <location filename="../src/sources/PdfImport.cpp" line="211" />
         <source>Page %1: OCR failed: %2</source>
         <translation>Side %1: OCR fejlede: %2</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="172" />
-        <location filename="../src/sources/PdfImport.cpp" line="178" />
+        <location filename="../src/sources/PdfImport.cpp" line="223" />
+        <location filename="../src/sources/PdfImport.cpp" line="229" />
         <source>Cannot write %1</source>
         <translation>Kan ikke skrive %1</translation>
     </message>

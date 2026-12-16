@@ -436,32 +436,32 @@ Shift+przeciągnij od jednego wniosku do drugiego, aby je powiązać.</translati
         <translation>nieznany błąd</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="125" />
+        <location filename="../src/history/History.cpp" line="410" />
         <source>Main text</source>
         <translation>Tekst główny</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="130" />
+        <location filename="../src/history/History.cpp" line="129" />
         <source>History started</source>
         <translation>Początek historii</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="210" />
+        <location filename="../src/history/History.cpp" line="209" />
         <source>The project has no version history yet.</source>
         <translation>Projekt nie ma jeszcze historii wersji.</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="215" />
+        <location filename="../src/history/History.cpp" line="214" />
         <source>Version</source>
         <translation>Wersja</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="435" />
+        <location filename="../src/history/History.cpp" line="436" />
         <source>Before the variant %1</source>
         <translation>Przed wariantem %1</translation>
     </message>
     <message>
-        <location filename="../src/history/History.cpp" line="466" />
+        <location filename="../src/history/History.cpp" line="467" />
         <source>Before switching to another variant</source>
         <translation>Przed przejściem do innego wariantu</translation>
     </message>
@@ -494,32 +494,37 @@ Shift+przeciągnij od jednego wniosku do drugiego, aby je powiązać.</translati
         <translation>Plik</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="71" />
+        <location filename="../src/history/HistoryDialog.cpp" line="72" />
+        <source>&amp;Close</source>
+        <translation>&amp;Zamknij</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="73" />
         <source>Take back the whole file</source>
         <translation>Przywróć cały plik</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="152" />
+        <location filename="../src/history/HistoryDialog.cpp" line="154" />
         <source>No versions of this file yet.</source>
         <translation>Ten plik nie ma jeszcze wersji.</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Remove, as in this version</source>
         <translation>Usuń, jak w tej wersji</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <location filename="../src/history/HistoryDialog.cpp" line="192" />
         <source>Take back this paragraph</source>
         <translation>Przywróć ten akapit</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="196" />
+        <location filename="../src/history/HistoryDialog.cpp" line="198" />
         <source>The file is the same now as in this version.</source>
         <translation>Plik jest teraz taki sam jak w tej wersji.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/history/HistoryDialog.cpp" line="197" />
+        <location filename="../src/history/HistoryDialog.cpp" line="199" />
         <source>%n paragraph(s) changed since this version. Struck out: words of the version that are gone now; marked: words added since.</source>
         <translation><numerusform>Od tej wersji zmienił się %n akapit. Przekreślone: słowa wersji, których już nie ma; zaznaczone: słowa dopisane później.</numerusform><numerusform>Od tej wersji zmieniły się %n akapity. Przekreślone: słowa wersji, których już nie ma; zaznaczone: słowa dopisane później.</numerusform><numerusform>Od tej wersji zmieniło się %n akapitów. Przekreślone: słowa wersji, których już nie ma; zaznaczone: słowa dopisane później.</numerusform></translation>
     </message>
@@ -1880,62 +1885,67 @@ Link notes with [[name]] or cite a source with [@key].</source>
         <translation>Używaj tego modelu do jego zastosowania</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="92" />
+        <source>&amp;Close</source>
+        <translation>&amp;Zamknij</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete model</source>
         <translation>Usuń model</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
         <source>Delete the %1 model from this computer?</source>
         <translation>Usunąć model %1 z tego komputera?</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="168" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
         <source>about %1</source>
         <translation>ok. %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="170" />
         <source>installed</source>
         <translation>zainstalowany</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="171" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="172" />
         <source>in use</source>
         <translation>w użyciu</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="173" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="174" />
         <source>downloading…</source>
         <translation>pobieranie…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="205" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="206" />
         <source>Cannot write %1</source>
         <translation>Nie można zapisać %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="226" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="227" />
         <source>Downloading %1: %2 of %3</source>
         <translation>Pobieranie %1: %2 z %3</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="248" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="249" />
         <source>%1 is ready.</source>
         <translation>%1 gotowy.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download stopped.</source>
         <translation>Pobieranie przerwane.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download failed: %1</source>
         <translation>Pobieranie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="253" />
         <source>Download failed: the file is incomplete. Try again.</source>
         <translation>Pobieranie nie powiodło się: plik jest niepełny. Spróbuj ponownie.</translation>
     </message>
@@ -1943,23 +1953,23 @@ Link notes with [[name]] or cite a source with [@key].</source>
 <context>
     <name>PdfImport</name>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="137" />
+        <location filename="../src/sources/PdfImport.cpp" line="188" />
         <source>Cannot open the PDF (damaged or password-protected?)</source>
         <translation>Nie można otworzyć PDF (uszkodzony albo zabezpieczony hasłem?)</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="145" />
+        <location filename="../src/sources/PdfImport.cpp" line="196" />
         <source>Import cancelled</source>
         <translation>Import przerwany</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="160" />
+        <location filename="../src/sources/PdfImport.cpp" line="211" />
         <source>Page %1: OCR failed: %2</source>
         <translation>Strona %1: błąd OCR: %2</translation>
     </message>
     <message>
-        <location filename="../src/sources/PdfImport.cpp" line="172" />
-        <location filename="../src/sources/PdfImport.cpp" line="178" />
+        <location filename="../src/sources/PdfImport.cpp" line="223" />
+        <location filename="../src/sources/PdfImport.cpp" line="229" />
         <source>Cannot write %1</source>
         <translation>Nie można zapisać %1</translation>
     </message>
