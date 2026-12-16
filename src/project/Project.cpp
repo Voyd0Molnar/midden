@@ -25,6 +25,8 @@ bool Project::create(const QString &root, QString *error, QString *firstFile)
             return false;
         }
     }
+    // The working index and real names stay out of version control.
+    ensureIgnored(root, {QStringLiteral(".midden/"), QStringLiteral("private/")});
     if (firstFile)
         *firstFile = draft;
     return true;
@@ -48,6 +50,27 @@ void Project::close() { m_root.clear(); }
 
 QString Project::name() const { return QFileInfo(m_root).fileName(); }
 QString Project::textDir() const { return m_root + QStringLiteral("/text"); }
+void Project::ensureIgnored(const QString &root, const QStringList &patterns)
+{
+    QFile f(root + QStringLiteral("/.gitignore"));
+    QString text;
+    if (f.open(QIODevice::ReadOnly)) {
+        text = QString::fromUtf8(f.readAll());
+        f.close();
+    }
+    const QStringList lines = text.split(u'\n');
+    QString add;
+    for (const QString &p : patterns)
+        if (!lines.contains(p))
+            add += p + u'\n';
+    if (add.isEmpty())
+        return;
+    if (!text.isEmpty() && !text.endsWith(u'\n'))
+        text += u'\n';
+    if (f.open(QIODevice::WriteOnly))
+        f.write((text + add).toUtf8());
+}
+
 QString Project::exportDir() const { return m_root + QStringLiteral("/export"); }
 QString Project::cacheDir() const { return m_root + QStringLiteral("/.midden/latex"); }
 

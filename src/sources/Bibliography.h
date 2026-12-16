@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <QCoreApplication>
+#include <QHash>
+#include <QMap>
+#include <QString>
+#include <QStringList>
+
+// A small BibTeX reader and writer: enough for keys, authors, titles and years.
+// Zotero users point Better BibTeX's auto-export at <project>/bibliography.bib.
+class Bibliography
+{
+    Q_DECLARE_TR_FUNCTIONS(Bibliography)
+public:
+    struct Entry {
+        QString key;
+        QString type; // book, article, ...
+        QMap<QString, QString> fields; // lower-case names, braces removed
+
+        QString field(const QString &name) const { return fields.value(name); }
+        QStringList authorSurnames() const;
+        // "Kowalski 2019", "Kowalski i Nowak 2019", "Kowalski i in. 2019"
+        QString shortLabel(const QString &andWord = QStringLiteral("and"),
+                           const QString &etAl = QStringLiteral("et al.")) const;
+    };
+
+    bool load(const QString &path, QString *error = nullptr);
+    void parse(const QString &text);
+    void clear() { m_entries.clear(); m_order.clear(); }
+
+    QString path() const { return m_path; }
+    bool contains(const QString &key) const { return m_entries.contains(key); }
+    Entry entry(const QString &key) const { return m_entries.value(key); }
+    QStringList keys() const { return m_order; }
+    int size() const { return m_entries.size(); }
+
+    static QString format(const Entry &e);
+    // Appends an entry to the .bib file (created if missing).
+    static bool append(const QString &path, const Entry &e, QString *error = nullptr);
+    // A key in the usual author+year style, made unique against `taken`.
+    static QString suggestKey(const QString &author, const QString &year, const QStringList &taken);
+
+private:
+    QString m_path;
+    QHash<QString, Entry> m_entries;
+    QStringList m_order;
+};

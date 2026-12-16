@@ -34,7 +34,11 @@ int main(int argc, char *argv[])
     QCommandLineOption themeOpt(QStringLiteral("theme"), QStringLiteral("Colour theme to use."), QStringLiteral("name"));
     QCommandLineOption langOpt(QStringLiteral("lang"), QStringLiteral("Interface language (pl, en, ru, da, zh_CN, ja)."),
                                QStringLiteral("code"));
-    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt});
+    QCommandLineOption citationOpt(QStringLiteral("citation"),
+                                   QStringLiteral("Open the n-th citation (from 1) of the text in the source panel."),
+                                   QStringLiteral("n"));
+    QCommandLineOption mapOpt(QStringLiteral("map"), QStringLiteral("Show the map tab (laid out at once)."));
+    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt});
     parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("Project folder to open."));
     parser.process(app);
 
@@ -60,8 +64,13 @@ int main(int argc, char *argv[])
 
     const QString theme = parser.isSet(themeOpt) ? parser.value(themeOpt)
                                                  : QSettings().value(QStringLiteral("view/theme")).toString();
-    if (!theme.isEmpty())
-        Themes::apply(theme);
+    Themes::apply(theme); // the system palette when empty; the rounded look in any case
+    // The offscreen platform has no desktop font settings; screenshots get a usual UI font.
+    if (!shot.isEmpty() && QGuiApplication::platformName() == QLatin1String("offscreen")) {
+        QFont f(QStringLiteral("Noto Sans"));
+        f.setPointSizeF(10);
+        QApplication::setFont(f);
+    }
 
     MainWindow w;
     const QStringList args = parser.positionalArguments();
@@ -74,11 +83,15 @@ int main(int argc, char *argv[])
     }
     if (parser.isSet(viOpt))
         w.setViMode(true);
+    if (parser.isSet(citationOpt))
+        w.openNthCitation(parser.value(citationOpt).toInt() - 1);
 
     if (!shot.isEmpty()) {
         const QStringList wh = parser.value(sizeOpt).split(u'x');
         w.resize(wh.value(0).toInt(), wh.value(1).toInt());
         w.show();
+        if (parser.isSet(mapOpt))
+            w.showMap(true);
         // Wait for LaTeX blocks to finish (at most 60 s), then capture.
         auto *timer = new QTimer(&w);
         auto *elapsed = new QElapsedTimer;

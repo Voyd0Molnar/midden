@@ -2,10 +2,13 @@
 #include "Exporter.h"
 
 #include "Tools.h"
+#include "map/LinkGraph.h"
+#include "sources/Citations.h"
 #include "preview/LatexBlocks.h"
 #include "project/Project.h"
 
 #include <QDir>
+#include <QHash>
 #include <QFile>
 #include <QFileInfo>
 #include <QPdfDocument>
@@ -40,8 +43,103 @@ QString Exporter::escapePlainText(const QString &text)
     return out;
 }
 
+QString Exporter::resolveInterviewCitations(const QString &markdown, const QHash<QString, QString> &interviews)
+{
+    if (interviews.isEmpty() || !markdown.contains(u'@'))
+        return markdown;
+    QString out = markdown;
+    const QList<Citations::Citation> all = Citations::parse(markdown);
+    for (qsizetype n = all.size() - 1; n >= 0; --n) {
+        const Citations::Citation &c = all.at(n);
+        QStringList spoken, written;
+        for (const Citations::Item &item : c.items) {
+            if (interviews.contains(item.key)) {
+                const QString name = interviews.value(item.key).isEmpty() ? item.key : interviews.value(item.key);
+                QString part = item.locator.isEmpty() ? name : name + QStringLiteral(", ") + item.locator.trimmed();
+                if (!item.prefix.isEmpty())
+                    part = item.prefix + u' ' + part;
+                spoken << part;
+            } else {
+                QString part = u'@' + item.key;
+                if (!item.locator.isEmpty())
+                    part += QStringLiteral(", ") + item.locator.trimmed();
+                if (!item.prefix.isEmpty())
+                    part = item.prefix + u' ' + part;
+                written << part;
+            }
+        }
+        if (spoken.isEmpty())
+            continue;
+        QString replacement;
+        if (!written.isEmpty())
+            replacement = u'[' + written.join(QStringLiteral("; ")) + QStringLiteral("] ");
+        replacement += u'(' + spoken.join(QStringLiteral("; ")) + u')';
+        out.replace(c.start, c.end - c.start, replacement);
+    }
+    return out;
+}
+
+QString Exporter::applyPseudonyms(const QString &text, const QList<QPair<QString, QString>> &pseudonyms)
+{
+    QString out = text;
+    // Longer names first, so "Jan Kowalski" goes before "Jan".
+    QList<QPair<QString, QString>> sorted = pseudonyms;
+    std::stable_sort(sorted.begin(), sorted.end(), [](const auto &a, const auto &b) { return a.first.size() > b.first.size(); });
+    for (const auto &[real, pseudonym] : sorted) {
+        if (real.trimmed().isEmpty())
+            continue;
+        const QRegularExpression re(QStringLiteral("(?<![\\w@])") + QRegularExpression::escape(real.trimmed())
+                                    + QStringLiteral("(?!\\w)"));
+        out.replace(re, pseudonym.trimmed());
+    }
+    return out;
+}
+
+QList<QPair<QString, QString>> Exporter::readPseudonyms(const QString &path)
+{
+    QList<QPair<QString, QString>> out;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return out;
+    for (QString line : QString::fromUtf8(f.readAll()).split(u'\n')) {
+        line = line.section(u'#', 0, 0).trimmed();
+        const qsizetype eq = line.indexOf(u'=');
+        if (eq <= 0)
+            continue;
+        out.append({line.left(eq).trimmed(), line.mid(eq + 1).trimmed()});
+    }
+    return out;
+}
+
+QString Exporter::bcp47(const QString &language)
+{
+    static const QHash<QString, QString> tags = {
+        {QStringLiteral("pl"), QStringLiteral("pl-PL")}, {QStringLiteral("en"), QStringLiteral("en-US")},
+        {QStringLiteral("ru"), QStringLiteral("ru-RU")}, {QStringLiteral("da"), QStringLiteral("da-DK")},
+        {QStringLiteral("zh_CN"), QStringLiteral("zh-CN")}, {QStringLiteral("ja"), QStringLiteral("ja-JP")},
+    };
+    if (tags.contains(language))
+        return tags.value(language);
+    return QString(language).replace(u'_', u'-');
+}
+
+QStringList Exporter::pandocArguments(const QString &input, const QString &output, const QString &resources,
+                                      bool markdown, const Options &options, bool hasCitations)
+{
+    QStringList args = {input, QStringLiteral("--from=markdown"), QStringLiteral("--output=") + output,
+                        QStringLiteral("--resource-path=") + resources};
+    if (!options.language.isEmpty())
+        args << QStringLiteral("--metadata=lang:") + bcp47(options.language);
+    if (markdown && hasCitations && !options.bibliography.isEmpty() && QFileInfo::exists(options.bibliography)) {
+        args << QStringLiteral("--citeproc") << QStringLiteral("--bibliography=") + options.bibliography;
+        if (!options.csl.isEmpty() && QFileInfo::exists(options.csl))
+            args << QStringLiteral("--csl=") + options.csl;
+    }
+    return args;
+}
+
 Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, const QString &format,
-                               const QString &outputDir, const QString &cacheDir)
+                               const QString &outputDir, const QString &cacheDir, const Options &options)
 {
     Result r;
     const QString pandoc = Tools::pandoc();
@@ -88,6 +186,12 @@ Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, c
         }
     }
 
+    if (!Project::isPlainText(sourceFile)) {
+        markdown = Links::replaceWikiLinks(markdown);
+        markdown = resolveInterviewCitations(markdown, options.interviews);
+    }
+    markdown = applyPseudonyms(markdown, options.pseudonyms);
+
     const QString input = tmp.filePath(QStringLiteral("input.md"));
     QFile f(input);
     if (!f.open(QIODevice::WriteOnly)) {
@@ -102,8 +206,9 @@ Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, c
     const QString resources = tmp.path() + QDir::listSeparator() + QFileInfo(sourceFile).absolutePath();
     QProcess p;
     p.setProcessChannelMode(QProcess::MergedChannels);
-    p.start(pandoc, {input, QStringLiteral("--from=markdown"), QStringLiteral("--output=") + output,
-                     QStringLiteral("--resource-path=") + resources});
+    const bool markdownSource = !Project::isPlainText(sourceFile);
+    p.start(pandoc, pandocArguments(input, output, resources, markdownSource, options,
+                                    markdownSource && markdown.contains(u'@')));
     if (!p.waitForFinished(120000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
         r.error = tr("pandoc failed: %1").arg(QString::fromUtf8(p.readAll()).trimmed());
         return r;

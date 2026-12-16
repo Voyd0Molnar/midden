@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MPL-2.0
+#pragma once
+
+#include <QWidget>
+
+class Bibliography;
+class ProjectData;
+class QTreeWidget;
+class QTreeWidgetItem;
+
+// The Sources tab on the left: imported sources with their fragments.
+class SourcesPanel : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit SourcesPanel(QWidget *parent = nullptr);
+
+    void setProject(ProjectData *data, const Bibliography *bib);
+    void refresh();
+    void selectFragment(const QString &id);
+
+signals:
+    void importRequested();
+    void interviewRequested();
+    void transcriptRequested(const QString &key); // open for correcting in the editor
+    void transcribeRequested(const QString &key);
+    void sourceActivated(const QString &key);
+    void fragmentActivated(const QString &id);
+    void insertQuoteRequested(const QString &fragmentId);
+    void removeSourceRequested(const QString &key);
+    void removeFragmentRequested(const QString &id);
+
+private:
+    void showMenu(const QPoint &pos);
+
+    ProjectData *m_data = nullptr;
+    const Bibliography *m_bib = nullptr;
+    QTreeWidget *m_tree;
+};

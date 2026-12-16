@@ -2,6 +2,10 @@
 #include "Themes.h"
 
 #include <QApplication>
+#include <QImage>
+#include <QMenu>
+#include <QPainter>
+#include <QTemporaryDir>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -156,12 +160,198 @@ bool Themes::loadCustom(QPalette *palette, QString *error)
     return true;
 }
 
+namespace {
+// Menus and tooltips get rounded corners only with a translucent window.
+class RoundedPopups : public QObject
+{
+public:
+    using QObject::QObject;
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (event->type() == QEvent::Polish && watched->isWidgetType()) {
+            auto *w = static_cast<QWidget *>(watched);
+            if ((qobject_cast<QMenu *>(w) || w->inherits("QTipLabel")) && !w->testAttribute(Qt::WA_WState_Created)) {
+                w->setAttribute(Qt::WA_TranslucentBackground);
+                w->setWindowFlag(Qt::FramelessWindowHint);
+                w->setWindowFlag(Qt::NoDropShadowWindowHint);
+            }
+        }
+        return false;
+    }
+};
+
+// Small arrow images for spin and combo boxes, in the theme's colour. Style
+// sheets take images only from files, so they go to a folder that lives as long
+// as the program.
+QString arrowFile(const QColor &color, bool up)
+{
+    static QTemporaryDir dir;
+    const QString name = QStringLiteral("%1-%2").arg(up ? QLatin1String("up") : QLatin1String("down"),
+                                                    color.name().mid(1));
+    const QString path = dir.filePath(name + QStringLiteral(".png"));
+    if (!QFileInfo::exists(path)) {
+        for (int scale : {1, 2}) {
+            QImage img(8 * scale, 5 * scale, QImage::Format_ARGB32_Premultiplied);
+            img.fill(Qt::transparent);
+            QPainter p(&img);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(QPen(color, 1.4 * scale, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            const qreal w = img.width(), h = img.height(), m = 0.9 * scale;
+            QPolygonF chevron = up ? QPolygonF{{m, h - m}, {w / 2, m}, {w - m, h - m}}
+                                   : QPolygonF{{m, m}, {w / 2, h - m}, {w - m, m}};
+            p.drawPolyline(chevron);
+            p.end();
+            img.save(scale == 1 ? path : dir.filePath(name + QStringLiteral("@2x.png")));
+        }
+    }
+    return path;
+}
+
+QString rgba(const QColor &c, qreal alpha)
+{
+    return QStringLiteral("rgba(%1, %2, %3, %4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(qRound(alpha * 255));
+}
+QColor mixed(const QColor &a, const QColor &b, qreal t)
+{
+    return QColor::fromRgbF(a.redF() * (1 - t) + b.redF() * t, a.greenF() * (1 - t) + b.greenF() * t,
+                            a.blueF() * (1 - t) + b.blueF() * t);
+}
+void applyLook(const QPalette &palette)
+{
+    static RoundedPopups *filter = nullptr;
+    if (!filter) {
+        filter = new RoundedPopups(qApp);
+        qApp->installEventFilter(filter);
+    }
+    QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    QApplication::setPalette(palette);
+    qApp->setStyleSheet(Themes::styleSheet(palette));
+}
+} // namespace
+
+QPalette Themes::withChrome(QPalette p)
+{
+    const QColor base = p.color(QPalette::Base);
+    const QColor window = p.color(QPalette::Window);
+    if (qAbs(base.lightness() - window.lightness()) >= 8)
+        return p;
+    const bool dark = base.lightness() < 128;
+    const QColor chrome = dark ? base.darker(135) : base.darker(106);
+    for (auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled})
+        p.setColor(group, QPalette::Window, chrome);
+    return p;
+}
+
+QString Themes::styleSheet(const QPalette &p)
+{
+    const QColor window = p.color(QPalette::Window);
+    const QColor base = p.color(QPalette::Base);
+    const QColor text = p.color(QPalette::Text);
+    const QColor wtext = p.color(QPalette::WindowText);
+    const QColor button = p.color(QPalette::Button);
+    const QColor btext = p.color(QPalette::ButtonText);
+    const QColor hl = p.color(QPalette::Highlight);
+    const QColor hltext = p.color(QPalette::HighlightedText);
+    const bool dark = base.lightness() < 128;
+    const QColor border = mixed(base, text, dark ? 0.16 : 0.14);
+    const QColor muted = mixed(text, base, 0.38);
+    const QColor buttonHover = dark ? button.lighter(118) : button.darker(105);
+    const QColor buttonDown = dark ? button.lighter(130) : button.darker(112);
+
+    QString css = QStringLiteral(R"(
+* { outline: 0; }
+QMenuBar { background: transparent; padding: 3px 6px; }
+QMenuBar::item { background: transparent; padding: 4px 10px; border-radius: 7px; }
+QMenuBar::item:selected { background: @HOVER; }
+QMenu { background: @BASE; color: @TEXT; border: 1px solid @BORDER; border-radius: 10px; padding: 6px; }
+QMenu::item { padding: 5px 28px 5px 26px; border-radius: 6px; margin: 1px 0; }
+QMenu::item:selected { background: @HL; color: @HLTEXT; }
+QMenu::item:disabled { color: @MUTED; }
+QMenu::separator { height: 1px; background: @BORDER; margin: 5px 10px; }
+QMenu::indicator { width: 14px; height: 14px; left: 7px; }
+QToolTip { background: @BASE; color: @TEXT; border: 1px solid @BORDER; border-radius: 8px; padding: 5px 8px; }
+QPushButton { background: @BUTTON; color: @BTEXT; border: 1px solid @BORDER; border-radius: 8px; padding: 5px 14px; min-height: 18px; }
+QPushButton:hover { background: @BUTTONHOVER; }
+QPushButton:pressed { background: @BUTTONDOWN; }
+QPushButton:default { border: 1px solid @HL; }
+QPushButton:disabled { color: @MUTED; }
+QToolButton { background: transparent; border: none; border-radius: 7px; padding: 3px 9px; color: @WTEXT; }
+QToolButton:hover { background: @HOVER; }
+QToolButton:checked { background: @SOFT; color: @TEXT; }
+QToolButton:pressed { background: @SOFT; }
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QDateEdit {
+    background: @BASE; color: @TEXT; border: 1px solid @BORDER; border-radius: 7px; padding: 4px 8px;
+    selection-background-color: @HL; selection-color: @HLTEXT; min-height: 18px; }
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @HL; }
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
+QSpinBox, QDoubleSpinBox { padding-right: 20px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 18px; border: none; background: transparent; border-top-right-radius: 7px; margin: 1px 1px 0 0; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 18px; border: none; background: transparent; border-bottom-right-radius: 7px; margin: 0 1px 1px 0; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: @HOVER; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url(@UPARROW); width: 8px; height: 5px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url(@DOWNARROW); width: 8px; height: 5px; }
+QComboBox { padding-right: 22px; }
+QComboBox::drop-down { border: none; width: 20px; subcontrol-origin: padding; subcontrol-position: center right; }
+QComboBox::down-arrow { image: url(@DOWNARROW); width: 8px; height: 5px; }
+QComboBox QAbstractItemView { background: @BASE; border: 1px solid @BORDER; border-radius: 8px; padding: 4px; selection-background-color: @HL; }
+QTabWidget::pane { border: none; background: transparent; }
+QTabWidget::tab-bar { left: 4px; }
+QTabBar { background: transparent; qproperty-drawBase: 0; }
+QTabBar::tab { background: transparent; color: @MUTED; border: none; border-radius: 7px; padding: 4px 9px; margin: 5px 1px 3px 1px; }
+QTabBar::tab:hover { background: @HOVER; color: @TEXT; }
+QTabBar::tab:selected { background: @SOFT; color: @TEXT; }
+QTreeView, QTreeWidget, QListView, QListWidget { background: @BASE; border: none; show-decoration-selected: 0; }
+QTreeView::item, QListView::item { padding: 3px 4px; border-radius: 6px; margin: 1px 0; }
+QTreeView::item:hover, QListView::item:hover { background: @HOVER; }
+QTreeView::item:selected, QListView::item:selected { background: @SOFT; color: @TEXT; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px 1px; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 1px 2px; }
+QScrollBar::handle { background: @SCROLL; border-radius: 4px; }
+QScrollBar::handle:vertical { min-height: 32px; margin: 0 2px; }
+QScrollBar::handle:horizontal { min-width: 32px; margin: 2px 0; }
+QScrollBar::handle:hover { background: @SCROLLHOVER; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+QAbstractScrollArea::corner { background: transparent; }
+QSplitter::handle { background: transparent; }
+QStatusBar { background: transparent; color: @MUTEDW; }
+QStatusBar::item { border: none; }
+QStatusBar QLabel { color: @MUTEDW; padding: 0 4px; }
+QProgressBar { background: @HOVER; border: none; border-radius: 4px; max-height: 8px; min-height: 8px; text-align: center; color: transparent; }
+QProgressBar::chunk { background: @HL; border-radius: 4px; }
+QGroupBox { border: 1px solid @BORDER; border-radius: 10px; margin-top: 12px; padding: 8px; }
+QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
+)");
+    const QList<QPair<QString, QString>> vars = {
+        {QStringLiteral("@UPARROW"), arrowFile(muted, true)},
+        {QStringLiteral("@DOWNARROW"), arrowFile(muted, false)},
+        {QStringLiteral("@SCROLLHOVER"), rgba(text, 0.42)},
+        {QStringLiteral("@SCROLL"), rgba(text, 0.22)},
+        {QStringLiteral("@BUTTONHOVER"), buttonHover.name()},
+        {QStringLiteral("@BUTTONDOWN"), buttonDown.name()},
+        {QStringLiteral("@BUTTON"), button.name()},
+        {QStringLiteral("@BTEXT"), btext.name()},
+        {QStringLiteral("@HLTEXT"), hltext.name()},
+        {QStringLiteral("@HL"), hl.name()},
+        {QStringLiteral("@HOVER"), rgba(text, dark ? 0.09 : 0.07)},
+        {QStringLiteral("@SOFT"), rgba(hl, dark ? 0.32 : 0.2)},
+        {QStringLiteral("@BORDER"), border.name()},
+        {QStringLiteral("@MUTEDW"), mixed(wtext, window, 0.3).name()},
+        {QStringLiteral("@MUTED"), muted.name()},
+        {QStringLiteral("@BASE"), base.name()},
+        {QStringLiteral("@WTEXT"), wtext.name()},
+        {QStringLiteral("@TEXT"), text.name()},
+    };
+    for (const auto &[k, v] : vars)
+        css.replace(k, v);
+    return css;
+}
+
 bool Themes::apply(const QString &id, QString *error)
 {
     saveSystem();
     if (id.isEmpty()) {
-        QApplication::setStyle(QStyleFactory::create(g_systemStyle));
-        QApplication::setPalette(g_systemPalette);
+        applyLook(withChrome(g_systemPalette));
         return true;
     }
     QPalette palette;
@@ -184,7 +374,6 @@ bool Themes::apply(const QString &id, QString *error)
         }
     }
     // Native styles may ignore the palette; Fusion follows it everywhere.
-    QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
-    QApplication::setPalette(palette);
+    applyLook(withChrome(palette));
     return true;
 }

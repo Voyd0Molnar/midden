@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <QHash>
+#include <QPair>
+
 #include <QCoreApplication>
 #include <QList>
 #include <QString>
@@ -17,6 +20,13 @@ public:
         QString error;
         QStringList warnings;
     };
+    struct Options {
+        QString bibliography; // .bib file; citations are formatted when it exists
+        QString csl;          // citation style; pandoc's default (Chicago author-date) otherwise
+        QString language;     // text language, "pl", "en", ...
+        QHash<QString, QString> interviews; // interview key -> name shown in citations
+        QList<QPair<QString, QString>> pseudonyms; // real name -> pseudonym, applied to the whole text
+    };
     struct Block {
         qsizetype start = 0;
         qsizetype end = 0;
@@ -28,5 +38,13 @@ public:
 
     // Blocking; run it off the GUI thread.
     static Result run(const QString &sourceFile, const QString &text, const QString &format,
-                      const QString &outputDir, const QString &cacheDir);
+                      const QString &outputDir, const QString &cacheDir, const Options &options = {});
+    static QString bcp47(const QString &language);
+    // [@W03 12:34] -> (Anna, 12:34); citations of books stay for citeproc.
+    static QString resolveInterviewCitations(const QString &markdown, const QHash<QString, QString> &interviews);
+    static QString applyPseudonyms(const QString &text, const QList<QPair<QString, QString>> &pseudonyms);
+    // "Real Name = Pseudonym" lines; '#' starts a comment.
+    static QList<QPair<QString, QString>> readPseudonyms(const QString &path);
+    static QStringList pandocArguments(const QString &input, const QString &output, const QString &resources,
+                                       bool markdown, const Options &options, bool hasCitations);
 };

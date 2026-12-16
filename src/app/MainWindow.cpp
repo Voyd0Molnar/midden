@@ -8,6 +8,21 @@
 #include "export/Exporter.h"
 #include "preview/LatexBlocks.h"
 #include "preview/PreviewPanel.h"
+#include "project/ProjectData.h"
+#include "sources/ImportDialog.h"
+#include "sources/PdfImport.h"
+#include "sources/SourceView.h"
+#include "sources/SourcesPanel.h"
+#include "coding/Anchors.h"
+#include "coding/CodePicker.h"
+#include "coding/CodesPanel.h"
+#include "interviews/InterviewDialog.h"
+#include "interviews/ModelsDialog.h"
+#include "interviews/PlayerBar.h"
+#include "interviews/Whisper.h"
+#include "map/LinkGraph.h"
+#include "map/MapPanel.h"
+#include "map/MapView.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -25,16 +40,50 @@
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QSettings>
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QTabWidget>
 #include <QTreeView>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QPointer>
+#include <QRegularExpression>
+#include <QPainter>
+#include <QScrollBar>
+#include <QTextBlock>
+#include <QToolButton>
 #include <QtConcurrent>
+
+namespace {
+// A rounded panel on the window background. Children keep a small inset so
+// their square corners stay inside the curve.
+class Card : public QWidget
+{
+public:
+    explicit Card(QWidget *child, QWidget *parent = nullptr)
+        : QWidget(parent)
+    {
+        auto *l = new QVBoxLayout(this);
+        l->setContentsMargins(6, 4, 6, 6);
+        l->addWidget(child);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(palette().color(QPalette::Base));
+        p.drawRoundedRect(QRectF(rect()), 12, 12);
+    }
+};
+} // namespace
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -90,13 +139,46 @@ void MainWindow::buildUi()
     });
 
     m_splitter = new QSplitter(Qt::Horizontal);
-    m_splitter->addWidget(m_tree);
-    m_splitter->addWidget(m_editor);
-    m_splitter->addWidget(m_preview);
+    m_data = new ProjectData(this);
+    m_sources = new SourcesPanel;
+    m_sourceView = new SourceView;
+    m_leftTabs = new QTabWidget;
+    m_leftTabs->setDocumentMode(true);
+    // Four tabs in a narrow panel: shorten the names rather than hide a tab behind arrows.
+    m_leftTabs->tabBar()->setUsesScrollButtons(false);
+    m_leftTabs->tabBar()->setElideMode(Qt::ElideRight);
+    m_leftTabs->addTab(m_tree, tr("Files"));
+    m_leftTabs->addTab(m_sources, tr("Sources"));
+    m_map = new MapPanel;
+    m_leftTabs->addTab(m_map, tr("Map"));
+    m_codesPanel = new CodesPanel;
+    m_leftTabs->insertTab(2, m_codesPanel, tr("Codes"));
+    m_rightTabs = new QTabWidget;
+    m_rightTabs->setDocumentMode(true);
+    m_rightTabs->addTab(m_preview, tr("Preview"));
+    m_rightTabs->addTab(m_sourceView, tr("Source"));
+
+    m_leftCard = new Card(m_leftTabs);
+    m_rightCard = new Card(m_rightTabs);
+    // The player sits above the editor while a transcript is open.
+    m_player = new PlayerBar;
+    m_player->setVisible(false);
+    auto *editorBox = new QWidget;
+    auto *ebl = new QVBoxLayout(editorBox);
+    ebl->setContentsMargins(0, 0, 0, 0);
+    ebl->setSpacing(2);
+    ebl->addWidget(m_player);
+    ebl->addWidget(m_editor, 1);
+    auto *editorCard = new Card(editorBox);
+    editorCard->layout()->setContentsMargins(6, 6, 6, 6);
+    m_splitter->addWidget(m_leftCard);
+    m_splitter->addWidget(editorCard);
+    m_splitter->addWidget(m_rightCard);
+    m_splitter->setHandleWidth(8);
     m_splitter->setStretchFactor(0, 0);
     m_splitter->setStretchFactor(1, 3);
     m_splitter->setStretchFactor(2, 2);
-    m_splitter->setSizes({200, 640, 480});
+    m_splitter->setSizes({270, 610, 460});
     m_splitter->setChildrenCollapsible(false);
 
     // Shown until a project is open.
@@ -127,7 +209,11 @@ void MainWindow::buildUi()
 
     m_stack = new QStackedWidget;
     m_stack->addWidget(welcome);
-    m_stack->addWidget(m_splitter);
+    auto *workspace = new QWidget;
+    auto *wsl = new QVBoxLayout(workspace);
+    wsl->setContentsMargins(8, 2, 8, 0);
+    wsl->addWidget(m_splitter);
+    m_stack->addWidget(workspace);
     setCentralWidget(m_stack);
 
     m_modeLabel = new QLabel;
@@ -161,6 +247,116 @@ void MainWindow::buildUi()
 
     m_watcher = new QFileSystemWatcher(this);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &MainWindow::fileChangedOnDisk);
+
+    m_progress = new QProgressBar;
+    m_progress->setMaximumWidth(180);
+    m_progress->setVisible(false);
+    statusBar()->addPermanentWidget(m_progress);
+
+    // Sources and citations
+    connect(m_data, &ProjectData::sourcesChanged, this, [this] {
+        m_sources->refresh();
+        updateCitationContext();
+    });
+    connect(m_data, &ProjectData::fragmentsChanged, m_sources, &SourcesPanel::refresh);
+    connect(m_sources, &SourcesPanel::importRequested, this, &MainWindow::importPdf);
+    connect(m_sources, &SourcesPanel::sourceActivated, this, [this](const QString &key) { openCitation(key, -1, {}); });
+    connect(m_sources, &SourcesPanel::fragmentActivated, this, [this](const QString &id) { showFragment(id); });
+    connect(m_sources, &SourcesPanel::insertQuoteRequested, this, &MainWindow::insertQuote);
+    connect(m_sources, &SourcesPanel::removeSourceRequested, this, &MainWindow::removeSource);
+    connect(m_sources, &SourcesPanel::removeFragmentRequested, this, [this](const QString &id) {
+        QString error;
+        if (!m_data->removeFragment(id, &error))
+            QMessageBox::warning(this, tr("Sources"), error);
+    });
+    connect(m_sourceView, &SourceView::message, this, [this](const QString &t) { statusBar()->showMessage(t, 6000); });
+    connect(m_sourceView, &SourceView::fragmentCreated, m_sources, &SourcesPanel::selectFragment);
+    connect(m_editor, &Editor::citationActivated, this, [this](const Citations::Item &item, const QString &quote) {
+        openCitation(item.key, item.page, quote, item.time);
+    });
+    connect(m_preview, &PreviewPanel::citationClicked, this, &MainWindow::openCitation);
+
+    // Interviews and coding
+    m_transcriptTimer.setSingleShot(true);
+    m_transcriptTimer.setInterval(300);
+    connect(&m_transcriptTimer, &QTimer::timeout, this, &MainWindow::updateTranscriptState);
+    connect(m_editor, &Editor::transcriptClicked, this, [this](int pos) {
+        updateTranscriptState();
+        const qint64 d = m_data->source(m_transcriptKey).duration;
+        m_player->playFrom(Transcript::timeAt(m_editor->toPlainText(), m_segments, m_words, pos, d));
+    });
+    connect(m_player, &PlayerBar::positionChanged, this, [this](qint64 ms) {
+        if (m_transcriptKey.isEmpty() || m_segments.isEmpty())
+            return;
+        const int si = Transcript::segmentAtTime(m_segments, ms);
+        if (si < 0)
+            return;
+        const auto &seg = m_segments.at(si);
+        m_editor->setPlayingRange(int(seg.lineStart), int(seg.end));
+        if (m_player->isPlaying() && m_player->follow()) {
+            QTextCursor c(m_editor->document());
+            c.setPosition(qMin(int(seg.lineStart), m_editor->document()->characterCount() - 1));
+            const QRect r = m_editor->cursorRect(c);
+            if (r.top() < 0 || r.bottom() > m_editor->viewport()->height() - 20) {
+                // Scroll without moving the writing cursor.
+                const int line = c.block().firstLineNumber();
+                m_editor->verticalScrollBar()->setValue(qMax(0, line - 4));
+            }
+        }
+    });
+    // One recording at a time.
+    connect(m_player, &PlayerBar::playingChanged, this, [this](bool on) {
+        if (on)
+            m_sourceView->player()->pause();
+    });
+    connect(m_sourceView->player(), &PlayerBar::playingChanged, this, [this](bool on) {
+        if (on)
+            m_player->pause();
+    });
+    connect(m_sources, &SourcesPanel::interviewRequested, this, &MainWindow::addInterviewDialog);
+    connect(m_sources, &SourcesPanel::transcriptRequested, this, &MainWindow::openTranscript);
+    connect(m_sources, &SourcesPanel::transcribeRequested, this, &MainWindow::transcribeDialog);
+    connect(m_codesPanel, &CodesPanel::fragmentActivated, this, &MainWindow::showFragment);
+    connect(m_codesPanel, &CodesPanel::insertQuoteRequested, this, &MainWindow::insertQuote);
+    connect(m_codesPanel, &CodesPanel::message, this, [this](const QString &t) { statusBar()->showMessage(t, 6000); });
+    connect(m_data, &ProjectData::codesChanged, this, [this] {
+        m_codesPanel->refresh();
+        m_transcriptTimer.start();
+    });
+    connect(m_data, &ProjectData::fragmentsChanged, this, [this] {
+        m_codesPanel->refresh();
+        m_transcriptTimer.start();
+    });
+    connect(m_editor, &Editor::stripeClicked, this, [this](const QString &id) {
+        QStringList names;
+        for (const QString &c : m_data->codesOf(id))
+            names << m_data->code(c).name;
+        statusBar()->showMessage(names.join(QStringLiteral(", ")), 5000);
+    });
+    m_editor->setCitationTooltip([this](const Citations::Item &item) { return citationTooltip(item); });
+
+    // The map and [[links]]
+    m_mapTimer.setSingleShot(true);
+    m_mapTimer.setInterval(600);
+    connect(&m_mapTimer, &QTimer::timeout, this, &MainWindow::rebuildMap);
+    connect(m_map, &MapPanel::noteActivated, this, [this](const QString &path) { openFile(path); });
+    connect(m_map, &MapPanel::missingNoteActivated, this, [this](const QString &name) { openNote(name); });
+    connect(m_map, &MapPanel::sourceActivated, this, [this](const QString &key) { openCitation(key, -1, {}); });
+    connect(m_editor, &Editor::noteLinkActivated, this, &MainWindow::openNote);
+    connect(m_preview, &PreviewPanel::noteLinkClicked, this, &MainWindow::openNote);
+    connect(m_leftTabs, &QTabWidget::currentChanged, this, [this] {
+        if (m_leftTabs->currentWidget() == m_map && m_mapStale)
+            rebuildMap();
+    });
+    for (auto signal : {&QFileSystemModel::rowsInserted, &QFileSystemModel::rowsRemoved})
+        connect(m_model, signal, this, [this] { m_mapTimer.start(); });
+    connect(m_model, &QFileSystemModel::fileRenamed, this, [this] { m_mapTimer.start(); });
+    connect(m_data, &ProjectData::sourcesChanged, this, [this] { m_mapTimer.start(); });
+    m_preview->setNoteResolver([this](const QString &name) {
+        return !m_project.isOpen() || !LinkGraph::resolve(m_project.textDir(), name).isEmpty();
+    });
+    m_preview->setCitationLabels([this](const Citations::Item &item) { return citationLabel(item); },
+                                 [this](const QString &key) { return m_bib.contains(key) || m_data->hasSource(key); });
 }
 
 void MainWindow::buildMenus()
@@ -185,6 +381,76 @@ void MainWindow::buildMenus()
     quit->setMenuRole(QAction::QuitRole);
     m_projectActions = {newFileAct, saveAct, docx, odt, showExports};
 
+    QMenu *project = menuBar()->addMenu(tr("&Project"));
+    buildProjectMenu(project);
+
+    QMenu *interview = menuBar()->addMenu(tr("&Interview"));
+    QAction *addInterview = interview->addAction(tr("&Add interview…"), this, &MainWindow::addInterviewDialog);
+    addInterview->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
+    QAction *models = interview->addAction(tr("Speech &models…"), this, [this] {
+        ModelsDialog d(this);
+        d.exec();
+    });
+    interview->addSeparator();
+    QAction *play = interview->addAction(tr("&Play / pause"), this, [this] { m_player->togglePlay(); });
+    play->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space));
+    QAction *playHere = interview->addAction(tr("Play from the &cursor"), this, [this] {
+        updateTranscriptState();
+        m_player->playFrom(Transcript::timeAt(m_editor->toPlainText(), m_segments, m_words,
+                                              m_editor->textCursor().position(), m_data->source(m_transcriptKey).duration));
+    });
+    playHere->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space));
+    QAction *back = interview->addAction(tr("&Back 5 seconds"), this, [this] { m_player->seekBy(-5000); });
+    back->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Left));
+    QAction *forward = interview->addAction(tr("&Forward 5 seconds"), this, [this] { m_player->seekBy(5000); });
+    forward->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Right));
+    QAction *newLine = interview->addAction(tr("&New line at the playing moment"), this, &MainWindow::insertTimedLine);
+    newLine->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Return));
+    QMenu *speakerMenu = interview->addMenu(tr("&Speaker of this line"));
+    for (int i = 0; i < 9; ++i) {
+        QAction *a = speakerMenu->addAction(tr("Speaker %1").arg(i + 1), this, [this, i] { setSpeaker(i); });
+        a->setShortcut(QKeySequence(Qt::ALT | Qt::Key(Qt::Key_1 + i)));
+        m_transcriptActions << a;
+    }
+    QAction *speakers = interview->addAction(tr("Name the &speakers…"), this, [this] {
+        if (m_transcriptKey.isEmpty())
+            return;
+        ProjectData::Source s = m_data->source(m_transcriptKey);
+        bool ok = false;
+        const QString text = QInputDialog::getText(this, tr("Speakers"),
+                                                   tr("Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):"),
+                                                   QLineEdit::Normal, s.speakers.split(u';').join(QStringLiteral("; ")), &ok);
+        if (!ok)
+            return;
+        QStringList list;
+        for (const QString &part : text.split(u';', Qt::SkipEmptyParts))
+            if (!part.trimmed().isEmpty())
+                list << part.trimmed();
+        s.speakers = list.join(u';');
+        m_data->saveSource(s);
+    });
+    QAction *pseudonyms = interview->addAction(tr("&Pseudonyms for export…"), this, [this] {
+        // Real names -> pseudonyms, applied to every export; kept out of git.
+        const QString dir = m_project.root() + QStringLiteral("/private");
+        QDir().mkpath(dir);
+        Project::ensureIgnored(m_project.root(), {QStringLiteral("private/")});
+        const QString path = dir + QStringLiteral("/pseudonyms.txt");
+        if (!QFileInfo::exists(path)) {
+            QFile f(path);
+            if (f.open(QIODevice::WriteOnly))
+                f.write(tr("# Real name = pseudonym, one per line. Every export replaces the names on the left.\n"
+                           "# This folder is listed in .gitignore: keep it out of shared copies.\n"
+                           "# Jan Kowalski = Piotr\n").toUtf8());
+        }
+        openFile(path);
+    });
+    interview->addSeparator();
+    QAction *code = interview->addAction(tr("&Code the selection…"), this, &MainWindow::codeSelection);
+    code->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_K));
+    m_transcriptActions << play << playHere << back << forward << newLine << speakerMenu->menuAction() << speakers;
+    m_projectActions << addInterview << code << pseudonyms << interview->menuAction();
+    Q_UNUSED(models)
+
     QMenu *view = menuBar()->addMenu(tr("&View"));
     m_viAction = view->addAction(tr("&Vi mode"));
     m_viAction->setCheckable(true);
@@ -198,12 +464,12 @@ void MainWindow::buildMenus()
     m_treeAction->setCheckable(true);
     m_treeAction->setChecked(true);
     m_treeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
-    connect(m_treeAction, &QAction::toggled, m_tree, &QWidget::setVisible);
+    connect(m_treeAction, &QAction::toggled, m_leftCard, &QWidget::setVisible);
     m_previewAction = view->addAction(tr("&Preview"));
     m_previewAction->setCheckable(true);
     m_previewAction->setChecked(true);
     m_previewAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
-    connect(m_previewAction, &QAction::toggled, m_preview, &QWidget::setVisible);
+    connect(m_previewAction, &QAction::toggled, m_rightCard, &QWidget::setVisible);
 
     view->addSeparator();
     buildThemeMenu(view->addMenu(tr("&Theme")));
@@ -339,9 +605,26 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     if (!m_project.open(root))
         return false;
     m_blocks->setCacheDir(m_project.cacheDir());
+    QString dataError;
+    if (!m_data->open(m_project.root(), &dataError))
+        QMessageBox::warning(this, tr("Project data"), tr("project.sql could not be read: %1").arg(dataError));
+    if (m_data->setting(QStringLiteral("language")).isEmpty()) {
+        const QString ui = QLocale().name();
+        m_data->setSetting(QStringLiteral("language"), ui.startsWith(QLatin1String("zh")) ? QStringLiteral("zh_CN") : ui.left(2));
+    }
+    reloadBibliography();
+    m_sources->setProject(m_data, &m_bib);
+    m_codesPanel->setProject(m_data);
+    m_sourceView->setProject(m_data, m_project.root());
+    if (m_languageMenu)
+        for (QAction *a : m_languageMenu->actions())
+            a->setChecked(a->data().toString() == textLanguage());
     m_model->setRootPath(m_project.root());
-    m_tree->setRootIndex(m_model->index(m_project.root()));
-    m_tree->expand(m_model->index(m_project.textDir()));
+    // Only the writing lives here; sources have their own tab (their text files
+    // carry fragment offsets and must not be edited).
+    QDir().mkpath(m_project.textDir());
+    m_model->setRootPath(m_project.textDir());
+    m_tree->setRootIndex(m_model->index(m_project.textDir()));
     m_stack->setCurrentIndex(1);
     for (QAction *a : m_projectActions)
         a->setEnabled(true);
@@ -353,10 +636,12 @@ bool MainWindow::openProject(const QString &root, const QString &file)
                                                  QDir::Name);
         target = files.isEmpty() ? QString() : text.filePath(files.first());
     }
+    m_mapStale = true;
     if (!target.isEmpty())
         openFile(target);
     else
         updateTitle();
+    rebuildMap();
     QSettings().setValue(QStringLiteral("project/last"), m_project.root());
     return true;
 }
@@ -386,6 +671,30 @@ bool MainWindow::openFile(const QString &path)
     m_dirty = false;
     m_tree->setCurrentIndex(m_model->index(m_file));
     m_preview->setText(text, Project::isPlainText(m_file));
+    // A transcript of an interview gets the player and the transcript tools.
+    m_transcriptKey.clear();
+    if (m_data->isOpen())
+        for (const ProjectData::Source &s : m_data->sources())
+            if (s.isInterview() && QFileInfo(m_project.root() + u'/' + s.textFile).absoluteFilePath() == m_file)
+                m_transcriptKey = s.key;
+    m_editor->setTranscriptMode(!m_transcriptKey.isEmpty());
+    for (QAction *a : m_transcriptActions)
+        a->setEnabled(!m_transcriptKey.isEmpty());
+    if (m_transcriptKey.isEmpty()) {
+        m_player->pause();
+        m_player->setVisible(false);
+        m_segments.clear();
+        m_words.clear();
+    } else {
+        const ProjectData::Source s = m_data->source(m_transcriptKey);
+        m_editor->setSpeakers(s.speakerLabels());
+        m_player->setSource(m_project.root() + u'/' + s.file);
+        m_player->setVisible(true);
+        m_words = Transcript::loadWords(Transcript::wordsPath(m_file));
+        updateTranscriptState();
+    }
+    m_map->setCurrentNote(LinkGraph::noteId(m_project.textDir(), m_file));
+    m_mapTimer.start();
     m_editor->setFocus();
     updateTitle();
     updateStatus();
@@ -474,6 +783,11 @@ bool MainWindow::save()
     m_editor->document()->setModified(false);
     m_dirty = false;
     updateStatus();
+    if (!m_transcriptKey.isEmpty()) {
+        reanchorFragments();
+        if (m_sourceView->currentKey() == m_transcriptKey)
+            m_sourceView->reload();
+    }
     return true;
 }
 
@@ -482,6 +796,9 @@ void MainWindow::documentChanged()
     if (m_loading)
         return;
     m_previewTimer.start();
+    m_mapTimer.start();
+    if (!m_transcriptKey.isEmpty())
+        m_transcriptTimer.start();
     // Syntax highlighting also emits contentsChanged; only real edits set the modified flag.
     if (m_editor->document()->isModified()) {
         m_dirty = true;
@@ -495,6 +812,11 @@ void MainWindow::documentChanged()
 
 void MainWindow::fileChangedOnDisk(const QString &path)
 {
+    if (path == bibliographyPath()) {
+        m_watcher->addPath(path);
+        reloadBibliography();
+        return;
+    }
     if (path != m_file)
         return;
     if (!QFileInfo::exists(path)) {
@@ -532,6 +854,16 @@ void MainWindow::exportTo(const QString &format)
     statusBar()->showMessage(tr("Exporting…"));
     const QString file = m_file, text = m_editor->toPlainText();
     const QString outDir = m_project.exportDir(), cache = m_project.cacheDir();
+    Exporter::Options options;
+    options.bibliography = bibliographyPath();
+    options.csl = m_project.root() + QStringLiteral("/style.csl");
+    options.language = textLanguage();
+    for (const ProjectData::Source &s : m_data->sources())
+        if (s.isInterview())
+            options.interviews.insert(s.key, s.label);
+    options.pseudonyms = Exporter::readPseudonyms(m_project.root() + QStringLiteral("/private/pseudonyms.txt"));
+    if (!options.pseudonyms.isEmpty())
+        statusBar()->showMessage(tr("Exporting with %n pseudonym(s)…", nullptr, int(options.pseudonyms.size())));
     auto *watcher = new QFutureWatcher<Exporter::Result>(this);
     connect(watcher, &QFutureWatcher<Exporter::Result>::finished, this, [this, watcher] {
         const Exporter::Result r = watcher->result();
@@ -545,7 +877,7 @@ void MainWindow::exportTo(const QString &format)
         if (!r.warnings.isEmpty())
             QMessageBox::information(this, tr("Export"), r.warnings.join(u'\n'));
     });
-    watcher->setFuture(QtConcurrent::run([=] { return Exporter::run(file, text, format, outDir, cache); }));
+    watcher->setFuture(QtConcurrent::run([=] { return Exporter::run(file, text, format, outDir, cache, options); }));
 }
 
 void MainWindow::updateStatus()
@@ -590,4 +922,737 @@ void MainWindow::showAbout()
            "Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT) and MicroTeX (MIT).</p>"
            "<p>%2</p>")
             .arg(QApplication::applicationVersion(), tools));
+}
+
+// --- sources and citations ---------------------------------------------------
+
+QString MainWindow::bibliographyPath() const
+{
+    return m_project.isOpen() ? m_project.root() + QStringLiteral("/bibliography.bib") : QString();
+}
+
+QString MainWindow::textLanguage() const
+{
+    return m_data && m_data->isOpen() ? m_data->setting(QStringLiteral("language"), QStringLiteral("en"))
+                                      : QStringLiteral("en");
+}
+
+void MainWindow::buildProjectMenu(QMenu *menu)
+{
+    QAction *import = menu->addAction(tr("&Import PDF source…"), this, &MainWindow::importPdf);
+    import->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I));
+    menu->addSeparator();
+    m_languageMenu = menu->addMenu(tr("Text &language"));
+    auto *group = new QActionGroup(this);
+    const QList<QPair<QString, QString>> languages = {
+        {QStringLiteral("pl"), QStringLiteral("Polski")},   {QStringLiteral("en"), QStringLiteral("English")},
+        {QStringLiteral("ru"), QStringLiteral("Русский")}, {QStringLiteral("da"), QStringLiteral("Dansk")},
+        {QStringLiteral("zh_CN"), QStringLiteral("简体中文")}, {QStringLiteral("ja"), QStringLiteral("日本語")},
+        {QStringLiteral("de"), QStringLiteral("Deutsch")}, {QStringLiteral("fr"), QStringLiteral("Français")},
+    };
+    for (const auto &[code, label] : languages) {
+        QAction *a = m_languageMenu->addAction(label);
+        a->setCheckable(true);
+        a->setData(code);
+        group->addAction(a);
+    }
+    m_languageMenu->setToolTip(tr("Used for quotation marks, OCR and citation formatting in exports"));
+    connect(group, &QActionGroup::triggered, this, [this](QAction *a) {
+        m_data->setSetting(QStringLiteral("language"), a->data().toString());
+    });
+    menu->addSeparator();
+    QAction *bib = menu->addAction(tr("Open &bibliography.bib"), this, [this] {
+        if (!QFileInfo::exists(bibliographyPath())) {
+            QFile f(bibliographyPath());
+            if (f.open(QIODevice::WriteOnly))
+                f.write("% Bibliography for MIDDEN. Zotero: point Better BibTeX's auto-export here.\n");
+        }
+        QDesktopServices::openUrl(QUrl::fromLocalFile(bibliographyPath()));
+    });
+    QAction *style = menu->addAction(tr("Citation &style (CSL)…"), this, &MainWindow::chooseCitationStyle);
+    m_projectActions << import << m_languageMenu->menuAction() << bib << style;
+}
+
+void MainWindow::chooseCitationStyle()
+{
+    const QString file = QFileDialog::getOpenFileName(this, tr("Choose a citation style"), QString(),
+                                                      tr("Citation styles (*.csl)"));
+    if (file.isEmpty())
+        return;
+    const QString target = m_project.root() + QStringLiteral("/style.csl");
+    QFile::remove(target);
+    if (!QFile::copy(file, target)) {
+        QMessageBox::warning(this, tr("Citation style"), tr("Cannot copy %1").arg(file));
+        return;
+    }
+    statusBar()->showMessage(tr("Exports will use %1").arg(QFileInfo(file).fileName()), 6000);
+}
+
+void MainWindow::reloadBibliography()
+{
+    const QString path = bibliographyPath();
+    QString error;
+    if (!m_bib.load(path, &error))
+        statusBar()->showMessage(error, 6000);
+    if (QFileInfo::exists(path) && !m_watcher->files().contains(path))
+        m_watcher->addPath(path);
+    m_sources->refresh();
+    updateCitationContext();
+}
+
+void MainWindow::updateCitationContext()
+{
+    const QStringList bibKeys = m_bib.keys();
+    QSet<QString> known(bibKeys.begin(), bibKeys.end());
+    if (m_data->isOpen())
+        for (const ProjectData::Source &s : m_data->sources())
+            known.insert(s.key);
+    m_editor->setKnownKeys(known);
+    m_preview->refresh();
+}
+
+QString MainWindow::citationLabel(const Citations::Item &item) const
+{
+    QString label = item.key;
+    if (m_bib.contains(item.key))
+        label = m_bib.entry(item.key).shortLabel(tr("and"), tr("et al."));
+    else if (m_data->isOpen() && m_data->hasSource(item.key)) {
+        const ProjectData::Source s = m_data->source(item.key);
+        if (s.isInterview() && !s.label.isEmpty())
+            label = s.label;
+    }
+    if (!item.locator.isEmpty())
+        label += QStringLiteral(", ") + item.locator;
+    return label;
+}
+
+QString MainWindow::citationTooltip(const Citations::Item &item) const
+{
+    QString html;
+    if (m_data->hasSource(item.key) && m_data->source(item.key).isInterview()) {
+        // The words said at that moment.
+        const ProjectData::Source src = m_data->source(item.key);
+        html = QStringLiteral("<b>%1</b>").arg((src.label.isEmpty() ? src.key : src.key + QStringLiteral(" · ") + src.label).toHtmlEscaped());
+        QFile f(m_project.root() + u'/' + src.textFile);
+        if (item.time >= 0 && f.open(QIODevice::ReadOnly)) {
+            const QString text = QString::fromUtf8(f.readAll());
+            const QList<Transcript::Segment> segs = Transcript::parse(text);
+            const int si = Transcript::segmentAtTime(segs, item.time);
+            if (si >= 0) {
+                const auto &seg = segs.at(si);
+                html += QStringLiteral(" %1<br/>").arg(Transcript::formatShort(seg.time));
+                if (!seg.speaker.isEmpty())
+                    html += QStringLiteral("<b>%1:</b> ").arg(seg.speaker.toHtmlEscaped());
+                html += text.mid(seg.textStart, qMin<qsizetype>(400, seg.end - seg.textStart)).toHtmlEscaped();
+            }
+        }
+        html += QStringLiteral("<br/><i>%1</i>").arg(tr("Interview recording. Ctrl+click opens that moment."));
+        return html;
+    }
+    if (m_bib.contains(item.key)) {
+        const auto e = m_bib.entry(item.key);
+        html = QStringLiteral("<b>%1</b><br/>%2").arg(e.shortLabel(tr("and"), tr("et al.")).toHtmlEscaped(),
+                                                     e.field(QStringLiteral("title")).toHtmlEscaped());
+        const QString publisher = e.field(QStringLiteral("publisher"));
+        if (!publisher.isEmpty())
+            html += QStringLiteral("<br/>") + publisher.toHtmlEscaped();
+    } else {
+        html = tr("<b>@%1</b> is not in bibliography.bib").arg(item.key.toHtmlEscaped());
+    }
+    if (m_data->hasSource(item.key)) {
+        const int fragments = int(m_data->fragments(item.key).size());
+        html += QStringLiteral("<br/><i>%1</i>").arg(tr("PDF in the project, %n fragment(s). Ctrl+click opens the page.",
+                                                        nullptr, fragments));
+    } else {
+        html += QStringLiteral("<br/><i>%1</i>").arg(tr("No PDF imported for this key."));
+    }
+    return html;
+}
+
+void MainWindow::openCitation(const QString &key, int page, const QString &quote, qint64 time)
+{
+    if (m_data->hasSource(key) && m_data->source(key).isInterview()) {
+        m_previewAction->setChecked(true);
+        m_rightTabs->setCurrentWidget(m_sourceView);
+        m_sourceView->showTime(key, qMax<qint64>(0, time), quote);
+        return;
+    }
+    if (!m_data->hasSource(key)) {
+        statusBar()->showMessage(m_bib.contains(key) ? tr("@%1 has no imported PDF yet (Project → Import PDF source)").arg(key)
+                                                     : tr("Unknown citation key: @%1").arg(key),
+                                 6000);
+        return;
+    }
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_sourceView);
+    m_sourceView->showPage(key, page, quote);
+}
+
+bool MainWindow::openNthCitation(int n)
+{
+    const QString text = m_editor->toPlainText();
+    const QList<Citations::Citation> all = Citations::parse(text);
+    if (n < 0 || n >= all.size())
+        return false;
+    const Citations::Citation &c = all.at(n);
+    m_leftTabs->setCurrentWidget(m_sources);
+    QTextCursor cur = m_editor->textCursor();
+    cur.setPosition(int(c.start));
+    m_editor->setTextCursor(cur);
+    openCitation(c.items.first().key, c.items.first().page, Citations::quoteBefore(text, c.start), c.items.first().time);
+    return true;
+}
+
+void MainWindow::insertQuote(const QString &fragmentId)
+{
+    const ProjectData::Fragment f = m_data->fragment(fragmentId);
+    if (f.id.isEmpty() || m_file.isEmpty())
+        return;
+    const QString lang = textLanguage();
+    const auto [open, close] = Citations::quoteMarks(lang);
+    if (f.timeStart >= 0) { // an interview: the moment in the recording
+        m_editor->insertAtCursor(QStringLiteral("%1%2%3 [@%4 %5]").arg(open, f.quote, close, f.source,
+                                                                        Transcript::formatShort(f.timeStart)));
+        m_editor->setFocus();
+        return;
+    }
+    // A page label pandoc recognises in that language.
+    QString pageWord = QStringLiteral("p.");
+    if (lang == QLatin1String("pl") || lang == QLatin1String("da") || lang == QLatin1String("de"))
+        pageWord = QStringLiteral("s.");
+    else if (lang == QLatin1String("ru"))
+        pageWord = QStringLiteral("с.");
+    m_editor->insertAtCursor(QStringLiteral("%1%2%3 [@%4, %5 %6]").arg(open, f.quote, close, f.source, pageWord).arg(f.page));
+    m_editor->setFocus();
+}
+
+void MainWindow::removeSource(const QString &key)
+{
+    const auto answer = QMessageBox::question(
+        this, tr("Remove source"),
+        tr("Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, "
+           "and bibliography.bib is not changed.").arg(key));
+    if (answer != QMessageBox::Yes)
+        return;
+    QString error;
+    if (!m_data->removeSource(key, &error))
+        QMessageBox::warning(this, tr("Remove source"), error);
+    if (m_sourceView->currentKey() == key)
+        m_sourceView->clear();
+}
+
+void MainWindow::importPdf()
+{
+    if (!m_project.isOpen())
+        return;
+    const QString pdf = QFileDialog::getOpenFileName(this, tr("Import a PDF"), QString(), tr("PDF files (*.pdf)"));
+    if (pdf.isEmpty())
+        return;
+    QStringList taken;
+    for (const ProjectData::Source &s : m_data->sources())
+        taken << s.key;
+    QString missing;
+    const QString ocrLanguages = PdfImport::ocrLanguagesFor(textLanguage(), &missing);
+    QString ocrNote;
+    if (PdfImport::tesseract().isEmpty())
+        ocrNote = tr("Tesseract is not installed: pages without a text layer (scans) will stay empty.");
+    else if (!missing.isEmpty())
+        ocrNote = tr("Tesseract has no data for this text language (%1). Scanned pages will be read as %2; "
+                     "install the language data for better results.").arg(missing, ocrLanguages);
+    ImportDialog dialog(pdf, m_bib, taken, ocrNote, this);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    const QString key = dialog.key();
+    const QString safe = QString(key).replace(QRegularExpression(QStringLiteral("[^\\w.-]")), QStringLiteral("_"));
+    QDir().mkpath(m_project.root() + QStringLiteral("/sources"));
+    const QString relPdf = QStringLiteral("sources/%1.pdf").arg(safe);
+    const QString relTxt = QStringLiteral("sources/%1.txt").arg(safe);
+    const QString absPdf = m_project.root() + u'/' + relPdf;
+    if (QFileInfo(pdf).absoluteFilePath() != QFileInfo(absPdf).absoluteFilePath()) {
+        QFile::remove(absPdf);
+        if (!QFile::copy(pdf, absPdf)) {
+            QMessageBox::warning(this, tr("Import PDF"), tr("Cannot copy %1 into the project").arg(pdf));
+            return;
+        }
+    }
+    if (!dialog.keyInBibliography()) {
+        QString error;
+        if (!Bibliography::append(bibliographyPath(), dialog.entry(), &error))
+            QMessageBox::warning(this, tr("Import PDF"), error);
+    }
+
+    ProjectData::Source source;
+    source.key = key;
+    source.kind = QStringLiteral("pdf");
+    source.file = relPdf;
+    source.textFile = relTxt;
+    source.pageShift = dialog.pageShift();
+
+    m_progress->setRange(0, 0);
+    m_progress->setVisible(true);
+    statusBar()->showMessage(tr("Reading %1…").arg(QFileInfo(pdf).fileName()));
+    const QString absTxt = m_project.root() + u'/' + relTxt;
+    auto *watcher = new QFutureWatcher<PdfImport::Result>(this);
+    connect(watcher, &QFutureWatcher<PdfImport::Result>::finished, this, [this, watcher, source]() mutable {
+        const PdfImport::Result r = watcher->result();
+        watcher->deleteLater();
+        m_progress->setVisible(false);
+        if (!r.ok) {
+            statusBar()->clearMessage();
+            QMessageBox::warning(this, tr("Import PDF"), r.error);
+            return;
+        }
+        source.pageCount = r.pages;
+        source.ocrPages = r.ocrPages;
+        QString error;
+        if (!m_data->saveSource(source, &error)) {
+            QMessageBox::warning(this, tr("Import PDF"), error);
+            return;
+        }
+        reloadBibliography();
+        QString summary = tr("Imported @%1: %n page(s)", nullptr, r.pages).arg(source.key);
+        if (r.ocrPages > 0)
+            summary += QStringLiteral(", ") + tr("%n read by OCR", nullptr, r.ocrPages);
+        if (r.emptyPages > 0)
+            summary += QStringLiteral(", ") + tr("%n without text", nullptr, r.emptyPages);
+        statusBar()->showMessage(summary, 10000);
+        if (!r.warnings.isEmpty())
+            QMessageBox::information(this, tr("Import PDF"), r.warnings.join(u'\n'));
+        m_leftTabs->setCurrentWidget(m_sources);
+        openCitation(source.key, -1, {});
+    });
+    QPointer<QProgressBar> bar = m_progress;
+    watcher->setFuture(QtConcurrent::run([absPdf, absTxt, ocrLanguages, bar] {
+        return PdfImport::extract(absPdf, absTxt, ocrLanguages, [bar](int done, int total) {
+            QMetaObject::invokeMethod(bar, [bar, done, total] {
+                if (bar) {
+                    bar->setRange(0, total);
+                    bar->setValue(done);
+                }
+            });
+        });
+    }));
+}
+
+// --- map ----------------------------------------------------------------------
+
+void MainWindow::rebuildMap()
+{
+    m_mapTimer.stop();
+    if (!m_project.isOpen())
+        return;
+    const QString textDir = m_project.textDir();
+    m_editor->setKnownNotes(LinkGraph::noteNames(textDir));
+    m_preview->refresh();
+    if (!m_map->isVisible() && m_leftTabs->currentWidget() != m_map) {
+        m_mapStale = true;
+        return;
+    }
+    QHash<QString, QString> overrides;
+    if (!m_file.isEmpty())
+        overrides.insert(m_file, m_editor->toPlainText());
+    QSet<QString> imported;
+    QHash<QString, QString> labels;
+    if (m_data->isOpen())
+        for (const ProjectData::Source &s : m_data->sources())
+            imported.insert(s.key);
+    for (const QString &key : m_bib.keys())
+        labels.insert(key, m_bib.entry(key).shortLabel(tr("and"), tr("et al.")));
+    m_map->setGraph(LinkGraph::build(textDir, overrides, imported, labels));
+    m_map->setCurrentNote(m_file.isEmpty() ? QString() : LinkGraph::noteId(textDir, m_file));
+    m_mapStale = false;
+}
+
+void MainWindow::showMap(bool settle)
+{
+    m_treeAction->setChecked(true);
+    m_leftTabs->setCurrentWidget(m_map);
+    if (settle) // lay out at the final panel size
+        QApplication::processEvents();
+    rebuildMap();
+    if (settle)
+        m_map->view()->settle();
+}
+
+bool MainWindow::openNote(const QString &target)
+{
+    if (!m_project.isOpen() || target.trimmed().isEmpty())
+        return false;
+    const QString name = target.section(u'#', 0, 0).trimmed();
+    QString path = LinkGraph::resolve(m_project.textDir(), name);
+    if (path.isEmpty()) {
+        // Like a wiki: following a link to a note that does not exist yet writes it.
+        QString error;
+        path = m_project.createFile(QFileInfo(name).fileName(), &error);
+        if (path.isEmpty()) {
+            QMessageBox::warning(this, tr("New note"), error);
+            return false;
+        }
+        QFile f(path);
+        if (f.size() == 0 && f.open(QIODevice::WriteOnly))
+            f.write(QStringLiteral("# %1\n\n").arg(QFileInfo(name).completeBaseName()).toUtf8());
+        f.close();
+        statusBar()->showMessage(tr("Created %1").arg(QFileInfo(path).fileName()), 4000);
+    }
+    const bool ok = openFile(path);
+    m_mapTimer.start();
+    return ok;
+}
+
+// --- interviews and coding ------------------------------------------------------
+
+void MainWindow::addInterviewDialog()
+{
+    if (!m_project.isOpen())
+        return;
+    const QString audio = QFileDialog::getOpenFileName(
+        this, tr("Add an interview recording"), QString(),
+        tr("Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)"));
+    if (audio.isEmpty())
+        return;
+    QStringList taken;
+    for (const ProjectData::Source &s : m_data->sources())
+        taken << s.key;
+    InterviewDialog d(audio, taken, textLanguage(), this);
+    if (d.exec() != QDialog::Accepted)
+        return;
+    addInterview(audio, d.key(), d.label(), d.language(), d.speakers(), d.transcribe() ? d.modelId() : QString());
+}
+
+bool MainWindow::addInterview(const QString &audio, const QString &key, const QString &label, const QString &language,
+                              const QString &speakers, const QString &modelId)
+{
+    const QString safe = QString(key).replace(QRegularExpression(QStringLiteral("[^\\w.-]")), QStringLiteral("_"));
+    QDir().mkpath(m_project.root() + QStringLiteral("/sources"));
+    const QString suffix = QFileInfo(audio).suffix().toLower();
+    const QString relAudio = QStringLiteral("sources/%1.%2").arg(safe, suffix.isEmpty() ? QStringLiteral("audio") : suffix);
+    const QString relText = QStringLiteral("sources/%1.txt").arg(safe);
+    const QString absAudio = m_project.root() + u'/' + relAudio;
+    if (QFileInfo(audio).absoluteFilePath() != QFileInfo(absAudio).absoluteFilePath()) {
+        QFile::remove(absAudio);
+        if (!QFile::copy(audio, absAudio)) {
+            QMessageBox::warning(this, tr("Add interview"), tr("Cannot copy %1 into the project").arg(audio));
+            return false;
+        }
+    }
+    const QString absText = m_project.root() + u'/' + relText;
+    if (!QFileInfo::exists(absText)) {
+        // Ready for typing by hand; a transcription replaces it.
+        QFile t(absText);
+        if (t.open(QIODevice::WriteOnly)) {
+            const QString first = speakers.section(u';', 0, 0).section(u'=', 0, 0).trimmed();
+            t.write((Transcript::line(0, first, QString()) + u'\n').toUtf8());
+        }
+    }
+    ProjectData::Source s;
+    s.key = key;
+    s.kind = QStringLiteral("interview");
+    s.file = relAudio;
+    s.textFile = relText;
+    s.label = label;
+    s.language = language;
+    s.speakers = speakers;
+    s.duration = Whisper::duration(absAudio);
+    QString error;
+    if (!m_data->saveSource(s, &error)) {
+        QMessageBox::warning(this, tr("Add interview"), error);
+        return false;
+    }
+    m_leftTabs->setCurrentWidget(m_sources);
+    openTranscript(key);
+    if (!modelId.isEmpty())
+        transcribe(key, modelId);
+    return true;
+}
+
+bool MainWindow::openTranscript(const QString &key)
+{
+    const ProjectData::Source s = m_data->source(key);
+    if (!s.isInterview())
+        return false;
+    return openFile(m_project.root() + u'/' + s.textFile);
+}
+
+void MainWindow::transcribeDialog(const QString &key)
+{
+    const QStringList models = Whisper::installedModels();
+    if (Whisper::executable().isEmpty() || models.isEmpty()) {
+        QMessageBox::information(this, tr("Transcribe"),
+                                 Whisper::executable().isEmpty()
+                                     ? tr("whisper.cpp is not installed. Install it (the whisper-cli program) to transcribe on this computer.")
+                                     : tr("No speech model yet: Interview → Speech models… downloads one."));
+        return;
+    }
+    bool ok = false;
+    const int def = qMax(0, int(models.indexOf(Whisper::recommendedModel())));
+    const QString id = QInputDialog::getItem(this, tr("Transcribe again"),
+                                             tr("Model (the current transcript is replaced; corrections are lost):"), models,
+                                             def, false, &ok);
+    if (ok)
+        transcribe(key, id);
+}
+
+void MainWindow::transcribe(const QString &key, const QString &modelId)
+{
+    if (m_transcribing) {
+        statusBar()->showMessage(tr("A transcription is already running"), 5000);
+        return;
+    }
+    const ProjectData::Source s = m_data->source(key);
+    const Whisper::Model model = Whisper::model(modelId);
+    const QString problem = Whisper::hardwareProblem(model);
+    if (!problem.isEmpty()
+        && QMessageBox::question(this, tr("Transcribe"), problem + u'\n' + u'\n' + tr("Try anyway?")) != QMessageBox::Yes)
+        return;
+    m_transcribing = true;
+    m_cancelTranscription = std::make_shared<std::atomic_bool>(false);
+    if (!m_transcribeBox) {
+        m_transcribeBox = new QWidget;
+        auto *l = new QHBoxLayout(m_transcribeBox);
+        l->setContentsMargins(0, 0, 0, 0);
+        auto *stop = new QToolButton;
+        stop->setText(tr("Stop"));
+        stop->setToolTip(tr("Stop the transcription"));
+        connect(stop, &QToolButton::clicked, this, [this] {
+            if (m_cancelTranscription)
+                m_cancelTranscription->store(true);
+        });
+        l->addWidget(stop);
+        statusBar()->addPermanentWidget(m_transcribeBox);
+    }
+    m_transcribeBox->setVisible(true);
+    m_progress->setRange(0, 100);
+    m_progress->setValue(0);
+    m_progress->setVisible(true);
+    statusBar()->showMessage(tr("Transcribing %1…").arg(key));
+    const QString audio = m_project.root() + u'/' + s.file;
+    const QString textPath = m_project.root() + u'/' + s.textFile;
+    const QString modelFile = Whisper::modelPath(model);
+    const QString lang = s.language.isEmpty() ? Whisper::languageCode(textLanguage()) : s.language;
+    auto cancel = m_cancelTranscription;
+    QPointer<QProgressBar> bar = m_progress;
+    QPointer<QStatusBar> status = statusBar();
+    auto *watcher = new QFutureWatcher<Whisper::Result>(this);
+    connect(watcher, &QFutureWatcher<Whisper::Result>::finished, this, [this, watcher, key, textPath] {
+        const Whisper::Result r = watcher->result();
+        watcher->deleteLater();
+        m_transcribing = false;
+        m_progress->setVisible(false);
+        m_transcribeBox->setVisible(false);
+        if (!r.ok) {
+            statusBar()->showMessage(r.error, 10000);
+            if (!m_cancelTranscription || !m_cancelTranscription->load())
+                QMessageBox::warning(this, tr("Transcribe"), r.error);
+            return;
+        }
+        QSaveFile f(textPath);
+        if (!f.open(QIODevice::WriteOnly)) {
+            QMessageBox::warning(this, tr("Transcribe"), tr("Cannot write %1").arg(textPath));
+            return;
+        }
+        f.write(r.recognised.text.toUtf8());
+        f.commit();
+        Transcript::saveWords(Transcript::wordsPath(textPath), r.recognised.words);
+        ProjectData::Source s = m_data->source(key);
+        if (r.recognised.duration > s.duration)
+            s.duration = r.recognised.duration;
+        m_data->saveSource(s);
+        // Show the new text if the transcript is open.
+        if (QFileInfo(textPath).absoluteFilePath() == m_file) {
+            m_dirty = false;
+            m_file.clear();
+            openFile(textPath);
+        }
+        if (m_sourceView->currentKey() == key)
+            m_sourceView->reload();
+        statusBar()->showMessage(tr("%1 transcribed: %n line(s)", nullptr, int(Transcript::parse(r.recognised.text).size())).arg(key), 10000);
+    });
+    watcher->setFuture(QtConcurrent::run([audio, modelFile, lang, cancel, bar, status, key] {
+        return Whisper::transcribe(audio, modelFile, lang, [bar, status, key](int percent, const QString &stage) {
+            QMetaObject::invokeMethod(bar, [bar, status, key, percent, stage] {
+                if (bar)
+                    bar->setValue(percent);
+                if (status)
+                    status->showMessage(QStringLiteral("%1 %2: %3%").arg(stage, key).arg(percent));
+            });
+        }, cancel.get());
+    }));
+}
+
+void MainWindow::updateTranscriptState()
+{
+    m_transcriptTimer.stop();
+    if (m_transcriptKey.isEmpty())
+        return;
+    const QString text = m_editor->toPlainText();
+    m_segments = Transcript::parse(text);
+    // Coding stripes: each fragment found again in the current text.
+    QList<Editor::Stripe> stripes;
+    Anchors::Finder finder(text, true);
+    for (const ProjectData::Fragment &f : m_data->fragments(m_transcriptKey)) {
+        const QStringList codes = m_data->codesOf(f.id);
+        if (codes.isEmpty())
+            continue;
+        const auto at = finder.locate(f.quote, f.start);
+        if (at.first < 0)
+            continue;
+        for (const QString &c : codes) {
+            const ProjectData::Code code = m_data->code(c);
+            stripes << Editor::Stripe{at.first, at.second, QColor(code.color),
+                                      code.name + QStringLiteral(": ") + f.quote.left(120), f.id};
+        }
+    }
+    m_editor->setStripes(stripes);
+}
+
+void MainWindow::reanchorFragments()
+{
+    const QString text = m_editor->toPlainText();
+    QList<ProjectData::Fragment> moved;
+    Anchors::Finder finder(text, true);
+    for (ProjectData::Fragment f : m_data->fragments(m_transcriptKey)) {
+        const auto at = finder.locate(f.quote, f.start);
+        if (at.first >= 0 && (at.first != f.start || at.second != f.end)) {
+            f.start = at.first;
+            f.end = at.second;
+            moved << f;
+        }
+    }
+    QString error;
+    if (!m_data->saveFragments(moved, &error))
+        statusBar()->showMessage(error, 6000);
+}
+
+QString MainWindow::transcriptFragmentFromSelection()
+{
+    const QTextCursor c = m_editor->textCursor();
+    if (m_transcriptKey.isEmpty() || !c.hasSelection())
+        return {};
+    updateTranscriptState();
+    const QString text = m_editor->toPlainText();
+    ProjectData::Fragment f;
+    f.source = m_transcriptKey;
+    f.start = c.selectionStart();
+    f.end = c.selectionEnd();
+    f.quote = Anchors::quoteOf(text, f.start, f.end, true);
+    if (f.quote.isEmpty())
+        return {};
+    const qint64 d = m_data->source(m_transcriptKey).duration;
+    f.timeStart = Transcript::timeAt(text, m_segments, m_words, f.start, d);
+    f.timeEnd = Transcript::timeAt(text, m_segments, m_words, f.end, d);
+    Anchors::Finder finder(text, true);
+    for (const ProjectData::Fragment &old : m_data->fragments(m_transcriptKey))
+        if (old.quote == f.quote && finder.locate(old.quote, old.start).first == f.start)
+            return old.id;
+    QString error;
+    if (!m_data->saveFragment(f, &error)) {
+        statusBar()->showMessage(error, 6000);
+        return {};
+    }
+    return f.id;
+}
+
+void MainWindow::codeSelection()
+{
+    if (!m_project.isOpen())
+        return;
+    QString fragment;
+    QWidget *anchor = nullptr;
+    QRect at;
+    if (!m_transcriptKey.isEmpty() && m_editor->textCursor().hasSelection()
+        && (m_editor->hasFocus() || !m_sourceView->hasSelection())) {
+        fragment = transcriptFragmentFromSelection();
+        anchor = m_editor->viewport();
+        at = m_editor->cursorRect();
+    } else if (m_sourceView->hasSelection()) {
+        QString error;
+        fragment = m_sourceView->fragmentFromSelection(&error);
+        if (!error.isEmpty())
+            statusBar()->showMessage(error, 6000);
+        anchor = m_sourceView->textView()->viewport();
+        at = m_sourceView->textView()->cursorRect();
+    } else {
+        statusBar()->showMessage(tr("Select words in a transcript or in a source's text first"), 5000);
+        return;
+    }
+    if (fragment.isEmpty())
+        return;
+    CodePicker picker(m_data, m_data->codesOf(fragment), this);
+    picker.move(anchor->mapToGlobal(at.bottomLeft() + QPoint(0, 6)));
+    if (picker.exec() != QDialog::Accepted || picker.chosen().isEmpty())
+        return;
+    QString error;
+    const bool ok = picker.removes() ? m_data->removeCoding(fragment, picker.chosen(), &error)
+                                     : m_data->addCoding(fragment, picker.chosen(), &error);
+    if (!ok) {
+        statusBar()->showMessage(error, 6000);
+        return;
+    }
+    // A fragment with no codes left and no other use is not kept.
+    if (picker.removes() && m_data->codesOf(fragment).isEmpty())
+        m_data->removeFragment(fragment);
+    statusBar()->showMessage(picker.removes() ? tr("Code removed: %1").arg(m_data->code(picker.chosen()).name)
+                                              : tr("Coded as %1").arg(m_data->code(picker.chosen()).name),
+                             4000);
+}
+
+void MainWindow::setSpeaker(int index)
+{
+    if (m_transcriptKey.isEmpty())
+        return;
+    const QStringList labels = m_data->source(m_transcriptKey).speakerLabels();
+    if (index < 0 || index >= labels.size()) {
+        statusBar()->showMessage(tr("No speaker %1: Interview → Name the speakers…").arg(index + 1), 5000);
+        return;
+    }
+    updateTranscriptState();
+    const int si = Transcript::segmentAt(m_segments, m_editor->textCursor().position());
+    if (si < 0)
+        return;
+    const Transcript::Segment &seg = m_segments.at(si);
+    // Rewrite the stamp with the new label.
+    const QString line = Transcript::line(seg.time, labels.at(index), QString());
+    QTextCursor c(m_editor->document());
+    c.beginEditBlock();
+    c.setPosition(int(seg.lineStart));
+    c.setPosition(int(seg.textStart), QTextCursor::KeepAnchor);
+    c.insertText(line);
+    c.endEditBlock();
+    updateTranscriptState();
+}
+
+void MainWindow::insertTimedLine()
+{
+    if (m_transcriptKey.isEmpty())
+        return;
+    updateTranscriptState();
+    QTextCursor c = m_editor->textCursor();
+    const QString text = m_editor->toPlainText();
+    const int si = Transcript::segmentAt(m_segments, c.position());
+    // The playing moment if the player is at a sensible place, else where the cursor is.
+    qint64 t = Transcript::timeAt(text, m_segments, m_words, c.position(), m_data->source(m_transcriptKey).duration);
+    if (m_player->position() > 0 && si >= 0 && m_player->position() >= m_segments.at(si).time)
+        t = m_player->position();
+    const QString speaker = si >= 0 ? m_segments.at(si).speaker : QString();
+    c.beginEditBlock();
+    // Words after the cursor move to the new line.
+    while (c.position() < text.size() && text.at(c.position()) == u' ')
+        c.deleteChar();
+    while (c.position() > 0 && text.at(c.position() - 1) == u' ')
+        c.deletePreviousChar();
+    c.insertText(u'\n' + Transcript::line(t, speaker, QString()));
+    c.endEditBlock();
+    m_editor->setTextCursor(c);
+    updateTranscriptState();
+}
+
+void MainWindow::showFragment(const QString &id)
+{
+    const ProjectData::Fragment f = m_data->fragment(id);
+    if (f.id.isEmpty())
+        return;
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_sourceView);
+    m_sourceView->showFragment(id);
 }

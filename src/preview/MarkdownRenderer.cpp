@@ -34,7 +34,7 @@ RenderedText render(const QString &markdown)
     RenderedText out;
     const QByteArray input = markdown.toUtf8();
     QByteArray html;
-    const unsigned flags = MD_DIALECT_GITHUB | MD_FLAG_LATEXMATHSPANS;
+    const unsigned flags = MD_DIALECT_GITHUB | MD_FLAG_LATEXMATHSPANS | MD_FLAG_WIKILINKS;
     md_html(input.constData(), MD_SIZE(input.size()), appendOutput, &html, flags, 0);
     QString s = QString::fromUtf8(html);
 

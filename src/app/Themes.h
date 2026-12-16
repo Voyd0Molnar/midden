@@ -34,4 +34,8 @@ public:
 
     // Remembers the platform's own style and palette on first call.
     static bool apply(const QString &id, QString *error = nullptr);
+    // The rounded look: a style sheet computed from the palette's colours.
+    static QString styleSheet(const QPalette &palette);
+    // The window colour, made distinct from the panels when a theme has them equal.
+    static QPalette withChrome(QPalette palette);
 };

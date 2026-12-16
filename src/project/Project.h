@@ -3,6 +3,7 @@
 
 #include <QCoreApplication>
 #include <QString>
+#include <QStringList>
 
 class QFileSystemModel;
 class QObject;
@@ -16,6 +17,8 @@ class Project
 {
     Q_DECLARE_TR_FUNCTIONS(Project)
 public:
+    // Adds lines to the project's .gitignore if they are not there.
+    static void ensureIgnored(const QString &root, const QStringList &patterns);
     static bool create(const QString &root, QString *error, QString *firstFile = nullptr);
     static bool looksLikeProject(const QString &root);
 

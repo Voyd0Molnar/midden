@@ -2,6 +2,13 @@
 #pragma once
 
 #include "project/Project.h"
+#include "project/ProjectData.h"
+#include "sources/Bibliography.h"
+#include "sources/Citations.h"
+#include "interviews/Transcript.h"
+
+#include <atomic>
+#include <memory>
 
 #include <QMainWindow>
 #include <QTimer>
@@ -9,6 +16,14 @@
 class Editor;
 class PreviewPanel;
 class LatexBlocks;
+class ProjectData;
+class SourcesPanel;
+class SourceView;
+class MapPanel;
+class PlayerBar;
+class CodesPanel;
+class QProgressBar;
+class QTabWidget;
 class QFileSystemModel;
 class QFileSystemWatcher;
 class QLabel;
@@ -27,9 +42,43 @@ public:
 
     bool openProject(const QString &root, const QString &file = QString());
     bool openFile(const QString &path);
+    bool save();
+    void insertQuote(const QString &fragmentId);
+    QString citationLabel(const Citations::Item &item) const;
+    QString citationTooltip(const Citations::Item &item) const;
     void setViMode(bool on);
     PreviewPanel *preview() const { return m_preview; }
     Editor *editor() const { return m_editor; }
+    SourceView *sourceView() const { return m_sourceView; }
+    ProjectData *data() const { return m_data; }
+    void openCitation(const QString &key, int page, const QString &quote, qint64 time = -1);
+    // Opens the n-th citation (0-based) of the current text in the source panel.
+    bool openNthCitation(int n);
+    QString textLanguage() const;
+    MapPanel *map() const { return m_map; }
+    // Shows the map tab and lays the graph out at once (screenshots, tests).
+    void showMap(bool settle = false);
+    // Follows a [[target]]: opens the note, creating it in text/ if needed.
+    bool openNote(const QString &target);
+    void rebuildMap();
+
+    // Interviews
+    PlayerBar *player() const { return m_player; }
+    CodesPanel *codes() const { return m_codesPanel; }
+    QString transcriptKey() const { return m_transcriptKey; }
+    // Adds a recording as a source; transcribes it in the background when asked.
+    bool addInterview(const QString &audio, const QString &key, const QString &label, const QString &language,
+                      const QString &speakers, const QString &modelId);
+    bool openTranscript(const QString &key);
+    void transcribe(const QString &key, const QString &modelId);
+    bool isTranscribing() const { return m_transcribing; }
+    // Ctrl+K: codes the selection in the transcript, a source's text or the source panel.
+    void codeSelection();
+    // The fragment for the editor's selection in a transcript (created if new).
+    QString transcriptFragmentFromSelection();
+    void setSpeaker(int index); // of the current transcript line, 0-based
+    void insertTimedLine();
+    void showFragment(const QString &id);
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -39,12 +88,23 @@ private:
     void buildUi();
     void buildMenus();
     void buildThemeMenu(QMenu *menu);
+    void buildProjectMenu(QMenu *menu);
+    void importPdf();
+    void addInterviewDialog();
+    void transcribeDialog(const QString &key);
+    void updateTranscriptState();
+    void reanchorFragments();
+    QString interviewQuoteCitation(const ProjectData::Fragment &f) const;
+    void removeSource(const QString &key);
+    void reloadBibliography();
+    void updateCitationContext();
+    void chooseCitationStyle();
+    QString bibliographyPath() const;
     void buildLanguageMenu(QMenu *menu);
     void restoreSettings();
     void newProject();
     void chooseProject();
     void newFile();
-    bool save();
     void exportTo(const QString &format);
     void documentChanged();
     void updateStatus();
@@ -64,6 +124,29 @@ private:
     Editor *m_editor = nullptr;
     LatexBlocks *m_blocks = nullptr;
     PreviewPanel *m_preview = nullptr;
+    ProjectData *m_data = nullptr;
+    Bibliography m_bib;
+    QTabWidget *m_leftTabs = nullptr;
+    QTabWidget *m_rightTabs = nullptr;
+    SourcesPanel *m_sources = nullptr;
+    SourceView *m_sourceView = nullptr;
+    QProgressBar *m_progress = nullptr;
+    QMenu *m_languageMenu = nullptr;
+    MapPanel *m_map = nullptr;
+    QWidget *m_leftCard = nullptr;
+    QWidget *m_rightCard = nullptr;
+    QTimer m_mapTimer;
+    PlayerBar *m_player = nullptr;
+    CodesPanel *m_codesPanel = nullptr;
+    QString m_transcriptKey;
+    QList<Transcript::Segment> m_segments;
+    QList<Transcript::Word> m_words;
+    QTimer m_transcriptTimer;
+    QList<QAction *> m_transcriptActions;
+    bool m_transcribing = false;
+    std::shared_ptr<std::atomic_bool> m_cancelTranscription;
+    QWidget *m_transcribeBox = nullptr;
+    bool m_mapStale = true;
     QFileSystemWatcher *m_watcher = nullptr;
 
     QLabel *m_modeLabel = nullptr;

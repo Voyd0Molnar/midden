@@ -14,12 +14,64 @@ Stage 1 (this release):
   syntax trees, Fitch proofs, Spencer-Brown's marks, anything LaTeX can draw
 - export to DOCX and ODT through pandoc (math stays editable, LaTeX blocks become images)
 - autosave, reload when a file changes on disk
+
+Stage 2 — text sources:
+
+- *Project → Import PDF source*: the PDF is copied to `sources/<key>.pdf` and its text
+  goes to `sources/<key>.txt` (pages separated by form feeds); pages without a text layer
+  are read with Tesseract when it is installed
+- citations in pandoc syntax, `[@key, s. 45]`, with keys from `bibliography.bib`
+  (Zotero: point Better BibTeX's auto-export there); unknown keys are underlined
+- Ctrl+click a citation (or click it in the preview) to open the printed page in the
+  Source panel with the quoted words highlighted; the page shift between PDF and print is
+  set on import
+- fragments: select text in the source's Text view → *New fragment*; insert a fragment as a
+  quotation with its citation from the Sources tab
+- exports format citations and the bibliography with pandoc's citeproc, in the project's text
+  language; put a `style.csl` in the project (*Project → Citation style*) for another style
+- structured data lives in `project.sql`: plain text, one row per line, sorted, so it diffs
+  well in git; `.midden/index.sqlite` is rebuilt from it on every open
+
+Notes and the map:
+
+- link notes with `[[name]]`, `[[name|shown text]]` or `[[folder/name#heading]]`; Ctrl+click
+  in the editor or click in the preview to follow a link — a note that does not exist yet is
+  created in `text/`; exports keep only the shown text
+- the *Map* tab in the side panel draws notes, their links and the sources they cite
+  (squares); *Local* shows the open note two steps out, *All* the whole project. Drag nodes,
+  scroll to zoom, hover to see a note's neighbours, click to open, double-click the
+  background to fit
+
+Stage 3 — interviews and coding:
+
+- *Interview → Add interview…* copies a recording (opus, mp3, m4a, wav, flac…) to
+  `sources/<key>.<ext>` and transcribes it **on this computer** with whisper.cpp, in the
+  background; nothing is sent anywhere. *Interview → Speech models…* downloads a model once
+  for all projects (`large-v3-turbo-q5_0` is recommended for Polish: about 570 MB, 1.6 GB of
+  memory). Without whisper.cpp the transcript starts empty and you type it while listening
+- the transcript is `sources/<key>.txt`, one line per turn: `[00:12:34.5 Anna] text`. Correct
+  it in the main editor with the player above it: Ctrl+Space play/pause, Ctrl+Alt+←/→ five
+  seconds, Ctrl+click a word to play from it, Ctrl+Return starts a new line at the playing
+  moment, Alt+1…9 set the line's speaker. Word times from whisper (`<key>.words.json`) keep
+  Ctrl+click accurate after corrections
+- coding: select words in a transcript (or in a PDF source's text) and press Ctrl+K; type to
+  pick a code or create one. The *Codes* tab shows the code tree with every coded passage;
+  coloured bars beside the transcript show what is coded. Coded passages follow the text
+  when you correct it
+- cite a moment as `[@W03 12:34]`; Ctrl+click opens that moment beside your text. Exports
+  write it as *(Anna, 12:34)* with the pseudonym given on import, and
+  *Interview → Pseudonyms for export…* (`private/pseudonyms.txt`, kept out of git) replaces
+  real names everywhere in the exported text
+- not yet: telling speakers apart by voice (planned with a local model); for now speakers are
+  set by hand
+
+For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is not in TeX Live).
 - 20 colour themes plus your own `theme.json` (same format as B.LAIR_QT)
 - interface in Polish, English, Russian, Danish, Simplified Chinese and Japanese
 
 ## Building
 
-Requirements: Qt ≥ 6.5 (Widgets, Pdf, Concurrent, LinguistTools), KF6 SyntaxHighlighting,
+Requirements: Qt ≥ 6.5 (Widgets, Pdf, PdfWidgets, Sql with SQLite, Concurrent, Multimedia, Network, LinguistTools), KF6 SyntaxHighlighting,
 md4c, tinyxml2, CMake, Ninja.
 
 ```bash
@@ -33,6 +85,10 @@ Optional programs, found at run time:
 
 - `pandoc` — DOCX/ODT export
 - `tectonic` (preferred) or `pdflatex` — LaTeX blocks in the preview and in exports
+  (tectonic downloads its packages on first use, which can take a few minutes)
+- `tesseract` with language data (e.g. `tesseract-data-pol`) — OCR of scanned PDFs
+- `whisper-cli` from whisper.cpp — transcription of interviews; `ffmpeg` — reading recordings
+  in any format (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
 
 ## Themes
 
