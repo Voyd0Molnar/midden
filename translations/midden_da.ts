@@ -115,7 +115,7 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
     <message>
         <location filename="../src/claims/ClaimsPanel.cpp" line="98" />
-        <location filename="../src/claims/ClaimsPanel.cpp" line="432" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="431" />
         <source>Insert into the text</source>
         <translation>Indsæt i teksten</translation>
     </message>
@@ -131,13 +131,13 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
     <message>
         <location filename="../src/claims/ClaimsPanel.cpp" line="112" />
-        <location filename="../src/claims/ClaimsPanel.cpp" line="433" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="432" />
         <source>Add a relation…</source>
         <translation>Tilføj en relation…</translation>
     </message>
     <message>
         <location filename="../src/claims/ClaimsPanel.cpp" line="114" />
-        <location filename="../src/claims/ClaimsPanel.cpp" line="438" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="437" />
         <source>Delete conclusion…</source>
         <translation>Slet konklusion…</translation>
     </message>
@@ -232,37 +232,37 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
         <translation>Konklusionen i en eller to sætninger:</translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="445" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="444" />
         <source>Change to</source>
         <translation>Skift til</translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="449" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="448" />
         <source>Reverse the direction</source>
         <translation>Vend retningen</translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="455" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="454" />
         <source>Remove relation</source>
         <translation>Fjern relation</translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="463" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="462" />
         <source>Conclusion to relate to…</source>
         <translation>Konklusion, der skal forbindes med…</translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="480" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="479" />
         <source>Delete the conclusion “%1”? Its fragments stay.</source>
         <translation>Slet konklusionen »%1«? Dens fragmenter bevares.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/claims/ClaimsPanel.cpp" line="482" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="481" />
         <source>It is still referenced in %n text(s); those references will show as missing.</source>
         <translation><numerusform>Den henvises stadig til i %n tekst; henvisningen vises som manglende.</numerusform><numerusform>Den henvises stadig til i %n tekster; henvisningerne vises som manglende.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/claims/ClaimsPanel.cpp" line="483" />
+        <location filename="../src/claims/ClaimsPanel.cpp" line="482" />
         <source>Delete conclusion</source>
         <translation>Slet konklusion</translation>
     </message>
@@ -603,225 +603,333 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
 </context>
 <context>
+    <name>LocalModels</name>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="36" />
+        <source>Recommended for searching by meaning; many languages, Polish included. Apache 2.0, Qwen team</source>
+        <translation>Anbefalet til søgning efter betydning; mange sprog, også polsk. Apache 2.0, Qwen-teamet</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="40" />
+        <source>Smaller, many languages. MIT, BAAI</source>
+        <translation>Mindre, mange sprog. MIT, BAAI</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="43" />
+        <source>Made for Polish; the best choice for Polish sources if the memory allows. Apache 2.0, SpeakLeash</source>
+        <translation>Lavet til polsk; det bedste valg til polske kilder, hvis hukommelsen rækker. Apache 2.0, SpeakLeash</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="46" />
+        <source>Many languages, Chinese and Japanese included. Apache 2.0, Qwen team</source>
+        <translation>Mange sprog, også kinesisk og japansk. Apache 2.0, Qwen-teamet</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="49" />
+        <source>Polish, for weaker computers; points at fragments less precisely. Apache 2.0, SpeakLeash</source>
+        <translation>Polsk, til svagere computere; peger mindre præcist på fragmenter. Apache 2.0, SpeakLeash</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="92" />
+        <source>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. MIDDEN does not offer an online service instead: the cloud is just some company's computer, and your sources would leave yours.</source>
+        <translation>Din computer er for svag til modellen %1 lige nu: den kræver ca. %2 MB ledig hukommelse, og %3 MB er ledige. Luk andre programmer, eller vælg en mindre model. MIDDEN tilbyder ikke en onlinetjeneste i stedet: skyen er bare et eller andet firmas computer, og dine kilder ville forlade din.</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="102" />
+        <source>Language models</source>
+        <translation>Sprogmodeller</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="103" />
+        <source>Searching by meaning and pointing at fragments run on this computer with llama.cpp. A model is downloaded once from huggingface.co and used for all projects. The model never writes text of its own into your work: it only points at passages of your sources, and MIDDEN shows only what is really there.</source>
+        <translation>Søgning efter betydning og henvisning til fragmenter kører på denne computer med llama.cpp. En model hentes én gang fra huggingface.co og bruges i alle projekter. Modellen skriver aldrig egen tekst ind i dit arbejde: den peger kun på passager i kilderne, og MIDDEN viser kun det, der faktisk står der.</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="111" />
+        <source>search by meaning</source>
+        <translation>søgning efter betydning</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="111" />
+        <source>pointing at fragments</source>
+        <translation>henvisning til fragmenter</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="147" />
+        <source>llama.cpp is not installed (the llama-server program).</source>
+        <translation>llama.cpp er ikke installeret (programmet llama-server).</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="149" />
+        <source>No model for searching by meaning yet: download one in Search → Language models…</source>
+        <translation>Ingen model til søgning efter betydning endnu: hent en under Søg → Sprogmodeller…</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="150" />
+        <source>No model for pointing at fragments yet: download one in Search → Language models…</source>
+        <translation>Ingen model til at pege på fragmenter endnu: hent en under Søg → Sprogmodeller…</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="179" />
+        <source>Stopped</source>
+        <translation>Stoppet</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="238" />
+        <source>llama.cpp stopped (%1): %2</source>
+        <translation>llama.cpp stoppede (%1): %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="240" />
+        <source>Starting the model for searching by meaning…</source>
+        <translation>Starter modellen til søgning efter betydning…</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="241" />
+        <source>Starting the model for pointing at fragments…</source>
+        <translation>Starter modellen til at pege på fragmenter…</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="266" />
+        <source>llama.cpp did not start in time</source>
+        <translation>llama.cpp startede ikke i tide</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="302" />
+        <source>The model's answer could not be read</source>
+        <translation>Modellens svar kunne ikke læses</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="342" />
+        <source>The model returned no vector for some passages</source>
+        <translation>Modellen returnerede ingen vektor for nogle passager</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="164" />
+        <location filename="../src/app/MainWindow.cpp" line="169" />
         <source>Files</source>
         <translation>Filer</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="165" />
-        <location filename="../src/app/MainWindow.cpp" line="286" />
+        <location filename="../src/app/MainWindow.cpp" line="170" />
+        <location filename="../src/app/MainWindow.cpp" line="294" />
         <source>Sources</source>
         <translation>Kilder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="167" />
+        <location filename="../src/app/MainWindow.cpp" line="172" />
         <source>Map</source>
         <translation>Kort</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="169" />
+        <location filename="../src/app/MainWindow.cpp" line="174" />
+        <source>Search</source>
+        <translation>Søg</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="177" />
         <source>Codes</source>
         <translation>Koder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="172" />
+        <location filename="../src/app/MainWindow.cpp" line="180" />
         <source>Preview</source>
         <translation>Visning</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="173" />
+        <location filename="../src/app/MainWindow.cpp" line="181" />
         <source>Source</source>
         <translation>Kilde</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="175" />
+        <location filename="../src/app/MainWindow.cpp" line="183" />
         <source>Conclusions</source>
         <translation>Konklusioner</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="210" />
+        <location filename="../src/app/MainWindow.cpp" line="218" />
         <source>Margins, Interviews, Drafts, Data, Evidence, Notes</source>
         <translation>Margins, Interviews, Drafts, Data, Evidence, Notes</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="213" />
+        <location filename="../src/app/MainWindow.cpp" line="221" />
         <source>New project…</source>
         <translation>Nyt projekt…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="214" />
+        <location filename="../src/app/MainWindow.cpp" line="222" />
         <source>Open project…</source>
         <translation>Åbn projekt…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="260" />
+        <location filename="../src/app/MainWindow.cpp" line="268" />
         <source>Saved %1</source>
         <translation>Gemt: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="364" />
+        <location filename="../src/app/MainWindow.cpp" line="423" />
         <source>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;No such conclusion yet. Ctrl+click creates it.&lt;/i&gt;</source>
         <translation>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Konklusionen findes ikke endnu. Ctrl+klik opretter den.&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="371" />
+        <location filename="../src/app/MainWindow.cpp" line="430" />
         <source>%n fragment(s). Ctrl+click shows it on the map.</source>
         <translation><numerusform>%n fragment. Ctrl+klik viser den på kortet.</numerusform><numerusform>%n fragmenter. Ctrl+klik viser den på kortet.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="410" />
+        <location filename="../src/app/MainWindow.cpp" line="469" />
         <source>&amp;File</source>
         <translation>&amp;Filer</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="411" />
+        <location filename="../src/app/MainWindow.cpp" line="470" />
         <source>&amp;New project…</source>
         <translation>&amp;Nyt projekt…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="412" />
+        <location filename="../src/app/MainWindow.cpp" line="471" />
         <source>&amp;Open project…</source>
         <translation>&amp;Åbn projekt…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="414" />
+        <location filename="../src/app/MainWindow.cpp" line="473" />
         <source>New &amp;text…</source>
         <translation>Ny &amp;tekst…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="415" />
+        <location filename="../src/app/MainWindow.cpp" line="474" />
         <source>&amp;Save</source>
         <translation>&amp;Gem</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="417" />
+        <location filename="../src/app/MainWindow.cpp" line="476" />
         <source>Export to &amp;Word (DOCX)</source>
         <translation>Eksportér til &amp;Word (DOCX)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="419" />
+        <location filename="../src/app/MainWindow.cpp" line="478" />
         <source>Export to &amp;OpenDocument (ODT)</source>
         <translation>Eksportér til &amp;OpenDocument (ODT)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="421" />
+        <location filename="../src/app/MainWindow.cpp" line="480" />
         <source>Show &amp;exports folder</source>
         <translation>Vis &amp;eksportmappen</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="426" />
+        <location filename="../src/app/MainWindow.cpp" line="485" />
         <source>&amp;Quit</source>
         <translation>&amp;Afslut</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="430" />
+        <location filename="../src/app/MainWindow.cpp" line="489" />
         <source>&amp;Project</source>
         <translation>&amp;Projekt</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="433" />
+        <location filename="../src/app/MainWindow.cpp" line="492" />
         <source>&amp;Conclusions</source>
         <translation>&amp;Konklusioner</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="434" />
+        <location filename="../src/app/MainWindow.cpp" line="493" />
         <source>&amp;New conclusion…</source>
         <translation>&amp;Ny konklusion…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="438" />
+        <location filename="../src/app/MainWindow.cpp" line="497" />
         <source>&amp;Evidence for a conclusion…</source>
         <translation>&amp;Belæg for en konklusion…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="440" />
+        <location filename="../src/app/MainWindow.cpp" line="499" />
         <source>&amp;Insert conclusion or fragment…</source>
         <translation>&amp;Indsæt konklusion eller fragment…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="443" />
+        <location filename="../src/app/MainWindow.cpp" line="502" />
         <source>Export &amp;footnotes with the evidence</source>
         <translation>Eksportér &amp;fodnoter med belæg</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="445" />
+        <location filename="../src/app/MainWindow.cpp" line="504" />
         <source>On export, each reference to a conclusion becomes a footnote citing its fragments</source>
         <translation>Ved eksport bliver hver henvisning til en konklusion en fodnote, der citerer dens fragmenter</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="452" />
+        <location filename="../src/app/MainWindow.cpp" line="511" />
         <source>&amp;Interview</source>
         <translation>&amp;Interview</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="453" />
+        <location filename="../src/app/MainWindow.cpp" line="512" />
         <source>&amp;Add interview…</source>
         <translation>&amp;Tilføj interview…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="455" />
+        <location filename="../src/app/MainWindow.cpp" line="514" />
         <source>Speech &amp;models…</source>
         <translation>Tale&amp;modeller…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="460" />
+        <location filename="../src/app/MainWindow.cpp" line="519" />
         <source>&amp;Play / pause</source>
         <translation>&amp;Afspil / pause</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="462" />
+        <location filename="../src/app/MainWindow.cpp" line="521" />
         <source>Play from the &amp;cursor</source>
         <translation>Afspil fra &amp;markøren</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="468" />
+        <location filename="../src/app/MainWindow.cpp" line="527" />
         <source>&amp;Back 5 seconds</source>
         <translation>&amp;Tilbage 5 sekunder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="470" />
+        <location filename="../src/app/MainWindow.cpp" line="529" />
         <source>&amp;Forward 5 seconds</source>
         <translation>&amp;Frem 5 sekunder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="472" />
+        <location filename="../src/app/MainWindow.cpp" line="531" />
         <source>&amp;New line at the playing moment</source>
         <translation>&amp;Ny linje ved det afspillede øjeblik</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="474" />
+        <location filename="../src/app/MainWindow.cpp" line="533" />
         <source>&amp;Speaker of this line</source>
         <translation>&amp;Taler på denne linje</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="476" />
+        <location filename="../src/app/MainWindow.cpp" line="535" />
         <source>Speaker %1</source>
         <translation>Taler %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="480" />
+        <location filename="../src/app/MainWindow.cpp" line="539" />
         <source>Name the &amp;speakers…</source>
         <translation>Navngiv &amp;talerne…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="485" />
+        <location filename="../src/app/MainWindow.cpp" line="544" />
         <source>Speakers</source>
         <translation>Talere</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="486" />
+        <location filename="../src/app/MainWindow.cpp" line="545" />
         <source>Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):</source>
         <translation>Talerbetegnelser i rækkefølge adskilt af semikolon (Alt+1, Alt+2…):</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="497" />
+        <location filename="../src/app/MainWindow.cpp" line="556" />
         <source>&amp;Pseudonyms for export…</source>
         <translation>&amp;Pseudonymer til eksport…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="506" />
+        <location filename="../src/app/MainWindow.cpp" line="565" />
         <source># Real name = pseudonym, one per line. Every export replaces the names on the left.
 # This folder is listed in .gitignore: keep it out of shared copies.
 # Jan Kowalski = Piotr
@@ -832,569 +940,594 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
 </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="513" />
+        <location filename="../src/app/MainWindow.cpp" line="572" />
         <source>&amp;Code the selection…</source>
         <translation>&amp;Kod markeringen…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="519" />
+        <location filename="../src/app/MainWindow.cpp" line="578" />
+        <source>&amp;Search</source>
+        <translation>&amp;Søg</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="579" />
+        <source>&amp;Search the project…</source>
+        <translation>&amp;Søg i projektet…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="581" />
+        <source>&amp;Ask the sources…</source>
+        <translation>&amp;Spørg kilderne…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="584" />
+        <source>&amp;Language models…</source>
+        <translation>&amp;Sprogmodeller…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="591" />
         <source>&amp;View</source>
         <translation>&amp;Vis</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="520" />
+        <location filename="../src/app/MainWindow.cpp" line="592" />
         <source>&amp;Vi mode</source>
         <translation>&amp;Vi-tilstand</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="524" />
+        <location filename="../src/app/MainWindow.cpp" line="596" />
         <source>&amp;Monospaced font</source>
         <translation>&amp;Fastbreddeskrift</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="528" />
+        <location filename="../src/app/MainWindow.cpp" line="600" />
         <source>Project &amp;files</source>
         <translation>Projekt&amp;filer</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="533" />
+        <location filename="../src/app/MainWindow.cpp" line="605" />
         <source>&amp;Preview</source>
         <translation>&amp;Forhåndsvisning</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="538" />
+        <location filename="../src/app/MainWindow.cpp" line="610" />
         <source>&amp;Conclusions map</source>
         <translation>&amp;Konklusionskort</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="542" />
+        <location filename="../src/app/MainWindow.cpp" line="614" />
         <source>&amp;Theme</source>
         <translation>&amp;Tema</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="543" />
+        <location filename="../src/app/MainWindow.cpp" line="615" />
         <source>&amp;Language</source>
         <translation>&amp;Sprog</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="545" />
+        <location filename="../src/app/MainWindow.cpp" line="617" />
         <source>&amp;Help</source>
         <translation>&amp;Hjælp</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="546" />
+        <location filename="../src/app/MainWindow.cpp" line="618" />
         <source>&amp;About MIDDEN</source>
         <translation>&amp;Om MIDDEN</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="565" />
-        <location filename="../src/app/MainWindow.cpp" line="601" />
+        <location filename="../src/app/MainWindow.cpp" line="637" />
+        <location filename="../src/app/MainWindow.cpp" line="673" />
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="570" />
+        <location filename="../src/app/MainWindow.cpp" line="642" />
         <source>My theme (theme.json)</source>
         <translation>Mit tema (theme.json)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="574" />
-        <location filename="../src/app/MainWindow.cpp" line="583" />
-        <location filename="../src/app/MainWindow.cpp" line="591" />
+        <location filename="../src/app/MainWindow.cpp" line="646" />
+        <location filename="../src/app/MainWindow.cpp" line="655" />
+        <location filename="../src/app/MainWindow.cpp" line="663" />
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="580" />
+        <location filename="../src/app/MainWindow.cpp" line="652" />
         <source>Edit theme.json…</source>
         <translation>Redigér theme.json…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="588" />
+        <location filename="../src/app/MainWindow.cpp" line="660" />
         <source>Reload theme</source>
         <translation>Genindlæs tema</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="620" />
+        <location filename="../src/app/MainWindow.cpp" line="692" />
         <source>Language</source>
         <translation>Sprog</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="620" />
+        <location filename="../src/app/MainWindow.cpp" line="692" />
         <source>The new language will be used after MIDDEN restarts.</source>
         <translation>Det nye sprog bruges, når MIDDEN genstartes.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="639" />
+        <location filename="../src/app/MainWindow.cpp" line="711" />
         <source>Unsaved text</source>
         <translation>Ikke-gemt tekst</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="640" />
+        <location filename="../src/app/MainWindow.cpp" line="712" />
         <source>The text could not be saved. Close anyway?</source>
         <translation>Teksten kunne ikke gemmes. Luk alligevel?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="677" />
+        <location filename="../src/app/MainWindow.cpp" line="749" />
         <source>Project data</source>
         <translation>Projektdata</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="677" />
+        <location filename="../src/app/MainWindow.cpp" line="749" />
         <source>project.sql could not be read: %1</source>
         <translation>project.sql kunne ikke læses: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="729" />
+        <location filename="../src/app/MainWindow.cpp" line="810" />
         <source>Cannot open</source>
         <translation>Kan ikke åbne</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="729" />
+        <location filename="../src/app/MainWindow.cpp" line="810" />
         <source>Cannot open %1</source>
         <translation>Kan ikke åbne %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="787" />
+        <location filename="../src/app/MainWindow.cpp" line="868" />
         <source>Choose or create an empty folder for the project</source>
         <translation>Vælg eller opret en tom mappe til projektet</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="792" />
+        <location filename="../src/app/MainWindow.cpp" line="873" />
         <source>New project</source>
         <translation>Nyt projekt</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="800" />
+        <location filename="../src/app/MainWindow.cpp" line="881" />
         <source>Open a project folder</source>
         <translation>Åbn en projektmappe</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="805" />
-        <location filename="../src/app/MainWindow.cpp" line="811" />
+        <location filename="../src/app/MainWindow.cpp" line="886" />
+        <location filename="../src/app/MainWindow.cpp" line="892" />
         <source>Open project</source>
         <translation>Åbn projekt</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="806" />
+        <location filename="../src/app/MainWindow.cpp" line="887" />
         <source>This folder has no text/ folder yet. Set it up as a MIDDEN project?</source>
         <translation>Denne mappe har endnu ingen text/-mappe. Skal den gøres til et MIDDEN-projekt?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="823" />
-        <location filename="../src/app/MainWindow.cpp" line="831" />
+        <location filename="../src/app/MainWindow.cpp" line="904" />
+        <location filename="../src/app/MainWindow.cpp" line="912" />
         <source>New text</source>
         <translation>Ny tekst</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="824" />
+        <location filename="../src/app/MainWindow.cpp" line="905" />
         <source>File name (.md for markdown, .txt for plain text):</source>
         <translation>Filnavn (.md til markdown, .txt til ren tekst):</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="844" />
-        <location filename="../src/app/MainWindow.cpp" line="849" />
+        <location filename="../src/app/MainWindow.cpp" line="925" />
+        <location filename="../src/app/MainWindow.cpp" line="930" />
         <source>Not saved</source>
         <translation>Ikke gemt</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="895" />
+        <location filename="../src/app/MainWindow.cpp" line="977" />
         <source>%1 was removed from disk</source>
         <translation>%1 er fjernet fra disken</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="906" />
+        <location filename="../src/app/MainWindow.cpp" line="988" />
         <source>%1 changed on disk; your version is kept</source>
         <translation>%1 er ændret på disken; din version bevares</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="918" />
+        <location filename="../src/app/MainWindow.cpp" line="1000" />
         <source>Reloaded %1 (changed on disk)</source>
         <translation>%1 genindlæst (ændret på disken)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="926" />
+        <location filename="../src/app/MainWindow.cpp" line="1008" />
         <source>Exporting…</source>
         <translation>Eksporterer…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="961" />
+        <location filename="../src/app/MainWindow.cpp" line="1043" />
         <source>Exporting with %n pseudonym(s)…</source>
         <translation><numerusform>Eksporterer med %n pseudonym…</numerusform><numerusform>Eksporterer med %n pseudonymer…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="968" />
-        <location filename="../src/app/MainWindow.cpp" line="973" />
+        <location filename="../src/app/MainWindow.cpp" line="1050" />
+        <location filename="../src/app/MainWindow.cpp" line="1055" />
         <source>Export</source>
         <translation>Eksport</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="971" />
+        <location filename="../src/app/MainWindow.cpp" line="1053" />
         <source>Exported to %1</source>
         <translation>Eksporteret til %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="984" />
+        <location filename="../src/app/MainWindow.cpp" line="1066" />
         <source>NORMAL</source>
         <translation>NORMAL</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="985" />
+        <location filename="../src/app/MainWindow.cpp" line="1067" />
         <source>INSERT</source>
         <translation>INDSÆT</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="986" />
+        <location filename="../src/app/MainWindow.cpp" line="1068" />
         <source>VISUAL</source>
         <translation>VISUEL</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="987" />
+        <location filename="../src/app/MainWindow.cpp" line="1069" />
         <source>V-LINE</source>
         <translation>V-LINJE</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="988" />
+        <location filename="../src/app/MainWindow.cpp" line="1070" />
         <source>COMMAND</source>
         <translation>KOMMANDO</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="993" />
+        <location filename="../src/app/MainWindow.cpp" line="1075" />
         <source>%n word(s)</source>
         <translation><numerusform>%n ord</numerusform><numerusform>%n ord</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="994" />
+        <location filename="../src/app/MainWindow.cpp" line="1076" />
         <source>Editing</source>
         <translation>Redigerer</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="994" />
+        <location filename="../src/app/MainWindow.cpp" line="1076" />
         <source>Saved</source>
         <translation>Gemt</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1009" />
+        <location filename="../src/app/MainWindow.cpp" line="1091" />
         <source>pandoc: %1&lt;br/&gt;TeX engine: %2</source>
         <translation>pandoc: %1&lt;br/&gt;TeX-motor: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1010" />
-        <location filename="../src/app/MainWindow.cpp" line="1011" />
+        <location filename="../src/app/MainWindow.cpp" line="1092" />
+        <location filename="../src/app/MainWindow.cpp" line="1093" />
         <source>not found</source>
         <translation>ikke fundet</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1013" />
+        <location filename="../src/app/MainWindow.cpp" line="1095" />
         <source>About MIDDEN</source>
         <translation>Om MIDDEN</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1014" />
-        <source>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT) and MicroTeX (MIT).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;Et skrivemiljø til humaniora.&lt;/p&gt;&lt;p&gt;Licenseret under Mozilla Public License 2.0. Vi-tilstanden er MIT-licenseret.&lt;br/&gt;Bruger Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT) og MicroTeX (MIT).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</translation>
+        <location filename="../src/app/MainWindow.cpp" line="2059" />
+        <source>The words could not be found in the source again</source>
+        <translation>Ordene kunne ikke findes igen i kilden</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1037" />
+        <location filename="../src/app/MainWindow.cpp" line="1119" />
         <source>&amp;Import PDF source…</source>
         <translation>&amp;Importér PDF-kilde…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1040" />
+        <location filename="../src/app/MainWindow.cpp" line="1122" />
         <source>Text &amp;language</source>
         <translation>Tekst&amp;sprog</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1054" />
+        <location filename="../src/app/MainWindow.cpp" line="1136" />
         <source>Used for quotation marks, OCR and citation formatting in exports</source>
         <translation>Bruges til anførselstegn, OCR og formatering af citater ved eksport</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1059" />
+        <location filename="../src/app/MainWindow.cpp" line="1142" />
         <source>Open &amp;bibliography.bib</source>
         <translation>Åbn &amp;bibliography.bib</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1067" />
+        <location filename="../src/app/MainWindow.cpp" line="1150" />
         <source>Citation &amp;style (CSL)…</source>
         <translation>Citat&amp;stil (CSL)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1073" />
+        <location filename="../src/app/MainWindow.cpp" line="1156" />
         <source>Choose a citation style</source>
         <translation>Vælg en citatstil</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1074" />
+        <location filename="../src/app/MainWindow.cpp" line="1157" />
         <source>Citation styles (*.csl)</source>
         <translation>Citatstile (*.csl)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1080" />
+        <location filename="../src/app/MainWindow.cpp" line="1163" />
         <source>Citation style</source>
         <translation>Citatstil</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1080" />
+        <location filename="../src/app/MainWindow.cpp" line="1163" />
         <source>Cannot copy %1</source>
         <translation>Kan ikke kopiere %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1083" />
+        <location filename="../src/app/MainWindow.cpp" line="1166" />
         <source>Exports will use %1</source>
         <translation>Eksport bruger %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1113" />
-        <location filename="../src/app/MainWindow.cpp" line="1149" />
-        <location filename="../src/app/MainWindow.cpp" line="1352" />
+        <location filename="../src/app/MainWindow.cpp" line="1196" />
+        <location filename="../src/app/MainWindow.cpp" line="1232" />
+        <location filename="../src/app/MainWindow.cpp" line="1436" />
         <source>and</source>
         <translation>og</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1113" />
-        <location filename="../src/app/MainWindow.cpp" line="1149" />
-        <location filename="../src/app/MainWindow.cpp" line="1352" />
+        <location filename="../src/app/MainWindow.cpp" line="1196" />
+        <location filename="../src/app/MainWindow.cpp" line="1232" />
+        <location filename="../src/app/MainWindow.cpp" line="1436" />
         <source>et al.</source>
         <translation>m.fl.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1144" />
+        <location filename="../src/app/MainWindow.cpp" line="1227" />
         <source>Interview recording. Ctrl+click opens that moment.</source>
         <translation>Interviewoptagelse. Ctrl+klik åbner det øjeblik.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1155" />
+        <location filename="../src/app/MainWindow.cpp" line="1238" />
         <source>&lt;b&gt;@%1&lt;/b&gt; is not in bibliography.bib</source>
         <translation>&lt;b&gt;@%1&lt;/b&gt; findes ikke i bibliography.bib</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1159" />
+        <location filename="../src/app/MainWindow.cpp" line="1242" />
         <source>PDF in the project, %n fragment(s). Ctrl+click opens the page.</source>
         <translation><numerusform>PDF i projektet, %n uddrag. Ctrl+klik åbner siden.</numerusform><numerusform>PDF i projektet, %n uddrag. Ctrl+klik åbner siden.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1162" />
+        <location filename="../src/app/MainWindow.cpp" line="1245" />
         <source>No PDF imported for this key.</source>
         <translation>Der er ikke importeret en PDF for denne nøgle.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1176" />
+        <location filename="../src/app/MainWindow.cpp" line="1259" />
         <source>@%1 has no imported PDF yet (Project → Import PDF source)</source>
         <translation>@%1 har endnu ingen importeret PDF (Projekt → Importér PDF-kilde)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1177" />
+        <location filename="../src/app/MainWindow.cpp" line="1260" />
         <source>Unknown citation key: @%1</source>
         <translation>Ukendt citatnøgle: @%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1222" />
-        <location filename="../src/app/MainWindow.cpp" line="1229" />
+        <location filename="../src/app/MainWindow.cpp" line="1305" />
+        <location filename="../src/app/MainWindow.cpp" line="1312" />
         <source>Remove source</source>
         <translation>Fjern kilde</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1223" />
+        <location filename="../src/app/MainWindow.cpp" line="1306" />
         <source>Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, and bibliography.bib is not changed.</source>
         <translation>Fjern @%1 fra projektet? Dens uddrag slettes. PDF- og tekstfilerne bliver i sources/, og bibliography.bib ændres ikke.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1238" />
+        <location filename="../src/app/MainWindow.cpp" line="1321" />
         <source>Import a PDF</source>
         <translation>Importér en PDF</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1238" />
+        <location filename="../src/app/MainWindow.cpp" line="1321" />
         <source>PDF files (*.pdf)</source>
         <translation>PDF-filer (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1248" />
+        <location filename="../src/app/MainWindow.cpp" line="1331" />
         <source>Tesseract is not installed: pages without a text layer (scans) will stay empty.</source>
         <translation>Tesseract er ikke installeret: sider uden tekstlag (scanninger) forbliver tomme.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1250" />
+        <location filename="../src/app/MainWindow.cpp" line="1333" />
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract har ingen data for tekstsproget (%1). Scannede sider læses som %2; installér sprogdata for et bedre resultat.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1265" />
-        <location filename="../src/app/MainWindow.cpp" line="1272" />
-        <location filename="../src/app/MainWindow.cpp" line="1293" />
-        <location filename="../src/app/MainWindow.cpp" line="1300" />
-        <location filename="../src/app/MainWindow.cpp" line="1311" />
+        <location filename="../src/app/MainWindow.cpp" line="1348" />
+        <location filename="../src/app/MainWindow.cpp" line="1355" />
+        <location filename="../src/app/MainWindow.cpp" line="1376" />
+        <location filename="../src/app/MainWindow.cpp" line="1383" />
+        <location filename="../src/app/MainWindow.cpp" line="1394" />
         <source>Import PDF</source>
         <translation>Importér PDF</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1265" />
-        <location filename="../src/app/MainWindow.cpp" line="1445" />
+        <location filename="../src/app/MainWindow.cpp" line="1348" />
+        <location filename="../src/app/MainWindow.cpp" line="1529" />
         <source>Cannot copy %1 into the project</source>
         <translation>Kan ikke kopiere %1 ind i projektet</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1284" />
+        <location filename="../src/app/MainWindow.cpp" line="1367" />
         <source>Reading %1…</source>
         <translation>Læser %1…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1304" />
+        <location filename="../src/app/MainWindow.cpp" line="1387" />
         <source>Imported @%1: %n page(s)</source>
         <translation><numerusform>Importeret @%1: %n side</numerusform><numerusform>Importeret @%1: %n sider</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1306" />
+        <location filename="../src/app/MainWindow.cpp" line="1389" />
         <source>%n read by OCR</source>
         <translation><numerusform>%n læst med OCR</numerusform><numerusform>%n læst med OCR</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1308" />
+        <location filename="../src/app/MainWindow.cpp" line="1391" />
         <source>%n without text</source>
         <translation><numerusform>%n uden tekst</numerusform><numerusform>%n uden tekst</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1388" />
+        <location filename="../src/app/MainWindow.cpp" line="1472" />
         <source>New conclusion: write it out in the Conclusions panel</source>
         <translation>Ny konklusion: skriv den ud i panelet Konklusioner</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1399" />
+        <location filename="../src/app/MainWindow.cpp" line="1483" />
         <source>New note</source>
         <translation>Ny note</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1406" />
+        <location filename="../src/app/MainWindow.cpp" line="1490" />
         <source>Created %1</source>
         <translation>Oprettede %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1420" />
+        <location filename="../src/app/MainWindow.cpp" line="1504" />
         <source>Add an interview recording</source>
         <translation>Tilføj en interviewoptagelse</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1421" />
+        <location filename="../src/app/MainWindow.cpp" line="1505" />
         <source>Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)</source>
         <translation>Optagelser (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;Alle filer (*)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1445" />
-        <location filename="../src/app/MainWindow.cpp" line="1469" />
+        <location filename="../src/app/MainWindow.cpp" line="1529" />
+        <location filename="../src/app/MainWindow.cpp" line="1553" />
         <source>Add interview</source>
         <translation>Tilføj interview</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1491" />
-        <location filename="../src/app/MainWindow.cpp" line="1516" />
-        <location filename="../src/app/MainWindow.cpp" line="1556" />
-        <location filename="../src/app/MainWindow.cpp" line="1561" />
+        <location filename="../src/app/MainWindow.cpp" line="1575" />
+        <location filename="../src/app/MainWindow.cpp" line="1600" />
+        <location filename="../src/app/MainWindow.cpp" line="1640" />
+        <location filename="../src/app/MainWindow.cpp" line="1645" />
         <source>Transcribe</source>
         <translation>Transskription</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1493" />
+        <location filename="../src/app/MainWindow.cpp" line="1577" />
         <source>whisper.cpp is not installed. Install it (the whisper-cli program) to transcribe on this computer.</source>
         <translation>whisper.cpp er ikke installeret. Installer det (programmet whisper-cli) for at transskribere på denne computer.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1494" />
+        <location filename="../src/app/MainWindow.cpp" line="1578" />
         <source>No speech model yet: Interview → Speech models… downloads one.</source>
         <translation>Ingen talemodel endnu: Interview → Talemodeller… henter en.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1499" />
+        <location filename="../src/app/MainWindow.cpp" line="1583" />
         <source>Transcribe again</source>
         <translation>Transskribér igen</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1500" />
+        <location filename="../src/app/MainWindow.cpp" line="1584" />
         <source>Model (the current transcript is replaced; corrections are lost):</source>
         <translation>Model (den nuværende transskription erstattes; rettelser går tabt):</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1509" />
+        <location filename="../src/app/MainWindow.cpp" line="1593" />
         <source>A transcription is already running</source>
         <translation>En transskription kører allerede</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1516" />
+        <location filename="../src/app/MainWindow.cpp" line="1600" />
         <source>Try anyway?</source>
         <translation>Prøv alligevel?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1525" />
+        <location filename="../src/app/MainWindow.cpp" line="1609" />
         <source>Stop</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1526" />
+        <location filename="../src/app/MainWindow.cpp" line="1610" />
         <source>Stop the transcription</source>
         <translation>Stop transskriptionen</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1538" />
+        <location filename="../src/app/MainWindow.cpp" line="1622" />
         <source>Transcribing %1…</source>
         <translation>Transskriberer %1…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1561" />
+        <location filename="../src/app/MainWindow.cpp" line="1645" />
         <source>Cannot write %1</source>
         <translation>Kan ikke skrive %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1579" />
+        <location filename="../src/app/MainWindow.cpp" line="1663" />
         <source>%1 transcribed: %n line(s)</source>
         <translation><numerusform>%1 transskriberet: %n linje</numerusform><numerusform>%1 transskriberet: %n linjer</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1827" />
+        <location filename="../src/app/MainWindow.cpp" line="1911" />
         <source>Select words in a transcript or in a source's text first</source>
         <translation>Markér først ord i en transskription eller i en kildes tekst</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1850" />
+        <location filename="../src/app/MainWindow.cpp" line="1934" />
         <source>Conclusion… (Enter adds the fragment, new text writes a new conclusion)</source>
         <translation>Konklusion… (Enter tilføjer fragmentet, ny tekst skriver en ny konklusion)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1855" />
+        <location filename="../src/app/MainWindow.cpp" line="1939" />
         <source>Already evidence for this conclusion; Enter removes it</source>
         <translation>Allerede belæg for denne konklusion; Enter fjerner det</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1857" />
+        <location filename="../src/app/MainWindow.cpp" line="1941" />
         <source>New conclusion “%1”</source>
         <translation>Ny konklusion »%1«</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1878" />
+        <location filename="../src/app/MainWindow.cpp" line="1962" />
         <source>Removed from “%1”</source>
         <translation>Fjernet fra »%1«</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1882" />
+        <location filename="../src/app/MainWindow.cpp" line="1966" />
         <source>Evidence for “%1”</source>
         <translation>Belæg for »%1«</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1891" />
+        <location filename="../src/app/MainWindow.cpp" line="1975" />
         <source>Conclusion or fragment to insert…</source>
         <translation>Konklusion eller fragment, der skal indsættes…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1689" />
+        <location filename="../src/app/MainWindow.cpp" line="1773" />
         <source>Code removed: %1</source>
         <translation>Kode fjernet: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1690" />
+        <location filename="../src/app/MainWindow.cpp" line="1096" />
+        <source>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;Et skrivemiljø til humaniora.&lt;/p&gt;&lt;p&gt;Licenseret under Mozilla Public License 2.0. Vi-tilstanden er MIT-licenseret.&lt;br/&gt;Bruger Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) og Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1774" />
         <source>Coded as %1</source>
         <translation>Kodet som %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1700" />
+        <location filename="../src/app/MainWindow.cpp" line="1784" />
         <source>No speaker %1: Interview → Name the speakers…</source>
         <translation>Ingen taler %1: Interview → Navngiv talerne…</translation>
     </message>
@@ -1450,98 +1583,118 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
 <context>
     <name>ModelsDialog</name>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="26" />
-        <location filename="../src/interviews/ModelsDialog.cpp" line="37" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="49" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="61" />
         <source>Download</source>
         <translation>Hent</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="27" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="50" />
         <source>Delete</source>
         <translation>Slet</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="28" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="51" />
         <source>Stop download</source>
         <translation>Stop download</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="31" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="25" />
         <source>Speech models</source>
         <translation>Talemodeller</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="32" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="26" />
         <source>Transcription runs on this computer with whisper.cpp. A model is downloaded once and used for all projects. The models are OpenAI's Whisper weights, MIT licence, converted by the whisper.cpp project; they come from huggingface.co.</source>
         <translation>Transskriptionen kører på denne computer med whisper.cpp. En model hentes én gang og bruges i alle projekter. Modellerne er OpenAIs Whisper-vægte, MIT-licens, konverteret af whisper.cpp-projektet; de kommer fra huggingface.co.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="37" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="61" />
         <source>Model</source>
         <translation>Model</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="37" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="61" />
         <source>Memory</source>
         <translation>Hukommelse</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="44" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="61" />
+        <source>Purpose</source>
+        <translation>Formål</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="69" />
         <source>Folder: %1</source>
         <translation>Mappe: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="71" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="75" />
+        <source>Use</source>
+        <translation>Brug</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="76" />
+        <source>Use this model for its purpose</source>
+        <translation>Brug denne model til dens formål</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
         <source>Delete model</source>
         <translation>Slet model</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="71" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
         <source>Delete the %1 model from this computer?</source>
         <translation>Slet modellen %1 fra denne computer?</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="111" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="168" />
         <source>about %1</source>
         <translation>ca. %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="112" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
         <source>installed</source>
         <translation>installeret</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="114" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="171" />
+        <source>in use</source>
+        <translation>i brug</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/ModelsDialog.cpp" line="173" />
         <source>downloading…</source>
         <translation>henter…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="143" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="205" />
         <source>Cannot write %1</source>
         <translation>Kan ikke skrive %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="164" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="226" />
         <source>Downloading %1: %2 of %3</source>
         <translation>Henter %1: %2 af %3</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="186" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="248" />
         <source>%1 is ready.</source>
         <translation>%1 er klar.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="189" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
         <source>Download stopped.</source>
         <translation>Download stoppet.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="189" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
         <source>Download failed: %1</source>
         <translation>Download mislykkedes: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="190" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download failed: the file is incomplete. Try again.</source>
         <translation>Download mislykkedes: filen er ufuldstændig. Prøv igen.</translation>
     </message>
@@ -1670,6 +1823,203 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
     </message>
 </context>
 <context>
+    <name>SearchPanel</name>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="99" />
+        <source>By meaning</source>
+        <translation>Efter betydning</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="100" />
+        <source>Ask the sources</source>
+        <translation>Spørg kilderne</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="101" />
+        <source>Stop</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="105" />
+        <source>Search sources, interviews and texts…</source>
+        <translation>Søg i kilder, interviews og tekster…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="107" />
+        <source>All words must occur, in any form (pracy, pracą, praca). "Quotation marks" find a phrase. Enter asks the sources when the text is a question.</source>
+        <translation>Alle ord skal forekomme, i enhver form (arbejde, arbejdet, arbejdets). "Anførselstegn" finder en frase. Enter spørger kilderne, når teksten er et spørgsmål.</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="109" />
+        <source>Everything</source>
+        <translation>Alt</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="110" />
+        <source>Sources</source>
+        <translation>Kilder</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="111" />
+        <source>Interviews</source>
+        <translation>Interviews</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="112" />
+        <source>Texts</source>
+        <translation>Tekster</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="113" />
+        <source>Conclusions</source>
+        <translation>Konklusioner</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="114" />
+        <source>Also find passages that say the same in other words (a local language model)</source>
+        <translation>Find også passager, der siger det samme med andre ord (en lokal sprogmodel)</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="115" />
+        <source>A local model reads the passages found for your question and points at the words that answer it. Only words that are really in your sources are shown.</source>
+        <translation>En lokal model læser de passager, der er fundet til spørgsmålet, og peger på de ord, der besvarer det. Kun ord, der faktisk står i kilderne, vises.</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="159" />
+        <location filename="../src/search/SearchPanel.cpp" line="450" />
+        <source>Language models…</source>
+        <translation>Sprogmodeller…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="186" />
+        <source>Open a project to search it.</source>
+        <translation>Åbn et projekt for at søge i det.</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="193" />
+        <location filename="../src/search/SearchPanel.cpp" line="343" />
+        <source>Indexing the project…</source>
+        <translation>Indekserer projektet…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="260" />
+        <source>p. %1</source>
+        <translation>s. %1</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="266" />
+        <source>Conclusion</source>
+        <translation>Konklusion</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="324" />
+        <source>by meaning</source>
+        <translation>efter betydning</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="354" />
+        <location filename="../src/search/SearchPanel.cpp" line="391" />
+        <source>Nothing found.</source>
+        <translation>Intet fundet.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/search/SearchPanel.cpp" line="354" />
+        <location filename="../src/search/SearchPanel.cpp" line="391" />
+        <source>%n passage(s)</source>
+        <translation><numerusform>%n passage</numerusform><numerusform>%n passager</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="362" />
+        <source>Searching by meaning…</source>
+        <translation>Søger efter betydning…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="367" />
+        <source>Searching by meaning failed: %1</source>
+        <translation>Søgning efter betydning mislykkedes: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/search/SearchPanel.cpp" line="394" />
+        <source>(meaning: still preparing %n passage(s))</source>
+        <translation><numerusform>(betydning: %n passage mangler endnu)</numerusform><numerusform>(betydning: %n passager mangler endnu)</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="422" />
+        <source>Preparing search by meaning failed: %1</source>
+        <translation>Forberedelse af søgning efter betydning mislykkedes: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="429" />
+        <source>Preparing search by meaning: %1 of %2 passages</source>
+        <translation>Forbereder søgning efter betydning: %1 af %2 passager</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="432" />
+        <source>Search by meaning is ready.</source>
+        <translation>Søgning efter betydning er klar.</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="445" />
+        <source>Write a question first.</source>
+        <translation>Skriv først et spørgsmål.</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="462" />
+        <source>Looking for passages…</source>
+        <translation>Leder efter passager…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="492" />
+        <source>No passage of the sources matches the question.</source>
+        <translation>Ingen passage i kilderne passer til spørgsmålet.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/search/SearchPanel.cpp" line="499" />
+        <source>The model is reading %n passage(s)…</source>
+        <translation><numerusform>Modellen læser %n passage…</numerusform><numerusform>Modellen læser %n passager…</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="509" />
+        <source>The model could not answer: %1</source>
+        <translation>Modellen kunne ikke svare: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="541" />
+        <source>The model found nothing in these passages that answers the question.</source>
+        <translation>Modellen fandt intet i disse passager, der besvarer spørgsmålet.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/search/SearchPanel.cpp" line="542" />
+        <source>%n quotation(s) from the sources.</source>
+        <translation><numerusform>%n citat fra kilderne.</numerusform><numerusform>%n citater fra kilderne.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/search/SearchPanel.cpp" line="544" />
+        <source>%n pointer(s) left out: those words are not in the sources.</source>
+        <translation><numerusform>%n henvisning udeladt: de ord findes ikke i kilderne.</numerusform><numerusform>%n henvisninger udeladt: de ord findes ikke i kilderne.</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="566" />
+        <source>Show on the map</source>
+        <translation>Vis på kortet</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="566" />
+        <source>Show</source>
+        <translation>Vis</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="569" />
+        <source>Evidence for a conclusion…</source>
+        <translation>Belæg for en konklusion…</translation>
+    </message>
+    <message>
+        <location filename="../src/search/SearchPanel.cpp" line="570" />
+        <source>Insert quotation into the text</source>
+        <translation>Indsæt citat i teksten</translation>
+    </message>
+</context>
+<context>
     <name>SourceView</name>
     <message>
         <location filename="../src/sources/SourceView.cpp" line="42" />
@@ -1729,12 +2079,12 @@ Importér en PDF under fanen Kilder, eller Ctrl+klik på et citat i teksten.</tr
         <translation>Citatet blev ikke fundet nær s. %1; viser siden.</translation>
     </message>
     <message>
-        <location filename="../src/sources/SourceView.cpp" line="461" />
+        <location filename="../src/sources/SourceView.cpp" line="472" />
         <source>Fragment saved (%1)</source>
         <translation>Fragment gemt (%1)</translation>
     </message>
     <message>
-        <location filename="../src/sources/SourceView.cpp" line="462" />
+        <location filename="../src/sources/SourceView.cpp" line="473" />
         <source>Fragment saved (p. %1)</source>
         <translation>Uddrag gemt (s. %1)</translation>
     </message>

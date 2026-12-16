@@ -84,6 +84,21 @@ Conclusions (*Conclusions* tab on the right, Ctrl+3):
   footnotes with the evidence* each marker becomes a footnote, *See (Anna, 1:08)*, citing the
   conclusion's fragments
 
+Search and asking the sources (*Search* tab on the left, Ctrl+Shift+F):
+
+- every source text, transcript, text and conclusion is indexed in `.midden/search.db` (SQLite
+  FTS5). Words are reduced to their stem with Snowball, so *pracy*, *pracą* and *praca* find each
+  other; diacritics may be left out; `"quotation marks"` find a phrase. Chinese and Japanese are
+  indexed by pairs of characters. A result opens the PDF page or the moment of the recording
+- *By meaning* also finds passages that say the same in other words, with a local embedding model
+- *Ask the sources* (Ctrl+Shift+A, or Enter after a question mark): a local model reads the
+  passages found for the question and may only point at words in them. MIDDEN looks each pointer
+  up in the passage and shows the words from the source file; anything not there is left out and
+  counted. A quotation found this way becomes evidence for a conclusion or a citation in the text
+- the models run on this computer with llama.cpp (`llama-server`); *Search → Language models…*
+  downloads one once for all projects: Qwen3-Embedding 0.6B for meaning, Bielik 4.5B / 1.5B
+  (made for Polish) or Qwen3 4B for pointing at fragments. There is no online option
+
 For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is not in TeX Live).
 - 20 colour themes plus your own `theme.json` (same format as B.LAIR_QT)
 - interface in Polish, English, Russian, Danish, Simplified Chinese and Japanese
@@ -91,7 +106,7 @@ For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is
 ## Building
 
 Requirements: Qt ≥ 6.5 (Widgets, Pdf, PdfWidgets, Sql with SQLite, Concurrent, Multimedia, Network, LinguistTools), KF6 SyntaxHighlighting,
-md4c, tinyxml2, CMake, Ninja.
+md4c, tinyxml2, the Snowball stemmers (`libstemmer`), CMake, Ninja.
 
 ```bash
 git submodule update --init
@@ -108,6 +123,8 @@ Optional programs, found at run time:
 - `tesseract` with language data (e.g. `tesseract-data-pol`) — OCR of scanned PDFs
 - `whisper-cli` from whisper.cpp — transcription of interviews; `ffmpeg` — reading recordings
   in any format (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
+- `llama-server` from llama.cpp — searching by meaning and asking the sources
+  (`MIDDEN_LLAMA_SERVER` points at another one)
 
 ## Themes
 

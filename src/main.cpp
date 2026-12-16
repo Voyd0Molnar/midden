@@ -3,6 +3,9 @@
 #include "claims/ClaimMapView.h"
 #include "claims/ClaimsPanel.h"
 #include "editor/Editor.h"
+#include "search/SearchPanel.h"
+
+#include <memory>
 #include "app/Themes.h"
 #include "preview/PreviewPanel.h"
 
@@ -44,7 +47,11 @@ int main(int argc, char *argv[])
     QCommandLineOption claimOpt(QStringLiteral("conclusion"),
                                 QStringLiteral("Show the conclusions map with this conclusion chosen and the cursor at its first use."),
                                 QStringLiteral("id"));
-    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt, claimOpt});
+    QCommandLineOption searchOpt(QStringLiteral("search"), QStringLiteral("Show the Search tab with these words searched."),
+                                 QStringLiteral("words"));
+    QCommandLineOption askOpt(QStringLiteral("ask"), QStringLiteral("Show the Search tab with this question asked."),
+                              QStringLiteral("question"));
+    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt, claimOpt, searchOpt, askOpt});
     parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("Project folder to open."));
     parser.process(app);
 
@@ -111,12 +118,27 @@ int main(int argc, char *argv[])
             QApplication::processEvents();
             w.claims()->map()->settle();
         }
-        // Wait for LaTeX blocks to finish (at most 60 s), then capture.
+        if (parser.isSet(searchOpt) || parser.isSet(askOpt)) {
+            w.showSearch();
+            w.searchPanel()->setQuery(parser.isSet(askOpt) ? parser.value(askOpt) : parser.value(searchOpt));
+        }
+        // Wait for LaTeX blocks, the index and an answer (at most 60 s), then capture.
         auto *timer = new QTimer(&w);
         auto *elapsed = new QElapsedTimer;
         elapsed->start();
-        QObject::connect(timer, &QTimer::timeout, &w, [&w, shot, timer, elapsed] {
-            if (w.preview()->hasPendingBlocks() && elapsed->elapsed() < 60000)
+        auto asked = std::make_shared<bool>(!parser.isSet(askOpt) && !parser.isSet(searchOpt));
+        const bool ask = parser.isSet(askOpt);
+        QObject::connect(timer, &QTimer::timeout, &w, [&w, shot, timer, elapsed, asked, ask] {
+            if (!*asked && !w.isIndexing()) {
+                *asked = true;
+                if (ask)
+                    w.searchPanel()->ask();
+                else
+                    w.searchPanel()->search();
+                return;
+            }
+            if ((w.preview()->hasPendingBlocks() || w.isIndexing() || !*asked || w.searchPanel()->isBusy())
+                && elapsed->elapsed() < 60000)
                 return;
             timer->stop();
             delete elapsed;

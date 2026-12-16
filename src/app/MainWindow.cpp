@@ -13,7 +13,10 @@
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
 #include "sources/SourcesPanel.h"
+#include "ai/LocalModels.h"
 #include "claims/ClaimMapView.h"
+#include "search/SearchIndex.h"
+#include "search/SearchPanel.h"
 #include "claims/Claims.h"
 #include "claims/ClaimsPanel.h"
 #include "coding/Anchors.h"
@@ -119,6 +122,8 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    m_indexTimer.stop();
+    waitForIndex(); // a background update holds its own connection: let it finish first
     m_editor->document()->disconnect(this);
     m_previewTimer.stop();
     m_autosaveTimer.stop();
@@ -164,7 +169,9 @@ void MainWindow::buildUi()
     m_leftTabs->addTab(m_tree, tr("Files"));
     m_leftTabs->addTab(m_sources, tr("Sources"));
     m_map = new MapPanel;
-    m_leftTabs->addTab(m_map, tr("Map"));
+    m_searchPanel = new SearchPanel;
+    m_leftTabs->addTab(m_searchPanel, tr("Search"));
+    m_models = new LocalModels(this);
     m_codesPanel = new CodesPanel;
     m_leftTabs->insertTab(2, m_codesPanel, tr("Codes"));
     m_rightTabs = new QTabWidget;
@@ -173,6 +180,8 @@ void MainWindow::buildUi()
     m_rightTabs->addTab(m_sourceView, tr("Source"));
     m_claimsPanel = new ClaimsPanel;
     m_rightTabs->addTab(m_claimsPanel, tr("Conclusions"));
+    // The map of notes sits on the right, to glance at while writing.
+    m_rightTabs->addTab(m_map, tr("Map"));
 
     m_leftCard = new Card(m_leftTabs);
     m_rightCard = new Card(m_rightTabs);
@@ -343,6 +352,57 @@ void MainWindow::buildUi()
         m_codesPanel->refresh();
         m_transcriptTimer.start();
     });
+    // Search
+    m_indexTimer.setSingleShot(true);
+    m_indexTimer.setInterval(1500);
+    connect(&m_indexTimer, &QTimer::timeout, this, &MainWindow::updateSearchIndex);
+    connect(m_data, &ProjectData::sourcesChanged, this, [this] { m_indexTimer.start(); });
+    connect(m_models, &LocalModels::status, this, [this](const QString &t) {
+        if (!t.isEmpty())
+            statusBar()->showMessage(t, 8000);
+    });
+    connect(m_searchPanel, &SearchPanel::modelsRequested, this, [this] {
+        ModelsDialog dialog(LocalModels::modelsCatalogue(), this);
+        dialog.exec();
+        m_models->stop();
+    });
+    connect(m_searchPanel, &SearchPanel::activated, this, [this](const SearchIndex::Chunk &c, int start, int end) {
+        const QString quote = c.text.mid(start - c.start, end - start);
+        switch (c.kind) {
+        case SearchIndex::Source:
+            openCitation(c.ref, c.page, quote);
+            break;
+        case SearchIndex::Interview:
+            openCitation(c.ref, 0, quote, c.time);
+            break;
+        case SearchIndex::Text:
+            if (openFile(m_project.root() + u'/' + c.path)) {
+                QTextCursor cur(m_editor->document());
+                cur.setPosition(qMin(start, m_editor->document()->characterCount() - 1));
+                cur.setPosition(qMin(end, m_editor->document()->characterCount() - 1), QTextCursor::KeepAnchor);
+                m_editor->setTextCursor(cur);
+                m_editor->centerCursor();
+            }
+            break;
+        case SearchIndex::Claim:
+            showClaim(c.ref);
+            break;
+        default:
+            break;
+        }
+    });
+    auto fragmentOf = [this](const SearchIndex::Chunk &c, int start, int end) { return searchFragment(c.ref, start, end); };
+    connect(m_searchPanel, &SearchPanel::evidenceRequested, this, [this, fragmentOf](const SearchIndex::Chunk &c, int s, int e) {
+        const QString f = fragmentOf(c, s, e);
+        if (!f.isEmpty())
+            addToClaim(f);
+    });
+    connect(m_searchPanel, &SearchPanel::quoteRequested, this, [this, fragmentOf](const SearchIndex::Chunk &c, int s, int e) {
+        const QString f = fragmentOf(c, s, e);
+        if (!f.isEmpty())
+            insertQuote(f);
+    });
+
     // Conclusions
     connect(m_claimsPanel, &ClaimsPanel::insertReferenceRequested, this, &MainWindow::insertClaimReference);
     connect(m_claimsPanel, &ClaimsPanel::fragmentActivated, this, &MainWindow::showFragment);
@@ -389,8 +449,8 @@ void MainWindow::buildUi()
     connect(m_map, &MapPanel::claimActivated, this, &MainWindow::showClaim);
     connect(m_editor, &Editor::noteLinkActivated, this, &MainWindow::openNote);
     connect(m_preview, &PreviewPanel::noteLinkClicked, this, &MainWindow::openNote);
-    connect(m_leftTabs, &QTabWidget::currentChanged, this, [this] {
-        if (m_leftTabs->currentWidget() == m_map && m_mapStale)
+    connect(m_rightTabs, &QTabWidget::currentChanged, this, [this] {
+        if (m_rightTabs->currentWidget() == m_map && m_mapStale)
             rebuildMap();
     });
     for (auto signal : {&QFileSystemModel::rowsInserted, &QFileSystemModel::rowsRemoved})
@@ -515,6 +575,19 @@ void MainWindow::buildMenus()
     m_transcriptActions << play << playHere << back << forward << newLine << speakerMenu->menuAction() << speakers;
     m_projectActions << addInterview << code << pseudonyms << interview->menuAction();
     Q_UNUSED(models)
+
+    QMenu *searchMenu = menuBar()->addMenu(tr("&Search"));
+    QAction *find = searchMenu->addAction(tr("&Search the project…"), this, [this] { showSearch(false); });
+    find->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F));
+    QAction *askAction = searchMenu->addAction(tr("&Ask the sources…"), this, [this] { showSearch(true); });
+    askAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
+    searchMenu->addSeparator();
+    searchMenu->addAction(tr("&Language models…"), this, [this] {
+        ModelsDialog dialog(LocalModels::modelsCatalogue(), this);
+        dialog.exec();
+        m_models->stop(); // the next use starts the chosen models
+    });
+    m_projectActions << find << askAction << searchMenu->menuAction();
 
     QMenu *view = menuBar()->addMenu(tr("&View"));
     m_viAction = view->addAction(tr("&Vi mode"));
@@ -683,6 +756,15 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     m_sources->setProject(m_data, &m_bib);
     m_codesPanel->setProject(m_data);
     m_claimsPanel->setProject(m_data);
+    {
+        waitForIndex();
+        m_searchPanel->setIndex(nullptr, nullptr);
+        m_search = std::make_unique<SearchIndex>(m_project.root());
+        m_search->setLanguage(textLanguage());
+        m_searchPanel->setIndex(m_search.get(), m_models);
+        m_indexAgain = false;
+        updateSearchIndex();
+    }
     if (m_claimNotesAction) {
         const QSignalBlocker block(m_claimNotesAction);
         m_claimNotesAction->setChecked(m_data->setting(QStringLiteral("export/claimNotes")) == QLatin1String("1"));
@@ -855,6 +937,7 @@ bool MainWindow::save()
     m_editor->document()->setModified(false);
     m_dirty = false;
     updateStatus();
+    m_indexTimer.start();
     if (!m_transcriptKey.isEmpty()) {
         reanchorFragments();
         if (m_sourceView->currentKey() == m_transcriptKey)
@@ -1014,7 +1097,7 @@ void MainWindow::showAbout()
         tr("<h3>MIDDEN %1</h3>"
            "<p>Margins, Interviews, Drafts, Data, Evidence, Notes.<br/>A writing environment for the humanities.</p>"
            "<p>Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.<br/>"
-           "Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT) and MicroTeX (MIT).</p>"
+           "Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).</p>"
            "<p>%2</p>")
             .arg(QApplication::applicationVersion(), tools));
 }
@@ -1054,6 +1137,7 @@ void MainWindow::buildProjectMenu(QMenu *menu)
     m_languageMenu->setToolTip(tr("Used for quotation marks, OCR and citation formatting in exports"));
     connect(group, &QActionGroup::triggered, this, [this](QAction *a) {
         m_data->setSetting(QStringLiteral("language"), a->data().toString());
+        m_indexTimer.start();
     });
     menu->addSeparator();
     QAction *bib = menu->addAction(tr("Open &bibliography.bib"), this, [this] {
@@ -1332,11 +1416,12 @@ void MainWindow::rebuildMap()
     m_mapTimer.stop();
     if (!m_project.isOpen())
         return;
+    m_indexTimer.start();
     const QString textDir = m_project.textDir();
     m_editor->setKnownNotes(LinkGraph::noteNames(textDir));
     refreshClaims();
     m_preview->refresh();
-    if (!m_map->isVisible() && m_leftTabs->currentWidget() != m_map) {
+    if (!m_map->isVisible() && m_rightTabs->currentWidget() != m_map) {
         m_mapStale = true;
         return;
     }
@@ -1361,8 +1446,8 @@ void MainWindow::rebuildMap()
 
 void MainWindow::showMap(bool settle)
 {
-    m_treeAction->setChecked(true);
-    m_leftTabs->setCurrentWidget(m_map);
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_map);
     if (settle) // lay out at the final panel size
         QApplication::processEvents();
     rebuildMap();
@@ -1905,4 +1990,79 @@ void MainWindow::quickInsert()
         insertClaimReference(chosen.mid(6));
     else
         insertQuote(chosen.mid(9));
+}
+
+// --- search -----------------------------------------------------------------------
+
+void MainWindow::updateSearchIndex()
+{
+    m_indexTimer.stop();
+    if (!m_project.isOpen() || !m_search)
+        return;
+    if (m_indexing) {
+        m_indexAgain = true;
+        return;
+    }
+    SearchIndex::Input in;
+    in.root = m_project.root();
+    in.language = textLanguage();
+    m_search->setLanguage(in.language);
+    if (m_data->isOpen()) {
+        in.sources = m_data->sources();
+        for (const ProjectData::Claim &c : m_data->claims())
+            in.claims.append({c.id, c.text});
+    }
+    m_indexing = true;
+    m_searchPanel->setIndexing(true);
+    auto *watcher = new QFutureWatcher<bool>(this);
+    m_indexWatcher = watcher;
+    auto stats = std::make_shared<SearchIndex::Stats>();
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher, stats] {
+        watcher->deleteLater();
+        if (m_indexWatcher == watcher)
+            m_indexWatcher = nullptr;
+        m_indexing = false;
+        m_searchPanel->setIndexing(false, QString());
+        if (stats->files > 0 || stats->removed > 0)
+            m_searchPanel->indexChanged();
+        else
+            m_searchPanel->setIndexing(false, m_searchPanel->query().isEmpty() ? QString() : m_searchPanel->statusText());
+        if (m_indexAgain) {
+            m_indexAgain = false;
+            updateSearchIndex();
+        }
+    });
+    watcher->setFuture(QtConcurrent::run([in, stats] { return SearchIndex::update(in, stats.get()); }));
+}
+
+void MainWindow::waitForIndex()
+{
+    if (m_indexWatcher)
+        m_indexWatcher->waitForFinished();
+}
+
+void MainWindow::showSearch(bool ask)
+{
+    m_treeAction->setChecked(true);
+    m_leftTabs->setCurrentWidget(m_searchPanel);
+    m_searchPanel->focusQuery();
+    if (ask && !m_searchPanel->query().trimmed().isEmpty())
+        m_searchPanel->ask();
+}
+
+QString MainWindow::searchFragment(const QString &key, int start, int end)
+{
+    // The source opens with the words selected; the selection becomes a fragment
+    // the way a selection made by hand does (pages, times in the recording).
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_sourceView);
+    if (!m_sourceView->selectRange(key, start, end) || !m_sourceView->hasSelection()) {
+        statusBar()->showMessage(tr("The words could not be found in the source again"), 6000);
+        return {};
+    }
+    QString error;
+    const QString f = m_sourceView->fragmentFromSelection(&error);
+    if (!error.isEmpty())
+        statusBar()->showMessage(error, 6000);
+    return f;
 }

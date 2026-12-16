@@ -23,6 +23,9 @@ class MapPanel;
 class PlayerBar;
 class CodesPanel;
 class ClaimsPanel;
+class SearchPanel;
+class SearchIndex;
+class LocalModels;
 class QProgressBar;
 class QTabWidget;
 class QFileSystemModel;
@@ -83,6 +86,14 @@ public:
 
     // Conclusions
     ClaimsPanel *claims() const { return m_claimsPanel; }
+
+    // Search
+    SearchPanel *searchPanel() const { return m_searchPanel; }
+    SearchIndex *searchIndex() const { return m_search.get(); }
+    LocalModels *localModels() const { return m_models; }
+    void showSearch(bool ask = false);
+    void updateSearchIndex();
+    bool isIndexing() const { return m_indexing; }
     void showClaim(const QString &id);
     // Ctrl+L: the selection becomes evidence for a conclusion (chosen or new).
     void evidenceForSelection();
@@ -151,6 +162,15 @@ private:
     QTimer m_mapTimer;
     PlayerBar *m_player = nullptr;
     ClaimsPanel *m_claimsPanel = nullptr;
+    SearchPanel *m_searchPanel = nullptr;
+    std::unique_ptr<SearchIndex> m_search;
+    LocalModels *m_models = nullptr;
+    QTimer m_indexTimer;
+    bool m_indexing = false;
+    bool m_indexAgain = false;
+    class QFutureWatcherBase *m_indexWatcher = nullptr;
+    void waitForIndex();
+    QString searchFragment(const QString &key, int start, int end);
     QAction *m_claimNotesAction = nullptr;
     void updateParagraphClaims();
     void refreshClaims();

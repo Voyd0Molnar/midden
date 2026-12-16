@@ -12,6 +12,9 @@ option(MIDDEN_BUILD_TESTS "Build the unit tests" ON)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf PdfWidgets Sql Concurrent Multimedia Network LinguistTools)
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(md4c REQUIRED)
+# Snowball stemmers (BSD): word endings for search, Polish included.
+find_path(STEMMER_INCLUDE_DIR libstemmer.h REQUIRED)
+find_library(STEMMER_LIBRARY stemmer REQUIRED)
 
 include(cmake/MicroTeX.cmake)
 
@@ -45,6 +48,11 @@ add_library(midden_core STATIC
     src/coding/Anchors.cpp src/coding/Anchors.h
     src/coding/Picker.cpp src/coding/Picker.h
     src/claims/Claims.cpp src/claims/Claims.h
+    src/search/Words.cpp src/search/Words.h
+    src/search/SearchIndex.cpp src/search/SearchIndex.h
+    src/search/SearchPanel.cpp src/search/SearchPanel.h
+    src/ai/LocalModels.cpp src/ai/LocalModels.h
+    src/ai/AskSources.cpp src/ai/AskSources.h
     src/claims/ClaimMapView.cpp src/claims/ClaimMapView.h
     src/claims/ClaimsPanel.cpp src/claims/ClaimsPanel.h
     src/coding/CodePicker.cpp src/coding/CodePicker.h
@@ -60,7 +68,8 @@ target_include_directories(midden_core PUBLIC src)
 target_link_libraries(midden_core PUBLIC
     Qt6::Widgets Qt6::Pdf Qt6::PdfWidgets Qt6::Sql Qt6::Concurrent Qt6::Multimedia Qt6::Network
     KF6::SyntaxHighlighting md4c::md4c-html
-    microtex midden_vimode)
+    microtex midden_vimode ${STEMMER_LIBRARY})
+target_include_directories(midden_core PRIVATE ${STEMMER_INCLUDE_DIR})
 add_dependencies(midden_core microtex_res)
 
 add_executable(midden src/main.cpp)
@@ -75,7 +84,7 @@ qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimo
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
         add_test(NAME ${t} COMMAND ${t})

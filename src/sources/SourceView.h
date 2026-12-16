@@ -39,6 +39,8 @@ public:
     PlayerBar *player() const { return m_player; }
     bool isInterview() const { return m_source.isInterview(); }
     bool hasSelection() const;
+    // Shows the source's text with exactly these characters of its text file selected.
+    bool selectRange(const QString &key, int start, int end);
     // A fragment for the selected text (an existing one if it is the same passage); empty if none.
     QString fragmentFromSelection(QString *error = nullptr);
     // Re-reads the transcript after it was corrected in the editor.

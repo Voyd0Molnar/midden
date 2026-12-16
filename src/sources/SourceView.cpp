@@ -436,6 +436,17 @@ bool SourceView::showFragment(const QString &fragmentId)
     return true;
 }
 
+bool SourceView::selectRange(const QString &key, int start, int end)
+{
+    if (!load(key))
+        return false;
+    if (!m_source.isInterview())
+        showText(true);
+    selectTextRange(start, end);
+    updateHeader();
+    return true;
+}
+
 void SourceView::selectTextRange(int start, int end)
 {
     QTextCursor c(m_textView->document());
