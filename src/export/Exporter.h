@@ -38,7 +38,16 @@ public:
         QString source;
     };
 
+    struct Chapter {
+        QString file; // its path: .txt files are plain text
+        QString text;
+    };
+
     static QList<Block> findLatexBlocks(const QString &markdown);
+    // Chapters in order as one Markdown text for run(): plain-text chapters escaped,
+    // footnote labels kept apart per chapter ([^1] in two chapters are two notes),
+    // and in DOCX each chapter after the first on a new page.
+    static QString joinChapters(const QList<Chapter> &chapters, const QString &format);
     static QString escapePlainText(const QString &text);
 
     // Blocking; run it off the GUI thread.

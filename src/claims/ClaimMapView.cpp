@@ -287,8 +287,48 @@ void ClaimMapView::settle()
     }
     m_alpha = 0;
     m_timer.stop();
+    separate();
     fitToView();
     update();
+}
+
+// The forces keep boxes apart only roughly; on a crowded map two could still end on
+// top of each other. Push overlapping boxes apart along the shorter overlap, a box
+// placed by hand staying where it is.
+void ClaimMapView::separate()
+{
+    constexpr qreal gap = 8;
+    for (int pass = 0; pass < 100; ++pass) {
+        bool moved = false;
+        for (int i = 0; i < m_boxes.size(); ++i) {
+            for (int j = i + 1; j < m_boxes.size(); ++j) {
+                Box &a = m_boxes[i];
+                Box &b = m_boxes[j];
+                if (a.pinned && b.pinned)
+                    continue;
+                const QRectF ra = worldRect(i).adjusted(-gap / 2, -gap / 2, gap / 2, gap / 2);
+                const QRectF rb = worldRect(j).adjusted(-gap / 2, -gap / 2, gap / 2, gap / 2);
+                if (!ra.intersects(rb))
+                    continue;
+                const QRectF o = ra.intersected(rb);
+                QPointF push = o.width() < o.height()
+                                   ? QPointF(b.pos.x() >= a.pos.x() ? o.width() : -o.width(), 0)
+                                   : QPointF(0, b.pos.y() >= a.pos.y() ? o.height() : -o.height());
+                push += push / qMax(1.0, qSqrt(QPointF::dotProduct(push, push))); // a pixel more
+                if (a.pinned)
+                    b.pos += push;
+                else if (b.pinned)
+                    a.pos -= push;
+                else {
+                    a.pos -= push / 2;
+                    b.pos += push / 2;
+                }
+                moved = true;
+            }
+        }
+        if (!moved)
+            break;
+    }
 }
 
 void ClaimMapView::fitToView()

@@ -178,6 +178,15 @@ last one opens by itself at start. Files in `private/` (pseudonyms) are marked a
 get no preview. Standard dialog buttons follow the language chosen in MIDDEN even where the
 desktop theme would name them in the system's language.
 
+## The whole work
+
+*File → Export the whole work to Word (DOCX)* (Ctrl+Shift+E) or *to OpenDocument (ODT)* joins
+the texts in `text/` into one document, in the order of their file names: name chapters
+`01-…`, `02-…`. A dialog lists them so a text can be left out (the choice is kept in the
+project); notes in folders under `text/` never go in. Each chapter keeps its own footnotes, the
+bibliography comes once at the end, and in DOCX every chapter starts on a new page. The
+document is `export/<project>.docx` or `.odt`.
+
 ## Translations
 
 Strings live in `translations/midden_*.ts`; `tools/i18n_table.py` holds the translation
@@ -188,4 +197,5 @@ table and fills the .ts files after `ninja -C build midden_lupdate`.
 MIDDEN is licensed under the Mozilla Public License 2.0 (`LICENSE`).
 The vi mode in `src/vimode/` is MIT-licensed (`src/vimode/LICENSE`).
 MicroTeX (MIT) is a submodule in `third_party/microtex`; `third_party/microtex-patches/`
-holds a patched copy of its Qt backend.
+holds patched copies of a few of its files, which the build uses instead of the originals: the
+Qt backend, and fixes for crashes on unfinished formulas (each file says what it changes).

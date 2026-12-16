@@ -82,6 +82,7 @@ private:
     void restart(qreal alpha = 1.0);
     void tick();
     void step();
+    void separate();
     int nodeAt(const QPointF &screen) const;
     int edgeAt(const QPointF &screen) const;
     QRectF worldRect(int i) const;

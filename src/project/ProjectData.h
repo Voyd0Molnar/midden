@@ -74,6 +74,9 @@ public:
     ~ProjectData() override;
 
     bool open(const QString &root, QString *error = nullptr);
+    // After open(): a copy of project.sql kept because some of it could not be read
+    // (the next save rewrites project.sql from what was read). Empty when all was read.
+    QString backupPath() const { return m_backup; }
     void close();
     bool isOpen() const { return m_db.isOpen(); }
     QString dumpPath() const;
@@ -136,10 +139,12 @@ signals:
 private:
     bool createSchema(QString *error);
     bool loadDump(const QString &path, QString *error);
+    void keepBackup();
     bool writeDump(QString *error);
     bool exec(const QString &sql, const QVariantList &values, QString *error);
 
     QString m_root;
     QString m_connection;
+    QString m_backup;
     QSqlDatabase m_db;
 };

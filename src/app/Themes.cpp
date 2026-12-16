@@ -180,25 +180,31 @@ public:
     }
 };
 
-// Small arrow images for spin and combo boxes, in the theme's colour. Style
-// sheets take images only from files, so they go to a folder that lives as long
-// as the program.
-QString arrowFile(const QColor &color, bool up)
+// Small arrow images for spin and combo boxes and for folders in trees, in the
+// theme's colour. Style sheets take images only from files, so they go to a
+// folder that lives as long as the program.
+enum class Arrow { Up, Down, Right };
+QString arrowFile(const QColor &color, Arrow arrow)
 {
     static QTemporaryDir dir;
-    const QString name = QStringLiteral("%1-%2").arg(up ? QLatin1String("up") : QLatin1String("down"),
-                                                    color.name().mid(1));
+    static const char *names[] = {"up", "down", "right"};
+    const QString name = QStringLiteral("%1-%2").arg(QLatin1String(names[int(arrow)]), color.name().mid(1));
     const QString path = dir.filePath(name + QStringLiteral(".png"));
     if (!QFileInfo::exists(path)) {
         for (int scale : {1, 2}) {
-            QImage img(8 * scale, 5 * scale, QImage::Format_ARGB32_Premultiplied);
+            const bool across = arrow == Arrow::Right;
+            QImage img((across ? 5 : 8) * scale, (across ? 8 : 5) * scale, QImage::Format_ARGB32_Premultiplied);
             img.fill(Qt::transparent);
             QPainter p(&img);
             p.setRenderHint(QPainter::Antialiasing);
             p.setPen(QPen(color, 1.4 * scale, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             const qreal w = img.width(), h = img.height(), m = 0.9 * scale;
-            QPolygonF chevron = up ? QPolygonF{{m, h - m}, {w / 2, m}, {w - m, h - m}}
-                                   : QPolygonF{{m, m}, {w / 2, h - m}, {w - m, m}};
+            QPolygonF chevron;
+            switch (arrow) {
+            case Arrow::Up: chevron = {{m, h - m}, {w / 2, m}, {w - m, h - m}}; break;
+            case Arrow::Down: chevron = {{m, m}, {w / 2, h - m}, {w - m, m}}; break;
+            case Arrow::Right: chevron = {{m, m}, {w - m, h / 2}, {m, h - m}}; break;
+            }
             p.drawPolyline(chevron);
             p.end();
             img.save(scale == 1 ? path : dir.filePath(name + QStringLiteral("@2x.png")));
@@ -304,6 +310,9 @@ QTreeView, QTreeWidget, QListView, QListWidget { background: @BASE; border: none
 QTreeView::item, QListView::item { padding: 3px 4px; border-radius: 6px; margin: 1px 0; }
 QTreeView::item:hover, QListView::item:hover { background: @HOVER; }
 QTreeView::item:selected, QListView::item:selected { background: @SOFT; color: @TEXT; }
+QTreeView::branch:selected, QTreeView::branch:hover { background: @BASE; }
+QTreeView::branch:has-children:closed { image: url(@RIGHTARROW); }
+QTreeView::branch:has-children:open { image: url(@DOWNARROW); }
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px 1px; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 1px 2px; }
 QScrollBar::handle { background: @SCROLL; border-radius: 4px; }
@@ -323,8 +332,9 @@ QGroupBox { border: 1px solid @BORDER; border-radius: 10px; margin-top: 12px; pa
 QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }
 )");
     const QList<QPair<QString, QString>> vars = {
-        {QStringLiteral("@UPARROW"), arrowFile(muted, true)},
-        {QStringLiteral("@DOWNARROW"), arrowFile(muted, false)},
+        {QStringLiteral("@UPARROW"), arrowFile(muted, Arrow::Up)},
+        {QStringLiteral("@DOWNARROW"), arrowFile(muted, Arrow::Down)},
+        {QStringLiteral("@RIGHTARROW"), arrowFile(muted, Arrow::Right)},
         {QStringLiteral("@SCROLLHOVER"), rgba(text, 0.42)},
         {QStringLiteral("@SCROLL"), rgba(text, 0.22)},
         {QStringLiteral("@BUTTONHOVER"), buttonHover.name()},

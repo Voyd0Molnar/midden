@@ -89,7 +89,13 @@ int main(int argc, char *argv[])
 
     const QString theme = parser.isSet(themeOpt) ? parser.value(themeOpt)
                                                  : QSettings().value(QStringLiteral("view/theme")).toString();
-    Themes::apply(theme); // the system palette when empty; the rounded look in any case
+    // The system palette when empty; the rounded look in any case, also when a saved
+    // theme is gone or the custom theme file is broken.
+    QString themeError;
+    if (!Themes::apply(theme, &themeError)) {
+        qWarning("%s", qPrintable(themeError));
+        Themes::apply(QString());
+    }
     // The offscreen platform has no desktop font settings; screenshots get a usual UI font.
     if (!shot.isEmpty() && QGuiApplication::platformName() == QLatin1String("offscreen")) {
         QFont f(QStringLiteral("Noto Sans"));

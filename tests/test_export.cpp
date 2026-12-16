@@ -90,6 +90,41 @@ private slots:
                 QVERIFY2(files.contains(QLatin1String("Pictures/")), qPrintable(files));
         }
     }
+
+    // The whole work: chapters joined in order, each with its own footnotes.
+    void joinsChapters()
+    {
+        const QList<Exporter::Chapter> chapters = {
+            {QStringLiteral("/p/text/01-wstep.md"), QStringLiteral("# Wstęp\n\nTekst[^1].\n\n[^1]: Pierwszy przypis.\n")},
+            {QStringLiteral("/p/text/02-notatki.txt"), QStringLiteral("Zwykły tekst z *gwiazdkami*.")},
+            {QStringLiteral("/p/text/03-rozdzial.md"), QStringLiteral("# Rozdział\n\nDalej[^1].\n\n[^1]: Drugi przypis.\n")},
+        };
+        const QString odt = Exporter::joinChapters(chapters, QStringLiteral("odt"));
+        QVERIFY(odt.indexOf(QStringLiteral("# Wstęp")) < odt.indexOf(QStringLiteral("# Rozdział")));
+        QVERIFY(odt.contains(QStringLiteral("[^c1-1]: Pierwszy przypis.")));
+        QVERIFY(odt.contains(QStringLiteral("Dalej[^c3-1].")));
+        QVERIFY(odt.contains(QStringLiteral("\\*gwiazdkami\\*"))); // plain text stays plain
+        QVERIFY(!odt.contains(QStringLiteral("openxml")));
+        const QString docx = Exporter::joinChapters(chapters, QStringLiteral("docx"));
+        QCOMPARE(docx.count(QStringLiteral("w:type=\"page\"")), 2);
+
+        if (Tools::pandoc().isEmpty())
+            QSKIP("pandoc not installed");
+        if (QStandardPaths::findExecutable(QStringLiteral("unzip")).isEmpty())
+            QSKIP("unzip not installed");
+        QTemporaryDir dir;
+        QDir().mkpath(dir.filePath(QStringLiteral("text")));
+        const auto r = Exporter::run(dir.filePath(QStringLiteral("text/Praca.md")), docx, QStringLiteral("docx"),
+                                     dir.filePath(QStringLiteral("export")), dir.filePath(QStringLiteral(".midden/latex")));
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(r.output, dir.filePath(QStringLiteral("export/Praca.docx")));
+        const QString notes = QString::fromUtf8(zipMember(r.output, QStringLiteral("word/footnotes.xml")));
+        QVERIFY(notes.contains(QStringLiteral("Pierwszy przypis.")));
+        QVERIFY(notes.contains(QStringLiteral("Drugi przypis.")));
+        const QString xml = QString::fromUtf8(zipMember(r.output, QStringLiteral("word/document.xml")));
+        QCOMPARE(xml.count(QStringLiteral("w:type=\"page\"")), 2);
+        QVERIFY(xml.contains(QStringLiteral("gwiazdkami")));
+    }
 };
 
 QTEST_MAIN(TestExport)

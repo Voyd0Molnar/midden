@@ -118,8 +118,12 @@ bool ProjectData::open(const QString &root, QString *error)
     m_root = QFileInfo(root).absoluteFilePath();
     const QString dir = m_root + QStringLiteral("/.midden");
     QDir().mkpath(dir);
-    const QString dbPath = dir + QStringLiteral("/index.sqlite");
-    QFile::remove(dbPath); // a working copy: always rebuilt from project.sql
+    m_backup.clear();
+    QString dbPath = dir + QStringLiteral("/index.sqlite");
+    // A working copy, always rebuilt from project.sql. Where it cannot be replaced (a
+    // read-only folder) it lives in memory.
+    if (!QFile::remove(dbPath) && (QFileInfo::exists(dbPath) || !QFileInfo(dir).isWritable()))
+        dbPath = QStringLiteral(":memory:");
 
     m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connection);
     m_db.setDatabaseName(dbPath);
@@ -186,20 +190,37 @@ bool ProjectData::loadDump(const QString &path, QString *error)
     QTextStream in(&f);
     in.setEncoding(QStringConverter::Utf8);
     int lineNo = 0;
+    bool skipped = false;
     while (!in.atEnd()) {
         const QString line = in.readLine();
         ++lineNo;
-        if (!insert.match(line).hasMatch())
+        if (!insert.match(line).hasMatch()) {
+            // Comments and blank lines are expected; anything else (a git conflict
+            // marker, a damaged line) would be lost at the next save.
+            if (!line.trimmed().isEmpty() && !line.startsWith(QLatin1String("--")))
+                skipped = true;
             continue;
+        }
         QSqlQuery q(m_db);
         if (!q.exec(line)) {
             m_db.rollback();
+            keepBackup();
             if (error)
                 *error = tr("project.sql, line %1: %2").arg(lineNo).arg(q.lastError().text());
             return false;
         }
     }
+    if (skipped)
+        keepBackup();
     return m_db.commit();
+}
+
+void ProjectData::keepBackup()
+{
+    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-HHmmss"));
+    const QString path = m_root + QStringLiteral("/project-%1.sql").arg(stamp);
+    if (QFile::copy(dumpPath(), path))
+        m_backup = path;
 }
 
 QString ProjectData::sqlLiteral(const QVariant &value)

@@ -729,6 +729,34 @@ T10 = {
 }
 T.update(T10)
 
+T11 = {
+'Part of project.sql could not be read, so sources, codes or conclusions may be missing. The file as it was is kept as %1.': dict(
+    pl='Części pliku project.sql nie udało się odczytać, więc może brakować źródeł, kodów albo wniosków. Plik w poprzedniej postaci zachowano jako %1.',
+    ru='Часть файла project.sql прочитать не удалось, поэтому источники, коды или выводы могут отсутствовать. Файл в прежнем виде сохранён как %1.',
+    da='En del af project.sql kunne ikke læses, så kilder, koder eller konklusioner kan mangle. Filen, som den var, er gemt som %1.',
+    zh_CN='project.sql 的一部分无法读取，因此可能缺少来源、编码或结论。原文件已保存为 %1。',
+    ja='project.sql の一部を読み込めなかったため、資料・コード・結論が欠けている可能性があります。元のファイルは %1 として保存しました。'),
+}
+T.update(T11)
+
+T12 = {
+'Export the whole wor&k to Word (DOCX)…': dict(pl='Eksportuj całą pracę do Wo&rda (DOCX)…', ru='Экспорт всей работы в Wo&rd (DOCX)…',
+    da='Eksportér hele værket til Wo&rd (DOCX)…', zh_CN='将整部作品导出为 Word (DOCX)(&K)…', ja='作品全体を Word (DOCX) に書き出す(&K)…'),
+'Export the whole work to OpenDocu&ment (ODT)…': dict(pl='Eksportuj całą pracę do OpenDocu&ment (ODT)…', ru='Экспорт всей работы в OpenDocu&ment (ODT)…',
+    da='Eksportér hele værket til OpenDocu&ment (ODT)…', zh_CN='将整部作品导出为 OpenDocument (ODT)(&M)…', ja='作品全体を OpenDocument (ODT) に書き出す(&M)…'),
+'Export the whole work': dict(pl='Eksport całej pracy', ru='Экспорт всей работы', da='Eksport af hele værket', zh_CN='导出整部作品', ja='作品全体の書き出し'),
+'&Export': dict(pl='&Eksportuj', ru='&Экспортировать', da='&Eksportér', zh_CN='导出(&E)', ja='書き出す(&E)'),
+'Each chapter starts on a new page.': dict(pl='Każdy rozdział zaczyna się od nowej strony.', ru='Каждая глава начинается с новой страницы.',
+    da='Hvert kapitel begynder på en ny side.', zh_CN='每一章从新的一页开始。', ja='各章は新しいページから始まります。'),
+'The texts go into one document in the order of their file names, so name chapters 01-…, 02-… Notes in folders under text/ stay out.': dict(
+    pl='Teksty trafiają do jednego dokumentu w kolejności nazw plików, więc nazywaj rozdziały 01-…, 02-… Notatki w folderach wewnątrz text/ zostają poza nim.',
+    ru='Тексты собираются в один документ в порядке имён файлов, поэтому называйте главы 01-…, 02-… Заметки в папках внутри text/ не включаются.',
+    da='Teksterne samles i ét dokument i filnavnenes rækkefølge, så kald kapitlerne 01-…, 02-… Noter i mapper under text/ kommer ikke med.',
+    zh_CN='文本按文件名顺序合成一个文档，因此请将各章命名为 01-…、02-…。text/ 下各文件夹中的笔记不包括在内。',
+    ja='テキストはファイル名の順に一つの文書にまとめられます。章の名前は 01-…、02-… のようにしてください。text/ 内のフォルダーにあるノートは含まれません。'),
+}
+T.update(T12)
+
 root = os.path.join(os.path.dirname(__file__), '..', 'translations')
 langs = ['pl', 'en', 'ru', 'da', 'zh_CN', 'ja']
 missing = []

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include "export/Exporter.h"
+
 #include "project/Project.h"
 #include "project/ProjectData.h"
 #include "sources/Bibliography.h"
@@ -74,6 +76,8 @@ public:
     void showHistory();
     // Exports the open text ("docx", "odt") into the project's export folder, in the background.
     void exportTo(const QString &format);
+    void exportWork(const QString &format); // all chapters in text/, chosen in a dialog
+    QStringList chapterFiles() const;
     bool openFile(const QString &path);
     bool save();
     void insertQuote(const QString &fragmentId);
@@ -138,6 +142,8 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
+    Exporter::Options exportOptions() const;
+    void startExport(const QString &file, const QString &text, const QString &format);
     void buildUi();
     void buildMenus();
     void buildThemeMenu(QMenu *menu);
@@ -159,7 +165,7 @@ private:
     void chooseProject();
     void newFile();
     void documentChanged();
-    void updateStatus();
+    void updateStatus(bool countWords = true);
     void updateTitle();
     void fileChangedOnDisk(const QString &path);
     void showAbout();

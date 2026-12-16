@@ -251,6 +251,29 @@ private slots:
                          qPrintable(QStringLiteral("c%1 and c%2 overlap").arg(i).arg(j)));
         QCOMPARE(map.placedPositions().size(), 1); // only the one placed by hand
 
+        // Crowded maps in a narrow panel: still no two boxes on top of each other.
+        for (int count : {20, 30}) {
+            ClaimMapView crowded;
+            crowded.resize(360, 520);
+            QList<ClaimMapView::Node> many;
+            QList<ClaimMapView::Edge> links;
+            for (int i = 0; i < count; ++i) {
+                many << ClaimMapView::Node{QStringLiteral("k%1").arg(i),
+                                           QStringLiteral("Wniosek %1, który ma dość długi tytuł").arg(i), i % 3, false, false};
+                if (i > 0)
+                    links << ClaimMapView::Edge{QStringLiteral("k%1").arg(i), QStringLiteral("k%1").arg((i * 7) % i),
+                                                ProjectData::Relation(i % 4), false};
+            }
+            crowded.setContent(many, links, {{QStringLiteral("k0"), QPointF(0, 0)}});
+            crowded.show();
+            crowded.settle();
+            for (int i = 0; i < count; ++i)
+                for (int j = i + 1; j < count; ++j)
+                    QVERIFY2(!crowded.screenRect(QStringLiteral("k%1").arg(i))
+                                  .intersects(crowded.screenRect(QStringLiteral("k%1").arg(j))),
+                             qPrintable(QStringLiteral("%1 boxes: k%2 and k%3 overlap").arg(count).arg(i).arg(j)));
+        }
+
         // Click selects, Shift+drag draws a relation, dragging places a box.
         QSignalSpy selected(&map, &ClaimMapView::claimSelected);
         QSignalSpy drawn(&map, &ClaimMapView::relationDrawn);

@@ -4,10 +4,18 @@ set(MICROTEX_DIR ${PROJECT_SOURCE_DIR}/third_party/microtex)
 file(GLOB_RECURSE MICROTEX_SOURCES CONFIGURE_DEPENDS ${MICROTEX_DIR}/src/*.cpp)
 list(FILTER MICROTEX_SOURCES EXCLUDE REGEX "/src/platform/")
 list(FILTER MICROTEX_SOURCES EXCLUDE REGEX "/src/samples/")
-list(APPEND MICROTEX_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/graphic_qt.cpp)
+# Patched copies (third_party/microtex-patches/) replace the originals.
+list(FILTER MICROTEX_SOURCES EXCLUDE REGEX "/src/(latex|core/parser|core/macro_def|atom/colors_def)\\.cpp$")
+list(APPEND MICROTEX_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/graphic_qt.cpp
+                             ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/latex.cpp
+                             ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/parser.cpp
+                             ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/core/macro_def.cpp
+                             ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/atom/colors_def.cpp)
 
 add_library(microtex STATIC ${MICROTEX_SOURCES})
 target_include_directories(microtex PUBLIC ${MICROTEX_DIR}/src)
+# Before src/, so that a patched header wins wherever MicroTeX is included.
+target_include_directories(microtex BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/microtex-patches/include)
 target_compile_definitions(microtex PUBLIC BUILD_QT)
 set_target_properties(microtex PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
 if (NOT MSVC)

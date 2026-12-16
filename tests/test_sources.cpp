@@ -235,12 +235,42 @@ private slots:
         QVERIFY(d.open(dir.path()));
         QCOMPARE(d.sources().size(), 1);
         QCOMPARE(d.source(QStringLiteral("kowalski2019")).pageShift, 10);
+        // That line would be gone at the next save, so the file as it was is kept.
+        QVERIFY(!d.backupPath().isEmpty());
+        QVERIFY(QFile::exists(d.backupPath()));
+        {
+            QFile backup(d.backupPath());
+            QVERIFY(backup.open(QIODevice::ReadOnly));
+            QVERIFY(backup.readAll().contains("DROP TABLE sources;"));
+            QVERIFY(QFile::remove(d.backupPath()));
+        }
         const auto frags = d.fragments(QStringLiteral("kowalski2019"));
         QCOMPARE(frags.size(), 1);
         QCOMPARE(frags.first().quote, QStringLiteral("line one\nit's two"));
         QCOMPARE(d.setting(QStringLiteral("language")), QStringLiteral("pl"));
         QVERIFY(d.removeSource(QStringLiteral("kowalski2019")));
         QVERIFY(d.fragments().isEmpty());
+        d.close();
+
+        // A file MIDDEN wrote itself leaves no copy behind.
+        ProjectData again;
+        QVERIFY(again.open(dir.path()));
+        QVERIFY(again.backupPath().isEmpty());
+        again.close();
+
+        // A read-only project folder still opens, with its data.
+        const QFileDevice::Permissions ro = QFileDevice::ReadOwner | QFileDevice::ExeOwner;
+        const QString cache = dir.filePath(QStringLiteral(".midden"));
+        QFile::setPermissions(cache, ro);
+        QFile::setPermissions(dir.path(), ro);
+        ProjectData readOnly;
+        const bool opened = readOnly.open(dir.path());
+        const QString lang = readOnly.setting(QStringLiteral("language"));
+        readOnly.close();
+        QFile::setPermissions(dir.path(), ro | QFileDevice::WriteOwner);
+        QFile::setPermissions(cache, ro | QFileDevice::WriteOwner);
+        QVERIFY(opened);
+        QCOMPARE(lang, QStringLiteral("pl"));
     }
 
     // --- PDF import ------------------------------------------------------

@@ -66,8 +66,7 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(
             [&] {
                 QFile f(first);
-                f.open(QIODevice::ReadOnly);
-                return QString::fromUtf8(f.readAll());
+                return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
             }(),
             QStringLiteral("# Title\n\nSome *markdown* with $x^2$.\nNew line.\n"), 4000);
         QVERIFY(!w.editor()->document()->isModified());

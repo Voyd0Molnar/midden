@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "preview/MarkdownRenderer.h"
+#include "preview/MathRenderer.h"
 
+#include <QImage>
 #include <QTest>
 
 class TestMarkdown : public QObject
@@ -52,6 +54,34 @@ private slots:
         QCOMPARE(r.math.size(), 0);
         QVERIFY(r.html.contains(QLatin1String("<p>One &lt;b&gt;<br/>line</p>")));
         QVERIFY(r.html.contains(QLatin1String("<p>Two $x$</p>")));
+    }
+
+    // Half-typed formulas, as the live preview sees them while one writes or deletes.
+    // An accent with nothing under it made MicroTeX read past a font table (caught
+    // in a build with -fsanitize=address; in a plain build it crashed now and then),
+    // and a lone "}" in display math crashed it outright.
+    void unfinishedMath()
+    {
+        MathRenderer &m = MathRenderer::instance();
+        for (const char *tex : {"\\b", "\\hat", "\\bar", "\\vec", "\\dot", "\\ddot", "\\tilde", "\\acute",
+                                "\\grave", "\\check", "\\breve", "\\u", "\\v", "\\H", "\\b x", "\\hat{}",
+                                "\\frac", "\\sqrt", "x^", "\\left(", "\\begin{matrix}", "{", "}", "\\displaystyle }", "\\limits",
+                                "\\multicolumn{2}{c}", "\\mathop\\choose"}) {
+            QString error;
+            m.render(QString::fromLatin1(tex), false, 17, Qt::black, 1, &error);
+            m.render(QString::fromLatin1(tex), true, 19, Qt::black, 2, &error);
+        }
+        // A mistake inside braces used to leave MicroTeX pointing at freed memory, and the
+        // formula after it crashed.
+        {
+            QString error;
+            QVERIFY(m.render(QStringLiteral("x^{&}"), false, 17, Qt::black, 1, &error).isNull());
+            QVERIFY(!error.isEmpty());
+            QVERIFY(!m.render(QStringLiteral("x + 1"), false, 17, Qt::black, 1, &error).isNull());
+        }
+        QString error;
+        QVERIFY2(!m.render(QStringLiteral("\\hat{a} + \\vec{v}"), false, 17, Qt::black, 1, &error).isNull(),
+                 qPrintable(error));
     }
 };
 

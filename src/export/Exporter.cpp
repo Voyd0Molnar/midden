@@ -139,6 +139,21 @@ QStringList Exporter::pandocArguments(const QString &input, const QString &outpu
     return args;
 }
 
+QString Exporter::joinChapters(const QList<Chapter> &chapters, const QString &format)
+{
+    static const QRegularExpression note(QStringLiteral("\\[\\^([^\\]\\s]+)\\]"));
+    QStringList parts;
+    for (qsizetype i = 0; i < chapters.size(); ++i) {
+        const Chapter &c = chapters.at(i);
+        QString text = Project::isPlainText(c.file) ? escapePlainText(c.text) : c.text;
+        text.replace(note, QStringLiteral("[^c%1-\\1]").arg(i + 1));
+        if (i > 0 && format == QLatin1String("docx"))
+            parts << QStringLiteral("```{=openxml}\n<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>\n```");
+        parts << text.trimmed();
+    }
+    return parts.join(QStringLiteral("\n\n")) + u'\n';
+}
+
 Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, const QString &format,
                                const QString &outputDir, const QString &cacheDir)
 {

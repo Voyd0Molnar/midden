@@ -63,6 +63,7 @@
 #include <QVBoxLayout>
 #include <QPointer>
 #include <QDialog>
+#include <QListWidget>
 #include <QDialogButtonBox>
 #include <QIcon>
 #include <QLineEdit>
@@ -128,6 +129,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_previewTimer.setInterval(250);
     connect(&m_previewTimer, &QTimer::timeout, this, [this] {
         updatePreview(m_editor->toPlainText());
+        updateStatus();
     });
     m_autosaveTimer.setSingleShot(true);
     m_autosaveTimer.setInterval(1500);
@@ -552,6 +554,11 @@ void MainWindow::buildMenus()
     docx->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
     QAction *odt = file->addAction(tr("Export to Open&Document (ODT)"), this,
                                    [this] { exportTo(QStringLiteral("odt")); });
+    QAction *workDocx = file->addAction(tr("Export the whole wor&k to Word (DOCX)…"), this,
+                                        [this] { exportWork(QStringLiteral("docx")); });
+    workDocx->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
+    QAction *workOdt = file->addAction(tr("Export the whole work to OpenDocu&ment (ODT)…"), this,
+                                       [this] { exportWork(QStringLiteral("odt")); });
     QAction *showExports = file->addAction(tr("Show &exports folder"), this, [this] {
         QDir().mkpath(m_project.exportDir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(m_project.exportDir()));
@@ -559,7 +566,7 @@ void MainWindow::buildMenus()
     file->addSeparator();
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
     quit->setMenuRole(QAction::QuitRole);
-    m_projectActions = {newFileAct, saveAct, docx, odt, showExports};
+    m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, showExports};
 
     buildEditMenu();
 
@@ -843,6 +850,11 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     QString dataError;
     if (!m_data->open(m_project.root(), &dataError))
         QMessageBox::warning(this, tr("Project data"), tr("project.sql could not be read: %1").arg(dataError));
+    if (!m_data->backupPath().isEmpty())
+        QMessageBox::warning(this, tr("Project data"),
+                             tr("Part of project.sql could not be read, so sources, codes or conclusions may be "
+                                "missing. The file as it was is kept as %1.")
+                                 .arg(QFileInfo(m_data->backupPath()).fileName()));
     if (m_data->setting(QStringLiteral("language")).isEmpty()) {
         const QString ui = QLocale().name();
         m_data->setSetting(QStringLiteral("language"), ui.startsWith(QLatin1String("zh")) ? QStringLiteral("zh_CN") : ui.left(2));
@@ -1059,7 +1071,8 @@ void MainWindow::documentChanged()
         m_dirty = false;
         m_autosaveTimer.stop();
     }
-    updateStatus();
+    // Counting the words of a whole thesis takes a moment: done in a pause, with the preview.
+    updateStatus(false);
 }
 
 void MainWindow::fileChangedOnDisk(const QString &path)
@@ -1103,9 +1116,88 @@ void MainWindow::exportTo(const QString &format)
     if (m_file.isEmpty())
         return;
     save();
-    statusBar()->showMessage(tr("Exporting…"));
-    const QString file = m_file, text = m_editor->toPlainText();
-    const QString outDir = m_project.exportDir(), cache = m_project.cacheDir();
+    startExport(m_file, m_editor->toPlainText(), format);
+}
+
+QStringList MainWindow::chapterFiles() const
+{
+    const QDir text(m_project.textDir());
+    QStringList files;
+    for (const QString &name : text.entryList({QStringLiteral("*.md"), QStringLiteral("*.txt")}, QDir::Files, QDir::Name))
+        files << text.filePath(name);
+    return files;
+}
+
+void MainWindow::exportWork(const QString &format)
+{
+    if (!m_project.isOpen())
+        return;
+    save();
+    const QStringList files = chapterFiles();
+    if (files.isEmpty())
+        return;
+    const QStringList skipped = m_data->setting(QStringLiteral("export/skip")).split(u'\n', Qt::SkipEmptyParts);
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Export the whole work"));
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *intro = new QLabel(tr("The texts go into one document in the order of their file names, so name "
+                                "chapters 01-…, 02-… Notes in folders under text/ stay out."));
+    intro->setWordWrap(true);
+    layout->addWidget(intro);
+    auto *list = new QListWidget;
+    for (const QString &f : files) {
+        auto *item = new QListWidgetItem(QFileInfo(f).fileName(), list);
+        item->setData(Qt::UserRole, f);
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+        item->setCheckState(skipped.contains(QFileInfo(f).fileName()) ? Qt::Unchecked : Qt::Checked);
+    }
+    layout->addWidget(list);
+    if (format == QLatin1String("docx")) {
+        auto *pages = new QLabel(tr("Each chapter starts on a new page."));
+        pages->setEnabled(false);
+        layout->addWidget(pages);
+    }
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    QPushButton *go = buttons->addButton(tr("&Export"), QDialogButtonBox::AcceptRole);
+    go->setDefault(true);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(list, &QListWidget::itemChanged, go, [list, go] {
+        bool any = false;
+        for (int i = 0; i < list->count(); ++i)
+            any = any || list->item(i)->checkState() == Qt::Checked;
+        go->setEnabled(any);
+    });
+    layout->addWidget(buttons);
+    dialog.resize(460, 420);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    QStringList skip;
+    QList<Exporter::Chapter> chapters;
+    for (int i = 0; i < list->count(); ++i) {
+        const QListWidgetItem *item = list->item(i);
+        const QString path = item->data(Qt::UserRole).toString();
+        if (item->checkState() != Qt::Checked) {
+            skip << item->text();
+            continue;
+        }
+        QFile f(path);
+        if (!f.open(QIODevice::ReadOnly)) {
+            QMessageBox::warning(this, tr("Export"), tr("Cannot open %1").arg(path));
+            return;
+        }
+        chapters << Exporter::Chapter{path, QString::fromUtf8(f.readAll())};
+    }
+    m_data->setSetting(QStringLiteral("export/skip"), skip.join(u'\n'));
+    // Named after the project: export/<project>.docx.
+    const QString file = QDir(m_project.textDir()).filePath(m_project.name() + QStringLiteral(".md"));
+    startExport(file, Exporter::joinChapters(chapters, format), format);
+}
+
+Exporter::Options MainWindow::exportOptions() const
+{
     Exporter::Options options;
     options.bibliography = bibliographyPath();
     options.csl = m_project.root() + QStringLiteral("/style.csl");
@@ -1137,6 +1229,14 @@ void MainWindow::exportTo(const QString &format)
         }
     }
     options.pseudonyms = Exporter::readPseudonyms(m_project.root() + QStringLiteral("/private/pseudonyms.txt"));
+    return options;
+}
+
+void MainWindow::startExport(const QString &file, const QString &text, const QString &format)
+{
+    statusBar()->showMessage(tr("Exporting…"));
+    const QString outDir = m_project.exportDir(), cache = m_project.cacheDir();
+    const Exporter::Options options = exportOptions();
     if (!options.pseudonyms.isEmpty())
         statusBar()->showMessage(tr("Exporting with %n pseudonym(s)…", nullptr, int(options.pseudonyms.size())));
     auto *watcher = new QFutureWatcher<Exporter::Result>(this);
@@ -1155,7 +1255,7 @@ void MainWindow::exportTo(const QString &format)
     watcher->setFuture(QtConcurrent::run([=] { return Exporter::run(file, text, format, outDir, cache, options); }));
 }
 
-void MainWindow::updateStatus()
+void MainWindow::updateStatus(bool countWords)
 {
     const bool vi = m_editor->vi()->isEnabled();
     QString mode;
@@ -1170,7 +1270,10 @@ void MainWindow::updateStatus()
     }
     m_modeLabel->setText(mode);
     m_modeLabel->setVisible(vi);
-    m_wordsLabel->setText(m_file.isEmpty() ? QString() : tr("%n word(s)", nullptr, m_editor->wordCount()));
+    if (m_file.isEmpty())
+        m_wordsLabel->clear();
+    else if (countWords)
+        m_wordsLabel->setText(tr("%n word(s)", nullptr, m_editor->wordCount()));
     m_savedLabel->setText(m_file.isEmpty() ? QString() : (m_dirty ? tr("Editing") : tr("Saved")));
 }
 
