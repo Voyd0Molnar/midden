@@ -29,6 +29,7 @@ signals:
     void insertQuoteRequested(const QString &fragmentId);
     void removeSourceRequested(const QString &key);
     void removeFragmentRequested(const QString &id);
+    void addToClaimRequested(const QString &fragmentId);
 
 private:
     void showMenu(const QPoint &pos);

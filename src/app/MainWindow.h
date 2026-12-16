@@ -22,6 +22,7 @@ class SourceView;
 class MapPanel;
 class PlayerBar;
 class CodesPanel;
+class ClaimsPanel;
 class QProgressBar;
 class QTabWidget;
 class QFileSystemModel;
@@ -80,6 +81,18 @@ public:
     void insertTimedLine();
     void showFragment(const QString &id);
 
+    // Conclusions
+    ClaimsPanel *claims() const { return m_claimsPanel; }
+    void showClaim(const QString &id);
+    // Ctrl+L: the selection becomes evidence for a conclusion (chosen or new).
+    void evidenceForSelection();
+    void addToClaim(const QString &fragmentId);
+    // Ctrl+Shift+L: a conclusion or a fragment into the text, found by typing.
+    void quickInsert();
+    void insertClaimReference(const QString &id);
+    // The fragment for the selection in a transcript or a source's text, created if new.
+    QString fragmentFromSelection(QWidget **anchor = nullptr, QRect *at = nullptr);
+
 protected:
     void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -137,6 +150,10 @@ private:
     QWidget *m_rightCard = nullptr;
     QTimer m_mapTimer;
     PlayerBar *m_player = nullptr;
+    ClaimsPanel *m_claimsPanel = nullptr;
+    QAction *m_claimNotesAction = nullptr;
+    void updateParagraphClaims();
+    void refreshClaims();
     CodesPanel *m_codesPanel = nullptr;
     QString m_transcriptKey;
     QList<Transcript::Segment> m_segments;

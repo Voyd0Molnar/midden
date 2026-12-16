@@ -26,6 +26,7 @@ signals:
     void noteActivated(const QString &path);
     void missingNoteActivated(const QString &name);
     void sourceActivated(const QString &key);
+    void claimActivated(const QString &id);
 
 private:
     void update();

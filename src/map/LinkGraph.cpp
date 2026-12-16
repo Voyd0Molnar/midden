@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "LinkGraph.h"
 
+#include "claims/Claims.h"
+
 #include "sources/Citations.h"
 
 #include <QDir>
@@ -219,7 +221,8 @@ void LinkGraph::addEdge(int a, int b)
 }
 
 LinkGraph LinkGraph::build(const QString &textDir, const QHash<QString, QString> &overrides,
-                           const QSet<QString> &imported, const QHash<QString, QString> &labels)
+                           const QSet<QString> &imported, const QHash<QString, QString> &labels,
+                           const QHash<QString, QString> &claims)
 {
     LinkGraph g;
     const QStringList files = textFiles(textDir);
@@ -235,6 +238,19 @@ LinkGraph LinkGraph::build(const QString &textDir, const QHash<QString, QString>
         const int from = g.indexOf(noteId(textDir, path));
         const QString text = readText(path, overrides);
         for (const Links::WikiLink &l : Links::wikiLinks(text)) {
+            const QString claim = Claims::idFromTarget(l.target);
+            if (!claim.isEmpty()) {
+                Node n;
+                n.id = QStringLiteral("claim:") + claim;
+                n.key = claim;
+                QString label = claims.value(claim, claim);
+                if (label.size() > 48)
+                    label = label.left(46).trimmed() + QStringLiteral("…");
+                n.label = label;
+                n.kind = claims.contains(claim) ? Claim : MissingClaim;
+                g.addEdge(from, g.addNode(n));
+                continue;
+            }
             const QString found = lookup(idx, l.target);
             if (!found.isEmpty()) {
                 g.addEdge(from, g.indexOf(noteId(textDir, found)));

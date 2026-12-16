@@ -2,6 +2,7 @@
 #include "Exporter.h"
 
 #include "Tools.h"
+#include "claims/Claims.h"
 #include "map/LinkGraph.h"
 #include "sources/Citations.h"
 #include "preview/LatexBlocks.h"
@@ -139,6 +140,12 @@ QStringList Exporter::pandocArguments(const QString &input, const QString &outpu
 }
 
 Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, const QString &format,
+                               const QString &outputDir, const QString &cacheDir)
+{
+    return run(sourceFile, text, format, outputDir, cacheDir, Options());
+}
+
+Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, const QString &format,
                                const QString &outputDir, const QString &cacheDir, const Options &options)
 {
     Result r;
@@ -187,6 +194,7 @@ Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, c
     }
 
     if (!Project::isPlainText(sourceFile)) {
+        markdown = Claims::forExport(markdown, options.claimNotes, options.claimEvidence, options.claimSee);
         markdown = Links::replaceWikiLinks(markdown);
         markdown = resolveInterviewCitations(markdown, options.interviews);
     }

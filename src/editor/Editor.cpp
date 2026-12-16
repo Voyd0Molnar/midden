@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "Editor.h"
+#include "claims/Claims.h"
 #include "interviews/Transcript.h"
 
 #include "ViMode.h"
@@ -27,6 +28,8 @@ public:
     using KSyntaxHighlighting::SyntaxHighlighter::SyntaxHighlighter;
     QSet<QString> knownKeys;
     QSet<QString> knownNotes;
+    QSet<QString> knownClaims;
+    QColor claimColor;
     bool transcript = false;
     QColor quiet;
     QStringList speakers;
@@ -48,6 +51,17 @@ protected:
             for (const Links::WikiLink &l : Links::wikiLinks(text)) {
                 static const QRegularExpression ext(QStringLiteral("\\.(md|markdown|txt)$"),
                                                     QRegularExpression::CaseInsensitiveOption);
+                const QString claim = Claims::idFromTarget(l.target);
+                if (!claim.isEmpty()) {
+                    QTextCharFormat f;
+                    QColor c = claimColor;
+                    if (!knownClaims.contains(claim))
+                        c.setAlphaF(0.55);
+                    f.setForeground(c);
+                    f.setFontWeight(QFont::DemiBold);
+                    setFormat(int(l.start), int(l.end - l.start), f);
+                    continue;
+                }
                 const QString name = QString(l.target).remove(ext).toLower();
                 QTextCharFormat f;
                 QColor c = linkColor;
@@ -306,6 +320,14 @@ void Editor::setKnownNotes(const QSet<QString> &names)
     m_highlighter->rehighlight();
 }
 
+void Editor::setKnownClaims(const QSet<QString> &ids)
+{
+    if (ids == m_highlighter->knownClaims)
+        return;
+    m_highlighter->knownClaims = ids;
+    m_highlighter->rehighlight();
+}
+
 bool Editor::noteLinkAt(const QPoint &viewportPos, QString *target) const
 {
     if (!m_markdown)
@@ -358,8 +380,11 @@ bool Editor::event(QEvent *event)
         auto *help = static_cast<QHelpEvent *>(event);
         Citations::Item item;
         const QPoint vp = viewport()->mapFrom(this, help->pos());
+        QString target;
         if (itemAt(vp, &item, nullptr)) {
             QToolTip::showText(help->globalPos(), m_tooltip(item), this);
+        } else if (m_linkTooltip && noteLinkAt(vp, &target) && !m_linkTooltip(target).isEmpty()) {
+            QToolTip::showText(help->globalPos(), m_linkTooltip(target), this);
         } else {
             QToolTip::hideText();
             event->ignore();
@@ -435,6 +460,7 @@ void Editor::applyTheme()
     const auto theme = m_repository->themeForPalette(palette());
     m_highlighter->setTheme(theme);
     m_highlighter->linkColor = palette().color(QPalette::Link);
+    m_highlighter->claimColor = Claims::color(m_highlighter->linkColor);
     const QColor t = palette().color(QPalette::Text), b = palette().color(QPalette::Base);
     m_highlighter->quiet = QColor((t.red() + b.red() * 2) / 3, (t.green() + b.green() * 2) / 3, (t.blue() + b.blue() * 2) / 3);
     m_highlighter->rehighlight();

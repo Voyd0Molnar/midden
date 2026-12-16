@@ -2,6 +2,7 @@
 #include "ProjectData.h"
 
 #include <QDate>
+#include <QDateTime>
 #include <QSet>
 #include <QDir>
 #include <QFile>
@@ -38,6 +39,12 @@ constexpr Table kTables[] = {
      "CREATE TABLE codes(id TEXT PRIMARY KEY, name TEXT, color TEXT, parent TEXT DEFAULT '', description TEXT DEFAULT '')"},
     {"codings", "fragment, code",
      "CREATE TABLE codings(fragment TEXT, code TEXT, PRIMARY KEY(fragment, code))"},
+    {"claims", "id, text, note, created",
+     "CREATE TABLE claims(id TEXT PRIMARY KEY, text TEXT, note TEXT DEFAULT '', created TEXT)"},
+    {"claim_evidence", "claim, fragment",
+     "CREATE TABLE claim_evidence(claim TEXT, fragment TEXT, PRIMARY KEY(claim, fragment))"},
+    {"claim_relations", "source, target, kind",
+     "CREATE TABLE claim_relations(source TEXT, target TEXT, kind TEXT, PRIMARY KEY(source, target))"},
 };
 
 QString newFragmentId()
@@ -174,7 +181,7 @@ bool ProjectData::loadDump(const QString &path, QString *error)
     }
     // Only plain inserts into our own tables are replayed; anything else is ignored.
     static const QRegularExpression insert(
-        QStringLiteral("^INSERT INTO (settings|sources|fragments|codes|codings)\\([a-z_, ]+\\) VALUES\\(.*\\);$"));
+        QStringLiteral("^INSERT INTO (settings|sources|fragments|codes|codings|claims|claim_evidence|claim_relations)\\([a-z_, ]+\\) VALUES\\(.*\\);$"));
     m_db.transaction();
     QTextStream in(&f);
     in.setEncoding(QStringConverter::Utf8);
@@ -303,7 +310,8 @@ bool ProjectData::saveSource(const Source &s, QString *error)
 
 bool ProjectData::removeSource(const QString &key, QString *error)
 {
-    if (!exec(QStringLiteral("DELETE FROM codings WHERE fragment IN (SELECT id FROM fragments WHERE source = ?)"), {key}, error)
+    if (!exec(QStringLiteral("DELETE FROM claim_evidence WHERE fragment IN (SELECT id FROM fragments WHERE source = ?)"), {key}, error)
+        || !exec(QStringLiteral("DELETE FROM codings WHERE fragment IN (SELECT id FROM fragments WHERE source = ?)"), {key}, error)
         || !exec(QStringLiteral("DELETE FROM fragments WHERE source = ?"), {key}, error)
         || !exec(QStringLiteral("DELETE FROM sources WHERE key = ?"), {key}, error) || !writeDump(error))
         return false;
@@ -360,6 +368,7 @@ bool ProjectData::removeFragment(const QString &id, QString *error)
 {
     const QString source = fragment(id).source;
     if (!exec(QStringLiteral("DELETE FROM codings WHERE fragment = ?"), {id}, error)
+        || !exec(QStringLiteral("DELETE FROM claim_evidence WHERE fragment = ?"), {id}, error)
         || !exec(QStringLiteral("DELETE FROM fragments WHERE id = ?"), {id}, error) || !writeDump(error))
         return false;
     emit fragmentsChanged(source);
@@ -524,5 +533,195 @@ bool ProjectData::removeCoding(const QString &fragmentId, const QString &codeId,
         || !writeDump(error))
         return false;
     emit codesChanged();
+    return true;
+}
+
+// --- conclusions -------------------------------------------------------------
+
+QString ProjectData::relationName(Relation r)
+{
+    switch (r) {
+    case Relation::Supports: return QStringLiteral("supports");
+    case Relation::Contradicts: return QStringLiteral("contradicts");
+    case Relation::Premise: return QStringLiteral("premise");
+    case Relation::Specifies: return QStringLiteral("specifies");
+    }
+    return QStringLiteral("supports");
+}
+
+ProjectData::Relation ProjectData::relationFromName(const QString &name)
+{
+    if (name == QLatin1String("contradicts"))
+        return Relation::Contradicts;
+    if (name == QLatin1String("premise"))
+        return Relation::Premise;
+    if (name == QLatin1String("specifies"))
+        return Relation::Specifies;
+    return Relation::Supports;
+}
+
+QList<ProjectData::Claim> ProjectData::claims() const
+{
+    QList<Claim> out;
+    QSqlQuery q(m_db);
+    q.exec(QStringLiteral("SELECT id, text, note, created FROM claims ORDER BY created, id"));
+    while (q.next())
+        out << Claim{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString()};
+    return out;
+}
+
+ProjectData::Claim ProjectData::claim(const QString &id) const
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("SELECT id, text, note, created FROM claims WHERE id = ?"));
+    q.addBindValue(id);
+    if (q.exec() && q.next())
+        return Claim{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString()};
+    return {};
+}
+
+QString ProjectData::slugFor(const QString &text) const
+{
+    // Readable and stable: the first words, lower case, letters without accents.
+    static const QHash<QChar, QString> special = {{u'ł', QStringLiteral("l")}, {u'Ł', QStringLiteral("l")},
+                                                  {u'ß', QStringLiteral("ss")}, {u'æ', QStringLiteral("ae")},
+                                                  {u'ø', QStringLiteral("o")}, {u'Ø', QStringLiteral("o")},
+                                                  {u'å', QStringLiteral("a")}, {u'Å', QStringLiteral("a")}};
+    QString plain;
+    for (QChar c : text) {
+        if (special.contains(c)) {
+            plain += special.value(c);
+            continue;
+        }
+        const QString d = QString(c).normalized(QString::NormalizationForm_KD);
+        for (QChar k : d)
+            if (k.category() != QChar::Mark_NonSpacing)
+                plain += k;
+    }
+    QStringList words;
+    QString word;
+    int length = 0;
+    auto flush = [&] {
+        if (!word.isEmpty() && words.size() < 6 && length + word.size() <= 48) {
+            words << word;
+            length += int(word.size()) + 1;
+        }
+        word.clear();
+    };
+    for (QChar c : plain.toLower()) {
+        if (c.isLetterOrNumber())
+            word += c;
+        else
+            flush();
+    }
+    flush();
+    QString base = words.join(u'-');
+    if (base.isEmpty())
+        base = QStringLiteral("wniosek");
+    QString slug = base;
+    for (int n = 2; !claim(slug).id.isEmpty(); ++n)
+        slug = base + u'-' + QString::number(n);
+    return slug;
+}
+
+bool ProjectData::saveClaim(Claim &c, QString *error)
+{
+    if (c.id.isEmpty())
+        c.id = slugFor(c.text);
+    if (c.created.isEmpty())
+        c.created = QDateTime::currentDateTime().toString(Qt::ISODate);
+    if (!exec(QStringLiteral("INSERT OR REPLACE INTO claims(id, text, note, created) VALUES(?, ?, ?, ?)"),
+              {c.id, c.text, c.note, c.created}, error)
+        || !writeDump(error))
+        return false;
+    emit claimsChanged();
+    return true;
+}
+
+bool ProjectData::removeClaim(const QString &id, QString *error)
+{
+    if (!exec(QStringLiteral("DELETE FROM claim_evidence WHERE claim = ?"), {id}, error)
+        || !exec(QStringLiteral("DELETE FROM claim_relations WHERE source = ? OR target = ?"), {id, id}, error)
+        || !exec(QStringLiteral("DELETE FROM claims WHERE id = ?"), {id}, error) || !writeDump(error))
+        return false;
+    emit claimsChanged();
+    return true;
+}
+
+QStringList ProjectData::evidenceOf(const QString &claimId) const
+{
+    QStringList out;
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("SELECT e.fragment FROM claim_evidence e LEFT JOIN fragments f ON f.id = e.fragment "
+                             "WHERE e.claim = ? ORDER BY f.source, f.page, f.time_start, f.start"));
+    q.addBindValue(claimId);
+    q.exec();
+    while (q.next())
+        out << q.value(0).toString();
+    return out;
+}
+
+QStringList ProjectData::claimsOfFragment(const QString &fragmentId) const
+{
+    QStringList out;
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("SELECT claim FROM claim_evidence WHERE fragment = ? ORDER BY claim"));
+    q.addBindValue(fragmentId);
+    q.exec();
+    while (q.next())
+        out << q.value(0).toString();
+    return out;
+}
+
+bool ProjectData::addEvidence(const QString &claimId, const QString &fragmentId, QString *error)
+{
+    if (!exec(QStringLiteral("INSERT OR IGNORE INTO claim_evidence(claim, fragment) VALUES(?, ?)"), {claimId, fragmentId},
+              error)
+        || !writeDump(error))
+        return false;
+    emit claimsChanged();
+    return true;
+}
+
+bool ProjectData::removeEvidence(const QString &claimId, const QString &fragmentId, QString *error)
+{
+    if (!exec(QStringLiteral("DELETE FROM claim_evidence WHERE claim = ? AND fragment = ?"), {claimId, fragmentId}, error)
+        || !writeDump(error))
+        return false;
+    emit claimsChanged();
+    return true;
+}
+
+QList<ProjectData::ClaimRelation> ProjectData::relations() const
+{
+    QList<ClaimRelation> out;
+    QSqlQuery q(m_db);
+    q.exec(QStringLiteral("SELECT source, target, kind FROM claim_relations ORDER BY source, target"));
+    while (q.next())
+        out << ClaimRelation{q.value(0).toString(), q.value(1).toString(), relationFromName(q.value(2).toString())};
+    return out;
+}
+
+bool ProjectData::setRelation(const ClaimRelation &r, QString *error)
+{
+    if (r.from == r.to || r.from.isEmpty() || r.to.isEmpty())
+        return false;
+    // A pair has one relation, whichever way it was drawn.
+    if (!exec(QStringLiteral("DELETE FROM claim_relations WHERE source = ? AND target = ?"), {r.to, r.from}, error)
+        || !exec(QStringLiteral("INSERT OR REPLACE INTO claim_relations(source, target, kind) VALUES(?, ?, ?)"),
+                 {r.from, r.to, relationName(r.kind)}, error)
+        || !writeDump(error))
+        return false;
+    emit claimsChanged();
+    return true;
+}
+
+bool ProjectData::removeRelation(const QString &from, const QString &to, QString *error)
+{
+    if (!exec(QStringLiteral("DELETE FROM claim_relations WHERE (source = ? AND target = ?) OR (source = ? AND target = ?)"),
+              {from, to, to, from}, error)
+        || !writeDump(error))
+        return false;
+    emit claimsChanged();
     return true;
 }

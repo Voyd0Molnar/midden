@@ -22,6 +22,7 @@ public:
 signals:
     void fragmentActivated(const QString &fragmentId);
     void insertQuoteRequested(const QString &fragmentId);
+    void addToClaimRequested(const QString &fragmentId);
     void message(const QString &text);
 
 private:

@@ -65,6 +65,7 @@ MapPanel::MapPanel(QWidget *parent)
     connect(m_view, &MapView::noteActivated, this, &MapPanel::noteActivated);
     connect(m_view, &MapView::missingNoteActivated, this, &MapPanel::missingNoteActivated);
     connect(m_view, &MapView::sourceActivated, this, &MapPanel::sourceActivated);
+    connect(m_view, &MapView::claimActivated, this, &MapPanel::claimActivated);
 }
 
 bool MapPanel::isLocal() const

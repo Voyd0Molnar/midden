@@ -26,6 +26,11 @@ public:
         QString language;     // text language, "pl", "en", ...
         QHash<QString, QString> interviews; // interview key -> name shown in citations
         QList<QPair<QString, QString>> pseudonyms; // real name -> pseudonym, applied to the whole text
+        // Conclusions: [[w/id]] markers vanish; with claimNotes each becomes a footnote
+        // "<claimSee> <citations of its evidence>".
+        bool claimNotes = false;
+        QString claimSee;
+        QHash<QString, QStringList> claimEvidence;
     };
     struct Block {
         qsizetype start = 0;
@@ -38,7 +43,9 @@ public:
 
     // Blocking; run it off the GUI thread.
     static Result run(const QString &sourceFile, const QString &text, const QString &format,
-                      const QString &outputDir, const QString &cacheDir, const Options &options = {});
+                      const QString &outputDir, const QString &cacheDir, const Options &options);
+    static Result run(const QString &sourceFile, const QString &text, const QString &format,
+                      const QString &outputDir, const QString &cacheDir);
     static QString bcp47(const QString &language);
     // [@W03 12:34] -> (Anna, 12:34); citations of books stay for citeproc.
     static QString resolveInterviewCitations(const QString &markdown, const QHash<QString, QString> &interviews);

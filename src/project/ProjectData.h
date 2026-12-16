@@ -53,6 +53,23 @@ public:
         QString description;
     };
 
+    // A conclusion: the author's own claim, backed by fragments and related to other claims.
+    // Its id is a readable slug, used in texts as [[w/slug]].
+    struct Claim {
+        QString id;
+        QString text;
+        QString note;
+        QString created;
+    };
+    enum class Relation { Supports, Contradicts, Premise, Specifies };
+    struct ClaimRelation {
+        QString from; // "from supports / contradicts / is a premise of / specifies to"
+        QString to;
+        Relation kind = Relation::Supports;
+    };
+    static QString relationName(Relation r);    // "supports", ... as stored
+    static Relation relationFromName(const QString &name);
+
     explicit ProjectData(QObject *parent = nullptr);
     ~ProjectData() override;
 
@@ -87,6 +104,22 @@ public:
     bool removeCoding(const QString &fragmentId, const QString &codeId, QString *error = nullptr);
     int codingCount(const QString &codeId) const;
 
+    // Conclusions
+    QList<Claim> claims() const;
+    Claim claim(const QString &id) const;
+    // A new claim gets a slug made from its text (unique in the project).
+    bool saveClaim(Claim &c, QString *error = nullptr);
+    bool removeClaim(const QString &id, QString *error = nullptr);
+    QString slugFor(const QString &text) const;
+    QStringList evidenceOf(const QString &claimId) const; // fragment ids
+    QStringList claimsOfFragment(const QString &fragmentId) const;
+    bool addEvidence(const QString &claimId, const QString &fragmentId, QString *error = nullptr);
+    bool removeEvidence(const QString &claimId, const QString &fragmentId, QString *error = nullptr);
+    QList<ClaimRelation> relations() const;
+    // One relation per ordered pair; setting another kind replaces it.
+    bool setRelation(const ClaimRelation &r, QString *error = nullptr);
+    bool removeRelation(const QString &from, const QString &to, QString *error = nullptr);
+
     QString setting(const QString &key, const QString &fallback = QString()) const;
     bool setSetting(const QString &key, const QString &value, QString *error = nullptr);
 
@@ -98,6 +131,7 @@ signals:
     void sourcesChanged();
     void fragmentsChanged(const QString &sourceKey);
     void codesChanged();
+    void claimsChanged();
 
 private:
     bool createSchema(QString *error);

@@ -41,6 +41,10 @@ public:
     void setKnownKeys(const QSet<QString> &keys);
     // Lower-cased note names and relative paths that [[links]] can reach.
     void setKnownNotes(const QSet<QString> &names);
+    // Conclusions referenced as [[w/id]]: known ones in their colour, others faded.
+    void setKnownClaims(const QSet<QString> &ids);
+    // Text for the tooltip over a [[link]] (notes and conclusions); empty for none.
+    void setLinkTooltip(std::function<QString(const QString &target)> provider) { m_linkTooltip = std::move(provider); }
     // Text for the tooltip over a citation item.
     void setCitationTooltip(std::function<QString(const Citations::Item &)> provider);
     // Inserts text at the cursor as one undo step.
@@ -85,6 +89,7 @@ private:
     KSyntaxHighlighting::Repository *m_repository;
     CitationHighlighter *m_highlighter;
     std::function<QString(const Citations::Item &)> m_tooltip;
+    std::function<QString(const QString &)> m_linkTooltip;
     ViMode *m_vi;
     bool m_markdown = true;
     int m_columnChars = 76;

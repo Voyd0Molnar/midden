@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "MapView.h"
 
+#include "claims/Claims.h"
+
 #include <QMouseEvent>
 #include <QResizeEvent>
 #include <QPainter>
@@ -211,7 +213,7 @@ qreal MapView::radius(int i) const
 {
     const auto &node = m_graph.nodes.at(i);
     qreal r = 3.2 + 1.6 * qSqrt(qreal(node.degree));
-    if (node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource)
+    if (node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource || node.kind == LinkGraph::MissingClaim)
         r = qMin(r, 4.0);
     return r;
 }
@@ -298,6 +300,7 @@ void MapView::paintEvent(QPaintEvent *)
     const QColor accent = pal.color(QPalette::Highlight);
     const QColor link = pal.color(QPalette::Link);
     const QColor noteColor = mix(text, base, 0.42);
+    const QColor claimColor = Claims::color(link);
     const QColor ghost = mix(text, base, 0.7);
 
     if (m_graph.isEmpty()) {
@@ -346,6 +349,12 @@ void MapView::paintEvent(QPaintEvent *)
         case LinkGraph::MissingSource:
             fill = mix(link, base, 0.45);
             break;
+        case LinkGraph::Claim:
+            fill = claimColor;
+            break;
+        case LinkGraph::MissingClaim:
+            fill = mix(claimColor, base, 0.45);
+            break;
         }
         if (i == cur || (focus >= 0 && i == focus))
             fill = accent;
@@ -355,7 +364,8 @@ void MapView::paintEvent(QPaintEvent *)
             p.setBrush(withAlpha(accent, 0.22 * a));
             p.drawEllipse(c, r + 5, r + 5);
         }
-        const bool hollow = node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource;
+        const bool hollow = node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource
+                            || node.kind == LinkGraph::MissingClaim;
         if (hollow) {
             p.setPen(QPen(withAlpha(fill, a), 1.4));
             p.setBrush(withAlpha(base, a));
@@ -367,6 +377,10 @@ void MapView::paintEvent(QPaintEvent *)
             // Sources are rounded squares, notes are circles.
             const QRectF sq(c.x() - r * 0.9, c.y() - r * 0.9, r * 1.8, r * 1.8);
             p.drawRoundedRect(sq, r * 0.45, r * 0.45);
+        } else if (node.kind == LinkGraph::Claim || node.kind == LinkGraph::MissingClaim) {
+            // Conclusions are diamonds.
+            const qreal d = r * 1.25;
+            p.drawPolygon(QPolygonF({c + QPointF(0, -d), c + QPointF(d, 0), c + QPointF(0, d), c + QPointF(-d, 0)}));
         } else {
             p.drawEllipse(c, r, r);
         }
@@ -416,7 +430,10 @@ void MapView::paintEvent(QPaintEvent *)
         if (overlaps && rank(i) > 1)
             continue;
         taken << box;
-        QColor tc = node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource ? mix(text, base, 0.45) : text;
+        QColor tc = node.kind == LinkGraph::MissingNote || node.kind == LinkGraph::MissingSource
+                            || node.kind == LinkGraph::MissingClaim
+                        ? mix(text, base, 0.45)
+                        : text;
         if (i == focus)
             tc = text;
         p.setPen(withAlpha(tc, a * (important ? 1.0 : 0.85)));
@@ -481,6 +498,10 @@ void MapView::mouseReleaseEvent(QMouseEvent *event)
             case LinkGraph::Source:
             case LinkGraph::MissingSource:
                 emit sourceActivated(node.key);
+                break;
+            case LinkGraph::Claim:
+            case LinkGraph::MissingClaim:
+                emit claimActivated(node.key);
                 break;
             }
         }

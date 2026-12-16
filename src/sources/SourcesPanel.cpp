@@ -123,6 +123,7 @@ void SourcesPanel::showMenu(const QPoint &pos)
             menu.addAction(tr("Insert quotation into the text"), this,
                            [this, fragment] { emit insertQuoteRequested(fragment); });
             menu.addAction(tr("Show in source"), this, [this, fragment] { emit fragmentActivated(fragment); });
+            menu.addAction(tr("Evidence for a conclusion…"), this, [this, fragment] { emit addToClaimRequested(fragment); });
             menu.addSeparator();
             menu.addAction(tr("Delete fragment"), this, [this, fragment] { emit removeFragmentRequested(fragment); });
         } else {

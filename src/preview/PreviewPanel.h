@@ -28,6 +28,7 @@ public:
     QString linkCitations(const QString &html) const;
     // Whether a [[note]] link target exists in the project.
     void setNoteResolver(std::function<bool(const QString &)> exists) { m_noteExists = std::move(exists); }
+    void setClaimResolver(std::function<bool(const QString &)> exists) { m_claimExists = std::move(exists); }
     // Turns md4c's <x-wikilink> into links; public for tests.
     QString linkNotes(const QString &html) const;
 
@@ -53,4 +54,5 @@ private:
     std::function<QString(const Citations::Item &)> m_citationLabel;
     std::function<bool(const QString &)> m_citationKnown;
     std::function<bool(const QString &)> m_noteExists;
+    std::function<bool(const QString &)> m_claimExists;
 };

@@ -194,6 +194,7 @@ void CodesPanel::contextMenu(const QPoint &pos)
         const QString code = item->data(0, CodeRole).toString();
         menu.addAction(tr("Show in source"), this, [this, id] { emit fragmentActivated(id); });
         menu.addAction(tr("Insert quotation into the text"), this, [this, id] { emit insertQuoteRequested(id); });
+        menu.addAction(tr("Evidence for a conclusion…"), this, [this, id] { emit addToClaimRequested(id); });
         menu.addSeparator();
         menu.addAction(tr("Remove this code"), this, [this, id, code] { m_data->removeCoding(id, code); });
     }

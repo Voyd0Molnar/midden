@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "PreviewPanel.h"
 
+#include "claims/Claims.h"
+
 #include "LatexBlocks.h"
 #include "MarkdownRenderer.h"
 #include "MathRenderer.h"
@@ -120,6 +122,21 @@ QString PreviewPanel::linkNotes(const QString &html) const
         target.replace(QLatin1String("&quot;"), QLatin1String("\"")).replace(QLatin1String("&lt;"), QLatin1String("<"))
             .replace(QLatin1String("&gt;"), QLatin1String(">")).replace(QLatin1String("&amp;"), QLatin1String("&"));
         const QString name = target.section(u'#', 0, 0).trimmed();
+        const QString claim = Claims::idFromTarget(name);
+        if (!claim.isEmpty()) {
+            // A conclusion: its label if one was written, else a small mark after the sentence.
+            QUrl url;
+            url.setScheme(QStringLiteral("midden-note"));
+            url.setPath(name, QUrl::DecodedMode);
+            const bool known = !m_claimExists || m_claimExists(claim);
+            const bool labelled = m.captured(2).trimmed() != m.captured(1).trimmed();
+            out += QStringLiteral("<a href=\"%1\" class=\"%2\">%3</a>")
+                       .arg(url.toString(QUrl::FullyEncoded).toHtmlEscaped(),
+                            known ? QStringLiteral("claim") : QStringLiteral("claim missing"),
+                            labelled ? m.captured(2) : QStringLiteral("\u00a0◆"));
+            last = m.capturedEnd();
+            continue;
+        }
         QUrl url;
         url.setScheme(QStringLiteral("midden-note"));
         url.setPath(target, QUrl::DecodedMode);
@@ -167,7 +184,8 @@ void PreviewPanel::applyStyle()
         "pre { font-family: monospace; background-color: %2; padding: 8px; }"
         ".error { color: #c0392b; }"
         "a.missing { color: %1; }"
-        ".note { color: %1; font-style: italic; }").arg(quiet, code));
+        "a.claim { color: %3; font-weight: 600; }"
+        ".note { color: %1; font-style: italic; }").arg(quiet, code, Claims::color(pal.color(QPalette::Link)).name()));
 }
 
 void PreviewPanel::changeEvent(QEvent *event)

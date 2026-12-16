@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "app/MainWindow.h"
+#include "claims/ClaimMapView.h"
+#include "claims/ClaimsPanel.h"
+#include "editor/Editor.h"
 #include "app/Themes.h"
 #include "preview/PreviewPanel.h"
 
@@ -38,7 +41,10 @@ int main(int argc, char *argv[])
                                    QStringLiteral("Open the n-th citation (from 1) of the text in the source panel."),
                                    QStringLiteral("n"));
     QCommandLineOption mapOpt(QStringLiteral("map"), QStringLiteral("Show the map tab (laid out at once)."));
-    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt});
+    QCommandLineOption claimOpt(QStringLiteral("conclusion"),
+                                QStringLiteral("Show the conclusions map with this conclusion chosen and the cursor at its first use."),
+                                QStringLiteral("id"));
+    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt, claimOpt});
     parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("Project folder to open."));
     parser.process(app);
 
@@ -92,6 +98,19 @@ int main(int argc, char *argv[])
         w.show();
         if (parser.isSet(mapOpt))
             w.showMap(true);
+        if (parser.isSet(claimOpt)) {
+            const QString id = parser.value(claimOpt);
+            const qsizetype at = w.editor()->toPlainText().indexOf(QStringLiteral("[[w/") + id);
+            if (at >= 0) {
+                QTextCursor c(w.editor()->document());
+                c.setPosition(int(at));
+                w.editor()->setTextCursor(c);
+                w.editor()->centerCursor();
+            }
+            w.showClaim(id);
+            QApplication::processEvents();
+            w.claims()->map()->settle();
+        }
         // Wait for LaTeX blocks to finish (at most 60 s), then capture.
         auto *timer = new QTimer(&w);
         auto *elapsed = new QElapsedTimer;

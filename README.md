@@ -65,6 +65,25 @@ Stage 3 — interviews and coding:
 - not yet: telling speakers apart by voice (planned with a local model); for now speakers are
   set by hand
 
+Conclusions (*Conclusions* tab on the right, Ctrl+3):
+
+- select words in a source or a transcript and press Ctrl+L: the passage becomes evidence for
+  a conclusion; type to pick one or write a new one. The fragment menus in *Sources* and
+  *Codes* do the same
+- refer to a conclusion in your text as `[[w/slug]]` (or `[[w/slug|shown text]]`); Ctrl+Shift+L
+  inserts any conclusion or fragment by typing. The tooltip shows the conclusion and its
+  evidence; Ctrl+click shows it on the map
+- the map draws conclusions as boxes with the number of fragments behind each and their
+  relations: *supports*, *premise*, *specifies*, *contradicts*. Shift+drag from one box to
+  another relates them; dragging a box places it for good. The paragraph at the cursor lights
+  up the conclusions it uses
+- work checks on the map: dashed boxes are not used in any text yet, a red "!" has no
+  fragment and nothing supporting it, a red "?" marks a contradiction no text discusses.
+  The counters above the map step through each kind
+- export drops the `[[w/…]]` markers (a shown text stays). With *Conclusions → Export
+  footnotes with the evidence* each marker becomes a footnote, *See (Anna, 1:08)*, citing the
+  conclusion's fragments
+
 For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is not in TeX Live).
 - 20 colour themes plus your own `theme.json` (same format as B.LAIR_QT)
 - interface in Polish, English, Russian, Danish, Simplified Chinese and Japanese

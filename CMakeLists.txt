@@ -43,6 +43,10 @@ add_library(midden_core STATIC
     src/interviews/ModelsDialog.cpp src/interviews/ModelsDialog.h
     src/interviews/InterviewDialog.cpp src/interviews/InterviewDialog.h
     src/coding/Anchors.cpp src/coding/Anchors.h
+    src/coding/Picker.cpp src/coding/Picker.h
+    src/claims/Claims.cpp src/claims/Claims.h
+    src/claims/ClaimMapView.cpp src/claims/ClaimMapView.h
+    src/claims/ClaimsPanel.cpp src/claims/ClaimsPanel.h
     src/coding/CodePicker.cpp src/coding/CodePicker.h
     src/coding/CodesPanel.cpp src/coding/CodesPanel.h
     src/project/Project.cpp src/project/Project.h
@@ -71,7 +75,7 @@ qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimo
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
         add_test(NAME ${t} COMMAND ${t})

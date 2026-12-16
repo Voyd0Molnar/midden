@@ -13,7 +13,11 @@
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
 #include "sources/SourcesPanel.h"
+#include "claims/ClaimMapView.h"
+#include "claims/Claims.h"
+#include "claims/ClaimsPanel.h"
 #include "coding/Anchors.h"
+#include "coding/Picker.h"
 #include "coding/CodePicker.h"
 #include "coding/CodesPanel.h"
 #include "interviews/InterviewDialog.h"
@@ -60,6 +64,16 @@
 #include <QtConcurrent>
 
 namespace {
+// A page label pandoc recognises in the text's language.
+QString pageWordFor(const QString &lang)
+{
+    if (lang == QLatin1String("pl") || lang == QLatin1String("da") || lang == QLatin1String("de"))
+        return QStringLiteral("s.");
+    if (lang == QLatin1String("ru"))
+        return QStringLiteral("с.");
+    return QStringLiteral("p.");
+}
+
 // A rounded panel on the window background. Children keep a small inset so
 // their square corners stay inside the curve.
 class Card : public QWidget
@@ -157,6 +171,8 @@ void MainWindow::buildUi()
     m_rightTabs->setDocumentMode(true);
     m_rightTabs->addTab(m_preview, tr("Preview"));
     m_rightTabs->addTab(m_sourceView, tr("Source"));
+    m_claimsPanel = new ClaimsPanel;
+    m_rightTabs->addTab(m_claimsPanel, tr("Conclusions"));
 
     m_leftCard = new Card(m_leftTabs);
     m_rightCard = new Card(m_rightTabs);
@@ -327,6 +343,34 @@ void MainWindow::buildUi()
         m_codesPanel->refresh();
         m_transcriptTimer.start();
     });
+    // Conclusions
+    connect(m_claimsPanel, &ClaimsPanel::insertReferenceRequested, this, &MainWindow::insertClaimReference);
+    connect(m_claimsPanel, &ClaimsPanel::fragmentActivated, this, &MainWindow::showFragment);
+    connect(m_claimsPanel, &ClaimsPanel::insertQuoteRequested, this, &MainWindow::insertQuote);
+    connect(m_claimsPanel, &ClaimsPanel::message, this, [this](const QString &t) { statusBar()->showMessage(t, 6000); });
+    connect(m_data, &ProjectData::claimsChanged, this, [this] {
+        refreshClaims();
+        m_mapTimer.start();
+    });
+    connect(m_editor, &QPlainTextEdit::cursorPositionChanged, this, &MainWindow::updateParagraphClaims);
+    connect(m_sources, &SourcesPanel::addToClaimRequested, this, &MainWindow::addToClaim);
+    connect(m_codesPanel, &CodesPanel::addToClaimRequested, this, &MainWindow::addToClaim);
+    m_editor->setLinkTooltip([this](const QString &target) -> QString {
+        const QString id = Claims::idFromTarget(target);
+        if (id.isEmpty() || !m_data->isOpen())
+            return {};
+        const ProjectData::Claim c = m_data->claim(id);
+        if (c.id.isEmpty())
+            return tr("<b>◆ %1</b><br/><i>No such conclusion yet. Ctrl+click creates it.</i>").arg(id.toHtmlEscaped());
+        const QStringList ev = m_data->evidenceOf(id);
+        QString html = QStringLiteral("<b>◆ %1</b>").arg(c.text.toHtmlEscaped());
+        for (int i = 0; i < qMin<qsizetype>(3, ev.size()); ++i)
+            html += QStringLiteral("<br/>· %1").arg(ClaimsPanel::describe(m_data, ev.at(i)).toHtmlEscaped());
+        if (ev.size() > 3)
+            html += QStringLiteral("<br/>· …");
+        html += QStringLiteral("<br/><i>%1</i>").arg(tr("%n fragment(s). Ctrl+click shows it on the map.", nullptr, int(ev.size())));
+        return html;
+    });
     connect(m_editor, &Editor::stripeClicked, this, [this](const QString &id) {
         QStringList names;
         for (const QString &c : m_data->codesOf(id))
@@ -342,6 +386,7 @@ void MainWindow::buildUi()
     connect(m_map, &MapPanel::noteActivated, this, [this](const QString &path) { openFile(path); });
     connect(m_map, &MapPanel::missingNoteActivated, this, [this](const QString &name) { openNote(name); });
     connect(m_map, &MapPanel::sourceActivated, this, [this](const QString &key) { openCitation(key, -1, {}); });
+    connect(m_map, &MapPanel::claimActivated, this, &MainWindow::showClaim);
     connect(m_editor, &Editor::noteLinkActivated, this, &MainWindow::openNote);
     connect(m_preview, &PreviewPanel::noteLinkClicked, this, &MainWindow::openNote);
     connect(m_leftTabs, &QTabWidget::currentChanged, this, [this] {
@@ -352,6 +397,7 @@ void MainWindow::buildUi()
         connect(m_model, signal, this, [this] { m_mapTimer.start(); });
     connect(m_model, &QFileSystemModel::fileRenamed, this, [this] { m_mapTimer.start(); });
     connect(m_data, &ProjectData::sourcesChanged, this, [this] { m_mapTimer.start(); });
+    m_preview->setClaimResolver([this](const QString &id) { return !m_data->isOpen() || !m_data->claim(id).id.isEmpty(); });
     m_preview->setNoteResolver([this](const QString &name) {
         return !m_project.isOpen() || !LinkGraph::resolve(m_project.textDir(), name).isEmpty();
     });
@@ -383,6 +429,25 @@ void MainWindow::buildMenus()
 
     QMenu *project = menuBar()->addMenu(tr("&Project"));
     buildProjectMenu(project);
+
+    QMenu *conclusions = menuBar()->addMenu(tr("&Conclusions"));
+    QAction *newClaim = conclusions->addAction(tr("&New conclusion…"), this, [this] {
+        showClaim(QString());
+        m_claimsPanel->newClaim();
+    });
+    QAction *evidence = conclusions->addAction(tr("&Evidence for a conclusion…"), this, &MainWindow::evidenceForSelection);
+    evidence->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
+    QAction *quick = conclusions->addAction(tr("&Insert conclusion or fragment…"), this, &MainWindow::quickInsert);
+    quick->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L));
+    conclusions->addSeparator();
+    m_claimNotesAction = conclusions->addAction(tr("Export &footnotes with the evidence"));
+    m_claimNotesAction->setCheckable(true);
+    m_claimNotesAction->setToolTip(tr("On export, each reference to a conclusion becomes a footnote citing its fragments"));
+    connect(m_claimNotesAction, &QAction::toggled, this, [this](bool on) {
+        if (m_data->isOpen())
+            m_data->setSetting(QStringLiteral("export/claimNotes"), on ? QStringLiteral("1") : QString());
+    });
+    m_projectActions << newClaim << evidence << quick << m_claimNotesAction << conclusions->menuAction();
 
     QMenu *interview = menuBar()->addMenu(tr("&Interview"));
     QAction *addInterview = interview->addAction(tr("&Add interview…"), this, &MainWindow::addInterviewDialog);
@@ -470,6 +535,8 @@ void MainWindow::buildMenus()
     m_previewAction->setChecked(true);
     m_previewAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
     connect(m_previewAction, &QAction::toggled, m_rightCard, &QWidget::setVisible);
+    QAction *claimsView = view->addAction(tr("&Conclusions map"), this, [this] { showClaim(m_claimsPanel->selected()); });
+    claimsView->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_3));
 
     view->addSeparator();
     buildThemeMenu(view->addMenu(tr("&Theme")));
@@ -615,6 +682,11 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     reloadBibliography();
     m_sources->setProject(m_data, &m_bib);
     m_codesPanel->setProject(m_data);
+    m_claimsPanel->setProject(m_data);
+    if (m_claimNotesAction) {
+        const QSignalBlocker block(m_claimNotesAction);
+        m_claimNotesAction->setChecked(m_data->setting(QStringLiteral("export/claimNotes")) == QLatin1String("1"));
+    }
     m_sourceView->setProject(m_data, m_project.root());
     if (m_languageMenu)
         for (QAction *a : m_languageMenu->actions())
@@ -861,6 +933,29 @@ void MainWindow::exportTo(const QString &format)
     for (const ProjectData::Source &s : m_data->sources())
         if (s.isInterview())
             options.interviews.insert(s.key, s.label);
+    options.claimNotes = m_data->setting(QStringLiteral("export/claimNotes")) == QLatin1String("1");
+    {
+        // "See" in the text's language, not the interface's.
+        static const QHash<QString, QString> see = {{"pl", "Zob."}, {"en", "See"}, {"ru", "См."}, {"da", "Se"},
+                                                    {"de", "Vgl."}, {"zh", "参见"}, {"ja", "参照"}};
+        options.claimSee = see.value(textLanguage().left(2), QStringLiteral("See"));
+        const QString word = pageWordFor(textLanguage());
+        for (const ProjectData::Claim &c : m_data->claims()) {
+            QStringList items;
+            for (const QString &fid : m_data->evidenceOf(c.id)) {
+                const ProjectData::Fragment f = m_data->fragment(fid);
+                if (f.timeStart >= 0)
+                    items << QStringLiteral("@%1 %2").arg(f.source, Transcript::formatShort(f.timeStart));
+                else if (f.page > 0)
+                    items << QStringLiteral("@%1, %2 %3").arg(f.source, word).arg(f.page);
+                else
+                    items << u'@' + f.source;
+            }
+            items.removeDuplicates();
+            if (!items.isEmpty())
+                options.claimEvidence.insert(c.id, items);
+        }
+    }
     options.pseudonyms = Exporter::readPseudonyms(m_project.root() + QStringLiteral("/private/pseudonyms.txt"));
     if (!options.pseudonyms.isEmpty())
         statusBar()->showMessage(tr("Exporting with %n pseudonym(s)…", nullptr, int(options.pseudonyms.size())));
@@ -1116,12 +1211,7 @@ void MainWindow::insertQuote(const QString &fragmentId)
         m_editor->setFocus();
         return;
     }
-    // A page label pandoc recognises in that language.
-    QString pageWord = QStringLiteral("p.");
-    if (lang == QLatin1String("pl") || lang == QLatin1String("da") || lang == QLatin1String("de"))
-        pageWord = QStringLiteral("s.");
-    else if (lang == QLatin1String("ru"))
-        pageWord = QStringLiteral("с.");
+    const QString pageWord = pageWordFor(lang);
     m_editor->insertAtCursor(QStringLiteral("%1%2%3 [@%4, %5 %6]").arg(open, f.quote, close, f.source, pageWord).arg(f.page));
     m_editor->setFocus();
 }
@@ -1244,6 +1334,7 @@ void MainWindow::rebuildMap()
         return;
     const QString textDir = m_project.textDir();
     m_editor->setKnownNotes(LinkGraph::noteNames(textDir));
+    refreshClaims();
     m_preview->refresh();
     if (!m_map->isVisible() && m_leftTabs->currentWidget() != m_map) {
         m_mapStale = true;
@@ -1259,7 +1350,11 @@ void MainWindow::rebuildMap()
             imported.insert(s.key);
     for (const QString &key : m_bib.keys())
         labels.insert(key, m_bib.entry(key).shortLabel(tr("and"), tr("et al.")));
-    m_map->setGraph(LinkGraph::build(textDir, overrides, imported, labels));
+    QHash<QString, QString> claimTexts;
+    if (m_data->isOpen())
+        for (const ProjectData::Claim &c : m_data->claims())
+            claimTexts.insert(c.id, c.text);
+    m_map->setGraph(LinkGraph::build(textDir, overrides, imported, labels, claimTexts));
     m_map->setCurrentNote(m_file.isEmpty() ? QString() : LinkGraph::noteId(textDir, m_file));
     m_mapStale = false;
 }
@@ -1280,6 +1375,21 @@ bool MainWindow::openNote(const QString &target)
     if (!m_project.isOpen() || target.trimmed().isEmpty())
         return false;
     const QString name = target.section(u'#', 0, 0).trimmed();
+    const QString claim = Claims::idFromTarget(name);
+    if (!claim.isEmpty()) {
+        // A conclusion: shown on its map; one that does not exist yet is written, like a note.
+        if (m_data->claim(claim).id.isEmpty()) {
+            ProjectData::Claim c;
+            c.id = claim;
+            c.text = QString(claim).replace(u'-', u' ');
+            if (!c.text.isEmpty())
+                c.text[0] = c.text.at(0).toUpper();
+            m_data->saveClaim(c);
+            statusBar()->showMessage(tr("New conclusion: write it out in the Conclusions panel"), 5000);
+        }
+        showClaim(claim);
+        return true;
+    }
     QString path = LinkGraph::resolve(m_project.textDir(), name);
     if (path.isEmpty()) {
         // Like a wiki: following a link to a note that does not exist yet writes it.
@@ -1557,25 +1667,9 @@ void MainWindow::codeSelection()
 {
     if (!m_project.isOpen())
         return;
-    QString fragment;
     QWidget *anchor = nullptr;
     QRect at;
-    if (!m_transcriptKey.isEmpty() && m_editor->textCursor().hasSelection()
-        && (m_editor->hasFocus() || !m_sourceView->hasSelection())) {
-        fragment = transcriptFragmentFromSelection();
-        anchor = m_editor->viewport();
-        at = m_editor->cursorRect();
-    } else if (m_sourceView->hasSelection()) {
-        QString error;
-        fragment = m_sourceView->fragmentFromSelection(&error);
-        if (!error.isEmpty())
-            statusBar()->showMessage(error, 6000);
-        anchor = m_sourceView->textView()->viewport();
-        at = m_sourceView->textView()->cursorRect();
-    } else {
-        statusBar()->showMessage(tr("Select words in a transcript or in a source's text first"), 5000);
-        return;
-    }
+    const QString fragment = fragmentFromSelection(&anchor, &at);
     if (fragment.isEmpty())
         return;
     CodePicker picker(m_data, m_data->codesOf(fragment), this);
@@ -1590,7 +1684,7 @@ void MainWindow::codeSelection()
         return;
     }
     // A fragment with no codes left and no other use is not kept.
-    if (picker.removes() && m_data->codesOf(fragment).isEmpty())
+    if (picker.removes() && m_data->codesOf(fragment).isEmpty() && m_data->claimsOfFragment(fragment).isEmpty())
         m_data->removeFragment(fragment);
     statusBar()->showMessage(picker.removes() ? tr("Code removed: %1").arg(m_data->code(picker.chosen()).name)
                                               : tr("Coded as %1").arg(m_data->code(picker.chosen()).name),
@@ -1655,4 +1749,160 @@ void MainWindow::showFragment(const QString &id)
     m_previewAction->setChecked(true);
     m_rightTabs->setCurrentWidget(m_sourceView);
     m_sourceView->showFragment(id);
+}
+
+// --- conclusions -----------------------------------------------------------------
+
+void MainWindow::refreshClaims()
+{
+    if (!m_data->isOpen())
+        return;
+    QSet<QString> ids;
+    for (const ProjectData::Claim &c : m_data->claims())
+        ids.insert(c.id);
+    m_editor->setKnownClaims(ids);
+    QHash<QString, QString> overrides;
+    if (!m_file.isEmpty())
+        overrides.insert(m_file, m_editor->toPlainText());
+    m_claimsPanel->refresh(Claims::usage(m_project.textDir(), overrides));
+    updateParagraphClaims();
+}
+
+void MainWindow::updateParagraphClaims()
+{
+    // The paragraph: the lines around the cursor up to blank lines.
+    QTextBlock first = m_editor->textCursor().block(), last = first;
+    while (first.previous().isValid() && !first.previous().text().trimmed().isEmpty() && !first.text().trimmed().isEmpty())
+        first = first.previous();
+    while (last.next().isValid() && !last.next().text().trimmed().isEmpty() && !last.text().trimmed().isEmpty())
+        last = last.next();
+    QString text;
+    for (QTextBlock b = first; b.isValid(); b = b.next()) {
+        text += b.text() + u'\n';
+        if (b == last)
+            break;
+    }
+    m_claimsPanel->setParagraphClaims(Claims::referencedIn(text, 0, text.size()));
+}
+
+void MainWindow::showClaim(const QString &id)
+{
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_claimsPanel);
+    if (!id.isEmpty()) {
+        m_claimsPanel->select(id);
+        m_claimsPanel->map()->centerOn(id);
+    }
+}
+
+void MainWindow::insertClaimReference(const QString &id)
+{
+    if (m_file.isEmpty() || id.isEmpty())
+        return;
+    const QTextCursor c = m_editor->textCursor();
+    const QString before = c.block().text().left(c.positionInBlock());
+    const bool space = !before.isEmpty() && !before.endsWith(u' ');
+    m_editor->insertAtCursor((space ? QStringLiteral(" ") : QString()) + QStringLiteral("[[%1]]").arg(Claims::target(id)));
+    m_editor->setFocus();
+}
+
+QString MainWindow::fragmentFromSelection(QWidget **anchor, QRect *at)
+{
+    QString fragment;
+    QWidget *where = nullptr;
+    QRect rect;
+    if (!m_transcriptKey.isEmpty() && m_editor->textCursor().hasSelection()
+        && (m_editor->hasFocus() || !m_sourceView->hasSelection())) {
+        fragment = transcriptFragmentFromSelection();
+        where = m_editor->viewport();
+        rect = m_editor->cursorRect();
+    } else if (m_sourceView->hasSelection()) {
+        QString error;
+        fragment = m_sourceView->fragmentFromSelection(&error);
+        if (!error.isEmpty())
+            statusBar()->showMessage(error, 6000);
+        where = m_sourceView->textView()->viewport();
+        rect = m_sourceView->textView()->cursorRect();
+    } else {
+        statusBar()->showMessage(tr("Select words in a transcript or in a source's text first"), 5000);
+    }
+    if (anchor)
+        *anchor = where;
+    if (at)
+        *at = rect;
+    return fragment;
+}
+
+void MainWindow::evidenceForSelection()
+{
+    if (!m_project.isOpen())
+        return;
+    const QString fragment = fragmentFromSelection();
+    if (!fragment.isEmpty())
+        addToClaim(fragment);
+}
+
+void MainWindow::addToClaim(const QString &fragmentId)
+{
+    if (fragmentId.isEmpty() || !m_data->isOpen())
+        return;
+    const QStringList current = m_data->claimsOfFragment(fragmentId);
+    Picker picker(tr("Conclusion… (Enter adds the fragment, new text writes a new conclusion)"), this);
+    QList<Picker::Item> items;
+    const QColor color = Claims::color(palette().color(QPalette::Link));
+    for (const ProjectData::Claim &c : m_data->claims())
+        items << Picker::Item{c.id, c.text, color, current.contains(c.id), c.id,
+                              tr("Already evidence for this conclusion; Enter removes it")};
+    picker.setItems(items);
+    picker.setCreateLabel(tr("New conclusion “%1”"));
+    picker.move(mapToGlobal(QPoint(width() / 3, height() / 4)));
+    if (picker.exec() != QDialog::Accepted)
+        return;
+    QString id = picker.chosen();
+    if (!picker.createdText().isEmpty()) {
+        ProjectData::Claim c;
+        c.text = picker.createdText();
+        QString error;
+        if (!m_data->saveClaim(c, &error)) {
+            statusBar()->showMessage(error, 6000);
+            return;
+        }
+        id = c.id;
+    }
+    if (id.isEmpty())
+        return;
+    if (picker.chosenTicked()) {
+        m_data->removeEvidence(id, fragmentId);
+        if (m_data->claimsOfFragment(fragmentId).isEmpty() && m_data->codesOf(fragmentId).isEmpty())
+            m_data->removeFragment(fragmentId);
+        statusBar()->showMessage(tr("Removed from “%1”").arg(m_data->claim(id).text.left(60)), 4000);
+        return;
+    }
+    m_data->addEvidence(id, fragmentId);
+    statusBar()->showMessage(tr("Evidence for “%1”").arg(m_data->claim(id).text.left(60)), 4000);
+    if (m_rightTabs->currentWidget() == m_claimsPanel)
+        m_claimsPanel->select(id);
+}
+
+void MainWindow::quickInsert()
+{
+    if (m_file.isEmpty() || !m_data->isOpen())
+        return;
+    Picker picker(tr("Conclusion or fragment to insert…"), this);
+    QList<Picker::Item> items;
+    const QColor color = Claims::color(palette().color(QPalette::Link));
+    for (const ProjectData::Claim &c : m_data->claims())
+        items << Picker::Item{QStringLiteral("claim:") + c.id, QStringLiteral("◆ ") + c.text, color, false, c.id, {}};
+    for (const ProjectData::Fragment &f : m_data->fragments())
+        items << Picker::Item{QStringLiteral("fragment:") + f.id, ClaimsPanel::describe(m_data, f.id, 90), {}, false,
+                              f.quote, {}};
+    picker.setItems(items);
+    picker.move(m_editor->viewport()->mapToGlobal(m_editor->cursorRect().bottomLeft() + QPoint(0, 6)));
+    if (picker.exec() != QDialog::Accepted || picker.chosen().isEmpty())
+        return;
+    const QString chosen = picker.chosen();
+    if (chosen.startsWith(QLatin1String("claim:")))
+        insertClaimReference(chosen.mid(6));
+    else
+        insertQuote(chosen.mid(9));
 }

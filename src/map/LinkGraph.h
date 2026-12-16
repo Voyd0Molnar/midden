@@ -29,7 +29,7 @@ QStringList markdownLinkTargets(const QString &text);
 class LinkGraph
 {
 public:
-    enum Kind { Note, MissingNote, Source, MissingSource };
+    enum Kind { Note, MissingNote, Source, MissingSource, Claim, MissingClaim };
     struct Node {
         QString id;    // "note:<rel path>", "missing:<name>", "source:<key>"
         QString label;
@@ -52,8 +52,10 @@ public:
     // Every .md/.txt under textDir. `overrides` maps absolute paths to unsaved
     // text; `imported` are keys with a PDF in the project; `labels` give the
     // short bibliography label for keys.
+    // `claims`: conclusion id -> its text, for [[w/id]] links (drawn as diamonds).
     static LinkGraph build(const QString &textDir, const QHash<QString, QString> &overrides = {},
-                           const QSet<QString> &imported = {}, const QHash<QString, QString> &labels = {});
+                           const QSet<QString> &imported = {}, const QHash<QString, QString> &labels = {},
+                           const QHash<QString, QString> &claims = {});
     // The nodes within `depth` links of `id`.
     LinkGraph neighbourhood(const QString &id, int depth) const;
     LinkGraph withoutSources() const;
