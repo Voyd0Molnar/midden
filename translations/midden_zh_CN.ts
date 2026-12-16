@@ -429,6 +429,80 @@ Shift+drag from one conclusion to another to relate them.</source>
     </message>
 </context>
 <context>
+    <name>FindBar</name>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="21" />
+        <source>Match &amp;case</source>
+        <translation>区分大小写(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="25" />
+        <source>Find in this text</source>
+        <translation>在本文中查找</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="26" />
+        <source>Find</source>
+        <translation>查找</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="28" />
+        <location filename="../src/editor/FindBar.cpp" line="29" />
+        <source>Replace with</source>
+        <translation>替换为</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="33" />
+        <source>&amp;Previous</source>
+        <translation>上一个(&amp;P)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="34" />
+        <source>&amp;Next</source>
+        <translation>下一个(&amp;N)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="35" />
+        <source>&amp;Replace</source>
+        <translation>替换(&amp;R)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="36" />
+        <source>Replace &amp;all</source>
+        <translation>全部替换(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="39" />
+        <source>Close (Esc)</source>
+        <translation>关闭 (Esc)</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="40" />
+        <source>Close the find bar</source>
+        <translation>关闭查找栏</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/editor/FindBar.cpp" line="179" />
+        <source>%n replaced</source>
+        <translation><numerusform>已替换 %n 处</numerusform></translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="200" />
+        <source>Not found</source>
+        <translation>未找到</translation>
+    </message>
+    <message>
+        <location filename="../src/editor/FindBar.cpp" line="202" />
+        <source>%1 of %2</source>
+        <translation>第 %1 / %2 处</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/editor/FindBar.cpp" line="204" />
+        <source>%n match(es)</source>
+        <translation><numerusform>%n 处匹配</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>History</name>
     <message>
         <location filename="../src/history/History.cpp" line="95" />
@@ -494,37 +568,32 @@ Shift+drag from one conclusion to another to relate them.</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="72" />
-        <source>&amp;Close</source>
-        <translation>关闭(&amp;C)</translation>
-    </message>
-    <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="73" />
+        <location filename="../src/history/HistoryDialog.cpp" line="71" />
         <source>Take back the whole file</source>
         <translation>恢复整个文件</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="154" />
+        <location filename="../src/history/HistoryDialog.cpp" line="152" />
         <source>No versions of this file yet.</source>
         <translation>此文件还没有版本。</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="192" />
+        <location filename="../src/history/HistoryDialog.cpp" line="190" />
         <source>Remove, as in this version</source>
         <translation>删除，与此版本一致</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="192" />
+        <location filename="../src/history/HistoryDialog.cpp" line="190" />
         <source>Take back this paragraph</source>
         <translation>恢复此段落</translation>
     </message>
     <message>
-        <location filename="../src/history/HistoryDialog.cpp" line="198" />
+        <location filename="../src/history/HistoryDialog.cpp" line="196" />
         <source>The file is the same now as in this version.</source>
         <translation>文件现在与此版本相同。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/history/HistoryDialog.cpp" line="199" />
+        <location filename="../src/history/HistoryDialog.cpp" line="197" />
         <source>%n paragraph(s) changed since this version. Struck out: words of the version that are gone now; marked: words added since.</source>
         <translation><numerusform>自此版本以来有 %n 个段落发生变化。删除线：此版本中现已删去的文字；高亮：之后新增的文字。</numerusform></translation>
     </message>
@@ -814,228 +883,218 @@ Shift+drag from one conclusion to another to relate them.</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="171" />
+        <location filename="../src/app/MainWindow.cpp" line="185" />
         <source>Files</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="172" />
-        <location filename="../src/app/MainWindow.cpp" line="297" />
+        <location filename="../src/app/MainWindow.cpp" line="186" />
+        <location filename="../src/app/MainWindow.cpp" line="366" />
         <source>Sources</source>
         <translation>来源</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="186" />
+        <location filename="../src/app/MainWindow.cpp" line="200" />
         <source>Map</source>
         <translation>地图</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="175" />
+        <location filename="../src/app/MainWindow.cpp" line="189" />
         <source>Search</source>
         <translation>搜索</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="178" />
+        <location filename="../src/app/MainWindow.cpp" line="192" />
         <source>Codes</source>
         <translation>代码</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="181" />
+        <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Preview</source>
         <translation>预览</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="182" />
+        <location filename="../src/app/MainWindow.cpp" line="196" />
         <source>Source</source>
         <translation>来源</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="184" />
+        <location filename="../src/app/MainWindow.cpp" line="198" />
         <source>Conclusions</source>
         <translation>结论</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="221" />
+        <location filename="../src/app/MainWindow.cpp" line="283" />
         <source>Margins, Interviews, Drafts, Data, Evidence, Notes</source>
         <translation>Margins, Interviews, Drafts, Data, Evidence, Notes</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="224" />
+        <location filename="../src/app/MainWindow.cpp" line="286" />
         <source>New project…</source>
         <translation>新建项目…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="225" />
+        <location filename="../src/app/MainWindow.cpp" line="287" />
         <source>Open project…</source>
         <translation>打开项目…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="271" />
+        <location filename="../src/app/MainWindow.cpp" line="340" />
         <source>Saved %1</source>
         <translation>已保存 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="426" />
+        <location filename="../src/app/MainWindow.cpp" line="495" />
         <source>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;No such conclusion yet. Ctrl+click creates it.&lt;/i&gt;</source>
         <translation>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;尚无此结论。Ctrl+单击即可创建。&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="433" />
+        <location filename="../src/app/MainWindow.cpp" line="502" />
         <source>%n fragment(s). Ctrl+click shows it on the map.</source>
         <translation><numerusform>%n 个片段。Ctrl+单击在图上显示。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="472" />
+        <location filename="../src/app/MainWindow.cpp" line="541" />
         <source>&amp;File</source>
         <translation>文件(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="473" />
+        <location filename="../src/app/MainWindow.cpp" line="542" />
         <source>&amp;New project…</source>
         <translation>新建项目(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="474" />
+        <location filename="../src/app/MainWindow.cpp" line="543" />
         <source>&amp;Open project…</source>
         <translation>打开项目(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="476" />
+        <location filename="../src/app/MainWindow.cpp" line="548" />
         <source>New &amp;text…</source>
         <translation>新建文本(&amp;T)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="477" />
+        <location filename="../src/app/MainWindow.cpp" line="549" />
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="479" />
+        <location filename="../src/app/MainWindow.cpp" line="551" />
         <source>Export to &amp;Word (DOCX)</source>
         <translation>导出为 &amp;Word (DOCX)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="481" />
-        <source>Export to &amp;OpenDocument (ODT)</source>
-        <translation>导出为 &amp;OpenDocument (ODT)</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="483" />
+        <location filename="../src/app/MainWindow.cpp" line="555" />
         <source>Show &amp;exports folder</source>
         <translation>显示导出文件夹(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="488" />
+        <location filename="../src/app/MainWindow.cpp" line="560" />
         <source>&amp;Quit</source>
         <translation>退出(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="492" />
+        <location filename="../src/app/MainWindow.cpp" line="566" />
         <source>&amp;Project</source>
         <translation>项目(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="495" />
+        <location filename="../src/app/MainWindow.cpp" line="569" />
         <source>&amp;Conclusions</source>
         <translation>结论(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="496" />
+        <location filename="../src/app/MainWindow.cpp" line="570" />
         <source>&amp;New conclusion…</source>
         <translation>新建结论(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="500" />
+        <location filename="../src/app/MainWindow.cpp" line="574" />
         <source>&amp;Evidence for a conclusion…</source>
         <translation>作为结论的证据(&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="502" />
+        <location filename="../src/app/MainWindow.cpp" line="576" />
         <source>&amp;Insert conclusion or fragment…</source>
         <translation>插入结论或片段(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="505" />
+        <location filename="../src/app/MainWindow.cpp" line="579" />
         <source>Export &amp;footnotes with the evidence</source>
         <translation>导出时附带证据脚注(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="507" />
+        <location filename="../src/app/MainWindow.cpp" line="581" />
         <source>On export, each reference to a conclusion becomes a footnote citing its fragments</source>
         <translation>导出时，每处结论引用都会变成引用其片段的脚注</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="514" />
+        <location filename="../src/app/MainWindow.cpp" line="588" />
         <source>&amp;Interview</source>
         <translation>访谈(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="515" />
+        <location filename="../src/app/MainWindow.cpp" line="589" />
         <source>&amp;Add interview…</source>
         <translation>添加访谈(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="517" />
+        <location filename="../src/app/MainWindow.cpp" line="591" />
         <source>Speech &amp;models…</source>
         <translation>语音模型(&amp;M)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="522" />
+        <location filename="../src/app/MainWindow.cpp" line="596" />
         <source>&amp;Play / pause</source>
         <translation>播放/暂停(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="524" />
+        <location filename="../src/app/MainWindow.cpp" line="600" />
         <source>Play from the &amp;cursor</source>
         <translation>从光标处播放(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="530" />
+        <location filename="../src/app/MainWindow.cpp" line="606" />
         <source>&amp;Back 5 seconds</source>
         <translation>后退 5 秒(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="532" />
+        <location filename="../src/app/MainWindow.cpp" line="609" />
         <source>&amp;Forward 5 seconds</source>
         <translation>前进 5 秒(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="534" />
+        <location filename="../src/app/MainWindow.cpp" line="611" />
         <source>&amp;New line at the playing moment</source>
         <translation>在播放位置新建一行(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="536" />
+        <location filename="../src/app/MainWindow.cpp" line="613" />
         <source>&amp;Speaker of this line</source>
         <translation>本行说话人(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="538" />
+        <location filename="../src/app/MainWindow.cpp" line="615" />
         <source>Speaker %1</source>
         <translation>说话人 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="542" />
+        <location filename="../src/app/MainWindow.cpp" line="619" />
         <source>Name the &amp;speakers…</source>
-        <translation>命名说话人(&amp;S)…</translation>
+        <translation>命名说话人(&amp;R)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="547" />
+        <location filename="../src/app/MainWindow.cpp" line="624" />
         <source>Speakers</source>
         <translation>说话人</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="548" />
+        <location filename="../src/app/MainWindow.cpp" line="625" />
         <source>Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):</source>
         <translation>按顺序填写说话人标签，用分号分隔（Alt+1、Alt+2…）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="559" />
-        <source>&amp;Pseudonyms for export…</source>
-        <translation>导出用化名(&amp;P)…</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="568" />
+        <location filename="../src/app/MainWindow.cpp" line="645" />
         <source># Real name = pseudonym, one per line. Every export replaces the names on the left.
 # This folder is listed in .gitignore: keep it out of shared copies.
 # Jan Kowalski = Piotr
@@ -1046,730 +1105,925 @@ Shift+drag from one conclusion to another to relate them.</source>
 </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="575" />
+        <location filename="../src/app/MainWindow.cpp" line="652" />
         <source>&amp;Code the selection…</source>
-        <translation>为所选内容编码(&amp;C)…</translation>
+        <translation>为所选内容编码(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="581" />
+        <location filename="../src/app/MainWindow.cpp" line="660" />
         <source>&amp;Search</source>
         <translation>搜索(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="582" />
-        <source>&amp;Search the project…</source>
-        <translation>在项目中搜索(&amp;S)…</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="584" />
-        <source>&amp;Ask the sources…</source>
-        <translation>询问来源(&amp;A)…</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="587" />
+        <location filename="../src/app/MainWindow.cpp" line="666" />
         <source>&amp;Language models…</source>
         <translation>语言模型(&amp;L)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="596" />
+        <location filename="../src/app/MainWindow.cpp" line="675" />
         <source>&amp;View</source>
         <translation>视图(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="597" />
+        <location filename="../src/app/MainWindow.cpp" line="676" />
         <source>&amp;Vi mode</source>
         <translation>&amp;Vi 模式</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="601" />
+        <location filename="../src/app/MainWindow.cpp" line="680" />
         <source>&amp;Monospaced font</source>
         <translation>等宽字体(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="605" />
+        <location filename="../src/app/MainWindow.cpp" line="684" />
         <source>Project &amp;files</source>
         <translation>项目文件(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="610" />
+        <location filename="../src/app/MainWindow.cpp" line="689" />
         <source>&amp;Preview</source>
         <translation>预览(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="615" />
+        <location filename="../src/app/MainWindow.cpp" line="694" />
         <source>&amp;Conclusions map</source>
         <translation>结论图(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="619" />
+        <location filename="../src/app/MainWindow.cpp" line="698" />
         <source>&amp;Theme</source>
         <translation>主题(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="620" />
+        <location filename="../src/app/MainWindow.cpp" line="699" />
         <source>&amp;Language</source>
         <translation>语言(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="622" />
+        <location filename="../src/app/MainWindow.cpp" line="701" />
         <source>&amp;Help</source>
         <translation>帮助(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="623" />
+        <location filename="../src/app/MainWindow.cpp" line="706" />
         <source>&amp;About MIDDEN</source>
         <translation>关于 MIDDEN(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="642" />
-        <location filename="../src/app/MainWindow.cpp" line="678" />
+        <location filename="../src/app/MainWindow.cpp" line="725" />
+        <location filename="../src/app/MainWindow.cpp" line="761" />
         <source>System</source>
         <translation>跟随系统</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="647" />
+        <location filename="../src/app/MainWindow.cpp" line="730" />
         <source>My theme (theme.json)</source>
         <translation>我的主题 (theme.json)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="651" />
-        <location filename="../src/app/MainWindow.cpp" line="660" />
-        <location filename="../src/app/MainWindow.cpp" line="668" />
+        <location filename="../src/app/MainWindow.cpp" line="734" />
+        <location filename="../src/app/MainWindow.cpp" line="743" />
+        <location filename="../src/app/MainWindow.cpp" line="751" />
         <source>Theme</source>
         <translation>主题</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="657" />
-        <source>Edit theme.json…</source>
-        <translation>编辑 theme.json…</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="665" />
+        <location filename="../src/app/MainWindow.cpp" line="748" />
         <source>Reload theme</source>
         <translation>重新载入主题</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="697" />
+        <location filename="../src/app/MainWindow.cpp" line="780" />
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="697" />
+        <location filename="../src/app/MainWindow.cpp" line="780" />
         <source>The new language will be used after MIDDEN restarts.</source>
         <translation>新语言将在重新启动 MIDDEN 后生效。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="716" />
+        <location filename="../src/app/MainWindow.cpp" line="799" />
         <source>Unsaved text</source>
         <translation>未保存的文本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="717" />
+        <location filename="../src/app/MainWindow.cpp" line="800" />
         <source>The text could not be saved. Close anyway?</source>
         <translation>无法保存文本。仍要关闭吗？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="760" />
+        <location filename="../src/app/MainWindow.cpp" line="845" />
         <source>Project data</source>
         <translation>项目数据</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="760" />
+        <location filename="../src/app/MainWindow.cpp" line="845" />
         <source>project.sql could not be read: %1</source>
         <translation>无法读取 project.sql：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="821" />
+        <location filename="../src/app/MainWindow.cpp" line="907" />
         <source>Cannot open</source>
         <translation>无法打开</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="821" />
+        <location filename="../src/app/MainWindow.cpp" line="907" />
         <source>Cannot open %1</source>
         <translation>无法打开 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="879" />
+        <location filename="../src/app/MainWindow.cpp" line="966" />
         <source>Choose or create an empty folder for the project</source>
         <translation>选择或创建一个空文件夹作为项目</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="884" />
+        <location filename="../src/app/MainWindow.cpp" line="971" />
         <source>New project</source>
         <translation>新建项目</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="892" />
+        <location filename="../src/app/MainWindow.cpp" line="979" />
         <source>Open a project folder</source>
         <translation>打开项目文件夹</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="897" />
-        <location filename="../src/app/MainWindow.cpp" line="903" />
+        <location filename="../src/app/MainWindow.cpp" line="984" />
+        <location filename="../src/app/MainWindow.cpp" line="990" />
         <source>Open project</source>
         <translation>打开项目</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="898" />
+        <location filename="../src/app/MainWindow.cpp" line="985" />
         <source>This folder has no text/ folder yet. Set it up as a MIDDEN project?</source>
         <translation>此文件夹还没有 text/ 子文件夹。要将其设置为 MIDDEN 项目吗？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="915" />
-        <location filename="../src/app/MainWindow.cpp" line="923" />
+        <location filename="../src/app/MainWindow.cpp" line="1002" />
+        <location filename="../src/app/MainWindow.cpp" line="1010" />
         <source>New text</source>
         <translation>新建文本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="916" />
+        <location filename="../src/app/MainWindow.cpp" line="1003" />
         <source>File name (.md for markdown, .txt for plain text):</source>
         <translation>文件名（.md 为 Markdown，.txt 为纯文本）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="936" />
-        <location filename="../src/app/MainWindow.cpp" line="941" />
+        <location filename="../src/app/MainWindow.cpp" line="1023" />
+        <location filename="../src/app/MainWindow.cpp" line="1028" />
         <source>Not saved</source>
         <translation>未保存</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="988" />
+        <location filename="../src/app/MainWindow.cpp" line="1075" />
         <source>%1 was removed from disk</source>
         <translation>%1 已从磁盘删除</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="999" />
+        <location filename="../src/app/MainWindow.cpp" line="1086" />
         <source>%1 changed on disk; your version is kept</source>
         <translation>%1 在磁盘上已更改；保留您的版本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1011" />
+        <location filename="../src/app/MainWindow.cpp" line="1098" />
         <source>Reloaded %1 (changed on disk)</source>
         <translation>已重新载入 %1（磁盘上已更改）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1019" />
+        <location filename="../src/app/MainWindow.cpp" line="1106" />
         <source>Exporting…</source>
         <translation>正在导出…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1054" />
+        <location filename="../src/app/MainWindow.cpp" line="1141" />
         <source>Exporting with %n pseudonym(s)…</source>
         <translation><numerusform>正在导出，使用 %n 个化名…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1061" />
-        <location filename="../src/app/MainWindow.cpp" line="1066" />
+        <location filename="../src/app/MainWindow.cpp" line="1148" />
+        <location filename="../src/app/MainWindow.cpp" line="1153" />
         <source>Export</source>
         <translation>导出</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1064" />
+        <location filename="../src/app/MainWindow.cpp" line="1151" />
         <source>Exported to %1</source>
         <translation>已导出到 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1077" />
+        <location filename="../src/app/MainWindow.cpp" line="1164" />
         <source>NORMAL</source>
         <translation>普通</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1078" />
+        <location filename="../src/app/MainWindow.cpp" line="1165" />
         <source>INSERT</source>
         <translation>插入</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1079" />
+        <location filename="../src/app/MainWindow.cpp" line="1166" />
         <source>VISUAL</source>
         <translation>可视</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1080" />
+        <location filename="../src/app/MainWindow.cpp" line="1167" />
         <source>V-LINE</source>
         <translation>可视行</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1081" />
+        <location filename="../src/app/MainWindow.cpp" line="1168" />
         <source>COMMAND</source>
         <translation>命令</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1086" />
+        <location filename="../src/app/MainWindow.cpp" line="1173" />
         <source>%n word(s)</source>
         <translation><numerusform>%n 词</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1087" />
+        <location filename="../src/app/MainWindow.cpp" line="1174" />
         <source>Editing</source>
         <translation>编辑中</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1087" />
+        <location filename="../src/app/MainWindow.cpp" line="1174" />
         <source>Saved</source>
         <translation>已保存</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1102" />
+        <location filename="../src/app/MainWindow.cpp" line="1189" />
         <source>pandoc: %1&lt;br/&gt;TeX engine: %2</source>
         <translation>pandoc：%1&lt;br/&gt;TeX 引擎：%2</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1103" />
-        <location filename="../src/app/MainWindow.cpp" line="1104" />
+        <location filename="../src/app/MainWindow.cpp" line="1190" />
+        <location filename="../src/app/MainWindow.cpp" line="1191" />
         <source>not found</source>
         <translation>未找到</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1106" />
+        <location filename="../src/app/MainWindow.cpp" line="1193" />
         <source>About MIDDEN</source>
         <translation>关于 MIDDEN</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2070" />
+        <location filename="../src/app/MainWindow.cpp" line="2157" />
         <source>The words could not be found in the source again</source>
         <translation>无法在来源中再次找到这些文字</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2084" />
+        <location filename="../src/app/MainWindow.cpp" line="2171" />
         <source>Ve&amp;rsions</source>
         <translation>版本(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2085" />
+        <location filename="../src/app/MainWindow.cpp" line="2172" />
         <source>&amp;Keep version history</source>
         <translation>保留版本历史(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2087" />
+        <location filename="../src/app/MainWindow.cpp" line="2174" />
         <source>Save versions of the texts, transcripts and project data in the project folder</source>
         <translation>在项目文件夹中保存文本、转录和项目数据的版本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2093" />
+        <location filename="../src/app/MainWindow.cpp" line="2180" />
         <source>&amp;Save version…</source>
         <translation>保存版本(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2095" />
-        <location filename="../src/app/MainWindow.cpp" line="2209" />
+        <location filename="../src/app/MainWindow.cpp" line="2182" />
+        <location filename="../src/app/MainWindow.cpp" line="2296" />
         <source>Save version</source>
         <translation>保存版本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2096" />
+        <location filename="../src/app/MainWindow.cpp" line="2183" />
         <source>What is in this version? (may stay empty)</source>
         <translation>此版本有什么内容？（可留空）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2099" />
+        <location filename="../src/app/MainWindow.cpp" line="2186" />
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2102" />
+        <location filename="../src/app/MainWindow.cpp" line="2189" />
         <source>Version &amp;history…</source>
         <translation>版本历史(&amp;H)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2104" />
+        <location filename="../src/app/MainWindow.cpp" line="2191" />
         <source>&amp;Mark this version…</source>
         <translation>标记此版本(&amp;M)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2106" />
-        <location filename="../src/app/MainWindow.cpp" line="2115" />
+        <location filename="../src/app/MainWindow.cpp" line="2193" />
+        <location filename="../src/app/MainWindow.cpp" line="2202" />
         <source>Mark this version</source>
         <translation>标记此版本</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2107" />
+        <location filename="../src/app/MainWindow.cpp" line="2194" />
         <source>Name of the mark, e.g. "For the supervisor, chapter 2":</source>
         <translation>标记名称，例如“给导师，第 2 章”：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2117" />
+        <location filename="../src/app/MainWindow.cpp" line="2204" />
         <source>Version marked: %1</source>
         <translation>已标记版本：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2119" />
+        <location filename="../src/app/MainWindow.cpp" line="2206" />
         <source>&amp;Variants</source>
         <translation>变体(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2146" />
+        <location filename="../src/app/MainWindow.cpp" line="2233" />
         <source>&amp;New variant…</source>
         <translation>新建变体(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2149" />
-        <location filename="../src/app/MainWindow.cpp" line="2159" />
+        <location filename="../src/app/MainWindow.cpp" line="2236" />
+        <location filename="../src/app/MainWindow.cpp" line="2246" />
         <source>New variant</source>
         <translation>新建变体</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2150" />
+        <location filename="../src/app/MainWindow.cpp" line="2237" />
         <source>A variant is a separate copy of the texts to try another version of a chapter. Name:</source>
         <translation>变体是文本的独立副本，用来尝试章节的另一种写法。名称：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2161" />
-        <location filename="../src/app/MainWindow.cpp" line="2236" />
+        <location filename="../src/app/MainWindow.cpp" line="2248" />
+        <location filename="../src/app/MainWindow.cpp" line="2323" />
         <source>Now writing in the variant %1</source>
         <translation>现在正在变体 %1 中写作</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2181" />
+        <location filename="../src/app/MainWindow.cpp" line="2268" />
         <source>Version history is off; the versions saved so far stay in the project folder.</source>
         <translation>版本历史已关闭；已保存的版本仍留在项目文件夹中。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2189" />
-        <location filename="../src/app/MainWindow.cpp" line="2266" />
+        <location filename="../src/app/MainWindow.cpp" line="2276" />
+        <location filename="../src/app/MainWindow.cpp" line="2353" />
         <source>Version history</source>
         <translation>版本历史</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2189" />
+        <location filename="../src/app/MainWindow.cpp" line="2276" />
         <source>The version history could not be started: %1</source>
         <translation>无法开始版本历史：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2191" />
+        <location filename="../src/app/MainWindow.cpp" line="2278" />
         <source>Version history is on: a version is saved every ten minutes and when the project closes.</source>
         <translation>版本历史已开启：每十分钟以及关闭项目时保存一个版本。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2207" />
+        <location filename="../src/app/MainWindow.cpp" line="2294" />
         <source>The automatic version could not be saved: %1</source>
         <translation>无法保存自动版本：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2213" />
+        <location filename="../src/app/MainWindow.cpp" line="2300" />
         <source>Version saved</source>
         <translation>版本已保存</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2225" />
+        <location filename="../src/app/MainWindow.cpp" line="2312" />
         <source>Variants</source>
         <translation>变体</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2225" />
+        <location filename="../src/app/MainWindow.cpp" line="2312" />
         <source>The variant could not be opened: %1</source>
         <translation>无法打开变体：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2274" />
+        <location filename="../src/app/MainWindow.cpp" line="2361" />
         <source>Taken back from the version: %1</source>
         <translation>已从版本恢复：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1130" />
+        <location filename="../src/app/MainWindow.cpp" line="1217" />
         <source>&amp;Import PDF source…</source>
         <translation>导入 PDF 来源(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1133" />
+        <location filename="../src/app/MainWindow.cpp" line="213" />
+        <source>Private file: real names stay here. It is kept out of version history and the preview is off; mind it when sharing your screen.</source>
+        <translation>私密文件：这里是真实姓名。它不进入版本历史，预览已关闭；共享屏幕时请留意。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="227" />
+        <source>Write here. A line starting with # is a heading.
+
+[@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.
+Ctrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.
+
+Help → First steps tells more.</source>
+        <translation>在这里写作。以 # 开头的行是标题。
+
+[@键, 第 12 页] 引用来源，[[名称]] 链接笔记，[[w/…]] 链接结论。
+Ctrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。
+
+更多内容见 帮助 → 入门。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="231" />
+        <source>The preview appears here as you write.</source>
+        <translation>开始写作后，预览会显示在这里。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="544" />
+        <source>&amp;Recent projects</source>
+        <translation>最近的项目(&amp;R)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="553" />
+        <source>Export to Open&amp;Document (ODT)</source>
+        <translation>导出为 OpenDocument (ODT)(&amp;D)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="636" />
+        <source>&amp;Pseudonyms for export</source>
+        <translation>导出用化名(&amp;E)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="661" />
+        <source>&amp;Search the project</source>
+        <translation>在项目中搜索(&amp;S)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="663" />
+        <source>&amp;Ask the sources</source>
+        <translation>询问来源(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="702" />
+        <source>&amp;First steps</source>
+        <translation>入门(&amp;F)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="703" />
+        <source>&amp;Keyboard shortcuts</source>
+        <translation>键盘快捷键(&amp;K)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="740" />
+        <source>Edit theme.json</source>
+        <translation>编辑 theme.json</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1220" />
         <source>Text &amp;language</source>
         <translation>文本语言(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1147" />
+        <location filename="../src/app/MainWindow.cpp" line="1234" />
         <source>Used for quotation marks, OCR and citation formatting in exports</source>
         <translation>用于引号、OCR 以及导出时的引用格式</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1153" />
+        <location filename="../src/app/MainWindow.cpp" line="1240" />
         <source>Open &amp;bibliography.bib</source>
         <translation>打开 &amp;bibliography.bib</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1161" />
+        <location filename="../src/app/MainWindow.cpp" line="1248" />
         <source>Citation &amp;style (CSL)…</source>
         <translation>引用样式 (CSL)(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1167" />
+        <location filename="../src/app/MainWindow.cpp" line="1254" />
         <source>Choose a citation style</source>
         <translation>选择引用样式</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1168" />
+        <location filename="../src/app/MainWindow.cpp" line="1255" />
         <source>Citation styles (*.csl)</source>
         <translation>引用样式 (*.csl)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1174" />
+        <location filename="../src/app/MainWindow.cpp" line="1261" />
         <source>Citation style</source>
         <translation>引用样式</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1174" />
+        <location filename="../src/app/MainWindow.cpp" line="1261" />
         <source>Cannot copy %1</source>
         <translation>无法复制 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1177" />
+        <location filename="../src/app/MainWindow.cpp" line="1264" />
         <source>Exports will use %1</source>
         <translation>导出将使用 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1207" />
-        <location filename="../src/app/MainWindow.cpp" line="1243" />
-        <location filename="../src/app/MainWindow.cpp" line="1447" />
+        <location filename="../src/app/MainWindow.cpp" line="1294" />
+        <location filename="../src/app/MainWindow.cpp" line="1330" />
+        <location filename="../src/app/MainWindow.cpp" line="1534" />
         <source>and</source>
         <translation>和</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1207" />
-        <location filename="../src/app/MainWindow.cpp" line="1243" />
-        <location filename="../src/app/MainWindow.cpp" line="1447" />
+        <location filename="../src/app/MainWindow.cpp" line="1294" />
+        <location filename="../src/app/MainWindow.cpp" line="1330" />
+        <location filename="../src/app/MainWindow.cpp" line="1534" />
         <source>et al.</source>
         <translation>等</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1238" />
+        <location filename="../src/app/MainWindow.cpp" line="1325" />
         <source>Interview recording. Ctrl+click opens that moment.</source>
         <translation>访谈录音。Ctrl+单击打开该时刻。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1249" />
+        <location filename="../src/app/MainWindow.cpp" line="1336" />
         <source>&lt;b&gt;@%1&lt;/b&gt; is not in bibliography.bib</source>
         <translation>bibliography.bib 中没有 &lt;b&gt;@%1&lt;/b&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1253" />
+        <location filename="../src/app/MainWindow.cpp" line="1340" />
         <source>PDF in the project, %n fragment(s). Ctrl+click opens the page.</source>
         <translation><numerusform>项目中有 PDF，%n 个片段。Ctrl+点击打开该页。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1256" />
+        <location filename="../src/app/MainWindow.cpp" line="1343" />
         <source>No PDF imported for this key.</source>
         <translation>此键尚未导入 PDF。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1270" />
+        <location filename="../src/app/MainWindow.cpp" line="1357" />
         <source>@%1 has no imported PDF yet (Project → Import PDF source)</source>
         <translation>@%1 尚未导入 PDF（项目 → 导入 PDF 来源）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1271" />
+        <location filename="../src/app/MainWindow.cpp" line="1358" />
         <source>Unknown citation key: @%1</source>
         <translation>未知引用键：@%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1316" />
-        <location filename="../src/app/MainWindow.cpp" line="1323" />
+        <location filename="../src/app/MainWindow.cpp" line="1403" />
+        <location filename="../src/app/MainWindow.cpp" line="1410" />
         <source>Remove source</source>
         <translation>移除来源</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1317" />
+        <location filename="../src/app/MainWindow.cpp" line="1404" />
         <source>Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, and bibliography.bib is not changed.</source>
         <translation>从项目中移除 @%1？其片段将被删除。PDF 和文本文件保留在 sources/ 中，bibliography.bib 不变。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1332" />
+        <location filename="../src/app/MainWindow.cpp" line="1419" />
         <source>Import a PDF</source>
         <translation>导入 PDF</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1332" />
+        <location filename="../src/app/MainWindow.cpp" line="1419" />
         <source>PDF files (*.pdf)</source>
         <translation>PDF 文件 (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1342" />
+        <location filename="../src/app/MainWindow.cpp" line="1429" />
         <source>Tesseract is not installed: pages without a text layer (scans) will stay empty.</source>
         <translation>未安装 Tesseract：没有文字层的页面（扫描件）将为空。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1344" />
+        <location filename="../src/app/MainWindow.cpp" line="1431" />
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract 没有该文本语言（%1）的数据。扫描页将按 %2 识别；安装语言数据可获得更好结果。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1359" />
-        <location filename="../src/app/MainWindow.cpp" line="1366" />
-        <location filename="../src/app/MainWindow.cpp" line="1387" />
-        <location filename="../src/app/MainWindow.cpp" line="1394" />
-        <location filename="../src/app/MainWindow.cpp" line="1405" />
+        <location filename="../src/app/MainWindow.cpp" line="1446" />
+        <location filename="../src/app/MainWindow.cpp" line="1453" />
+        <location filename="../src/app/MainWindow.cpp" line="1474" />
+        <location filename="../src/app/MainWindow.cpp" line="1481" />
+        <location filename="../src/app/MainWindow.cpp" line="1492" />
         <source>Import PDF</source>
         <translation>导入 PDF</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1359" />
-        <location filename="../src/app/MainWindow.cpp" line="1540" />
+        <location filename="../src/app/MainWindow.cpp" line="1446" />
+        <location filename="../src/app/MainWindow.cpp" line="1627" />
         <source>Cannot copy %1 into the project</source>
         <translation>无法将 %1 复制到项目中</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1378" />
+        <location filename="../src/app/MainWindow.cpp" line="1465" />
         <source>Reading %1…</source>
         <translation>正在读取 %1…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1398" />
+        <location filename="../src/app/MainWindow.cpp" line="1485" />
         <source>Imported @%1: %n page(s)</source>
         <translation><numerusform>已导入 @%1：%n 页</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1400" />
+        <location filename="../src/app/MainWindow.cpp" line="1487" />
         <source>%n read by OCR</source>
         <translation><numerusform>%n 页经 OCR 识别</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1402" />
+        <location filename="../src/app/MainWindow.cpp" line="1489" />
         <source>%n without text</source>
         <translation><numerusform>%n 页无文字</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1483" />
+        <location filename="../src/app/MainWindow.cpp" line="1570" />
         <source>New conclusion: write it out in the Conclusions panel</source>
         <translation>新结论：请在“结论”面板中写完整</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1494" />
+        <location filename="../src/app/MainWindow.cpp" line="1581" />
         <source>New note</source>
         <translation>新笔记</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1501" />
+        <location filename="../src/app/MainWindow.cpp" line="1588" />
         <source>Created %1</source>
         <translation>已创建 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1515" />
+        <location filename="../src/app/MainWindow.cpp" line="1602" />
         <source>Add an interview recording</source>
         <translation>添加访谈录音</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1516" />
+        <location filename="../src/app/MainWindow.cpp" line="1603" />
         <source>Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)</source>
         <translation>录音 (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1540" />
-        <location filename="../src/app/MainWindow.cpp" line="1564" />
+        <location filename="../src/app/MainWindow.cpp" line="1627" />
+        <location filename="../src/app/MainWindow.cpp" line="1651" />
         <source>Add interview</source>
         <translation>添加访谈</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1586" />
-        <location filename="../src/app/MainWindow.cpp" line="1611" />
-        <location filename="../src/app/MainWindow.cpp" line="1651" />
-        <location filename="../src/app/MainWindow.cpp" line="1656" />
+        <location filename="../src/app/MainWindow.cpp" line="1673" />
+        <location filename="../src/app/MainWindow.cpp" line="1698" />
+        <location filename="../src/app/MainWindow.cpp" line="1738" />
+        <location filename="../src/app/MainWindow.cpp" line="1743" />
         <source>Transcribe</source>
         <translation>转录</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1588" />
+        <location filename="../src/app/MainWindow.cpp" line="1675" />
         <source>whisper.cpp is not installed. Install it (the whisper-cli program) to transcribe on this computer.</source>
         <translation>未安装 whisper.cpp。请安装（whisper-cli 程序）以在本机转录。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1589" />
+        <location filename="../src/app/MainWindow.cpp" line="1676" />
         <source>No speech model yet: Interview → Speech models… downloads one.</source>
         <translation>尚无语音模型：访谈 → 语音模型… 可下载。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1594" />
+        <location filename="../src/app/MainWindow.cpp" line="1681" />
         <source>Transcribe again</source>
         <translation>重新转录</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1595" />
+        <location filename="../src/app/MainWindow.cpp" line="1682" />
         <source>Model (the current transcript is replaced; corrections are lost):</source>
         <translation>模型（当前转录稿将被替换，修改会丢失）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1604" />
+        <location filename="../src/app/MainWindow.cpp" line="1691" />
         <source>A transcription is already running</source>
         <translation>已有转录正在进行</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1611" />
+        <location filename="../src/app/MainWindow.cpp" line="1698" />
         <source>Try anyway?</source>
         <translation>仍要尝试吗？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1620" />
+        <location filename="../src/app/MainWindow.cpp" line="1707" />
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1621" />
+        <location filename="../src/app/MainWindow.cpp" line="1708" />
         <source>Stop the transcription</source>
         <translation>停止转录</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1633" />
+        <location filename="../src/app/MainWindow.cpp" line="1720" />
         <source>Transcribing %1…</source>
         <translation>正在转录 %1…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1656" />
-        <location filename="../src/app/MainWindow.cpp" line="2266" />
+        <location filename="../src/app/MainWindow.cpp" line="1743" />
+        <location filename="../src/app/MainWindow.cpp" line="2353" />
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1674" />
+        <location filename="../src/app/MainWindow.cpp" line="1761" />
         <source>%1 transcribed: %n line(s)</source>
         <translation><numerusform>%1 已转录：%n 行</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1922" />
+        <location filename="../src/app/MainWindow.cpp" line="2009" />
         <source>Select words in a transcript or in a source's text first</source>
         <translation>请先在转录稿或资料文本中选中文字</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1945" />
+        <location filename="../src/app/MainWindow.cpp" line="2032" />
         <source>Conclusion… (Enter adds the fragment, new text writes a new conclusion)</source>
         <translation>结论…（Enter 添加片段，输入新文本则新建结论）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1950" />
+        <location filename="../src/app/MainWindow.cpp" line="2037" />
         <source>Already evidence for this conclusion; Enter removes it</source>
         <translation>已是此结论的证据；按 Enter 移除</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1952" />
+        <location filename="../src/app/MainWindow.cpp" line="2039" />
         <source>New conclusion “%1”</source>
         <translation>新建结论“%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1973" />
+        <location filename="../src/app/MainWindow.cpp" line="2060" />
         <source>Removed from “%1”</source>
         <translation>已从“%1”中移除</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1977" />
+        <location filename="../src/app/MainWindow.cpp" line="2064" />
         <source>Evidence for “%1”</source>
         <translation>已作为“%1”的证据</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1986" />
+        <location filename="../src/app/MainWindow.cpp" line="2073" />
         <source>Conclusion or fragment to insert…</source>
         <translation>要插入的结论或片段…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1784" />
+        <location filename="../src/app/MainWindow.cpp" line="2392" />
+        <source>&amp;Edit</source>
+        <translation>编辑(&amp;E)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2398" />
+        <source>&amp;Undo</source>
+        <translation>撤销(&amp;U)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2399" />
+        <source>&amp;Redo</source>
+        <translation>重做(&amp;R)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2401" />
+        <source>Cu&amp;t</source>
+        <translation>剪切(&amp;T)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2402" />
+        <source>&amp;Copy</source>
+        <translation>复制(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2403" />
+        <source>&amp;Paste</source>
+        <translation>粘贴(&amp;P)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2404" />
+        <source>Select &amp;all</source>
+        <translation>全选(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2406" />
+        <source>&amp;Find…</source>
+        <translation>查找(&amp;F)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2408" />
+        <source>Find &amp;next</source>
+        <translation>查找下一个(&amp;N)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2415" />
+        <source>Find pre&amp;vious</source>
+        <translation>查找上一个(&amp;V)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2422" />
+        <source>R&amp;eplace…</source>
+        <translation>替换(&amp;E)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2471" />
+        <source>No projects yet</source>
+        <translation>还没有项目</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2475" />
+        <source>&amp;Clear the list</source>
+        <translation>清除列表(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2493" />
+        <source>Recent projects</source>
+        <translation>最近的项目</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2525" />
+        <source>The last project is no longer at %1</source>
+        <translation>上次的项目已不在 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2563" />
+        <source>*The preview is off for private files.*</source>
+        <translation>*私密文件不显示预览。*</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2571" />
+        <source>Keyboard shortcuts</source>
+        <translation>键盘快捷键</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2574" />
+        <source>Filter, e.g. version or F9</source>
+        <translation>筛选，例如 版本 或 F9</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2578" />
+        <source>Command</source>
+        <translation>命令</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2578" />
+        <source>Shortcut</source>
+        <translation>快捷键</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2612" />
+        <source>In the text</source>
+        <translation>在文本中</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2617" />
+        <source>Open a citation's source, a note or a conclusion</source>
+        <translation>打开引文的来源、笔记或结论</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2617" />
+        <source>Ctrl+click</source>
+        <translation>Ctrl+单击</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2618" />
+        <source>Find bar: next / previous match</source>
+        <translation>查找栏：下一个 / 上一个</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2618" />
+        <source>Enter / Shift+Enter</source>
+        <translation>Enter / Shift+Enter</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2619" />
+        <source>Close the find bar</source>
+        <translation>关闭查找栏</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2619" />
+        <source>Esc</source>
+        <translation>Esc</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2648" />
+        <source>First steps</source>
+        <translation>入门</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2652" />
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib, which Zotero can keep up to date.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;入门&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;项目就是一个文件夹。&lt;/b&gt;你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。&lt;/li&gt;&lt;li&gt;&lt;b&gt;写作&lt;/b&gt;在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。&lt;/li&gt;&lt;li&gt;&lt;b&gt;添加来源：&lt;/b&gt;项目 → 导入 PDF 来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib，Zotero 可以自动更新它。&lt;/li&gt;&lt;li&gt;&lt;b&gt;标记片段：&lt;/b&gt;在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用：&lt;/b&gt;在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。&lt;/li&gt;&lt;li&gt;&lt;b&gt;链接笔记：&lt;/b&gt;[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。&lt;/li&gt;&lt;li&gt;&lt;b&gt;保存版本：&lt;/b&gt;版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。&lt;/li&gt;&lt;li&gt;&lt;b&gt;导出：&lt;/b&gt;文件 → 导出为 Word（Ctrl+E）；引文带有页码，并附上参考文献。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1871" />
         <source>Code removed: %1</source>
         <translation>已移除代码：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1107" />
+        <location filename="../src/app/MainWindow.cpp" line="1194" />
         <source>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</source>
         <translation>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;面向人文学科的写作环境。&lt;/p&gt;&lt;p&gt;采用 Mozilla Public License 2.0 许可。Vi 模式采用 MIT 许可。&lt;br/&gt;使用 Qt (LGPL 3)、KSyntaxHighlighting (MIT)、md4c (MIT)、MicroTeX (MIT) 和 Snowball (BSD)。&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1785" />
+        <location filename="../src/app/MainWindow.cpp" line="1872" />
         <source>Coded as %1</source>
         <translation>已编码为 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1795" />
+        <location filename="../src/app/MainWindow.cpp" line="1882" />
         <source>No speaker %1: Interview → Name the speakers…</source>
         <translation>没有说话人 %1：访谈 → 命名说话人…</translation>
     </message>
@@ -1881,67 +2135,62 @@ Link notes with [[name]] or cite a source with [@key].</source>
         <translation>将此模型用于其用途</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="92" />
-        <source>&amp;Close</source>
-        <translation>关闭(&amp;C)</translation>
-    </message>
-    <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
         <source>Delete model</source>
         <translation>删除模型</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="110" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="109" />
         <source>Delete the %1 model from this computer?</source>
         <translation>从本机删除 %1 模型？</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="168" />
         <source>about %1</source>
         <translation>约 %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="170" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="169" />
         <source>installed</source>
         <translation>已安装</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="172" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="171" />
         <source>in use</source>
         <translation>正在使用</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="174" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="173" />
         <source>downloading…</source>
         <translation>正在下载…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="206" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="205" />
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="227" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="226" />
         <source>Downloading %1: %2 of %3</source>
         <translation>正在下载 %1：%2 / %3</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="249" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="248" />
         <source>%1 is ready.</source>
         <translation>%1 已就绪。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
         <source>Download stopped.</source>
         <translation>下载已停止。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="251" />
         <source>Download failed: %1</source>
         <translation>下载失败：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/ModelsDialog.cpp" line="253" />
+        <location filename="../src/interviews/ModelsDialog.cpp" line="252" />
         <source>Download failed: the file is incomplete. Try again.</source>
         <translation>下载失败：文件不完整。请重试。</translation>
     </message>
@@ -2424,6 +2673,99 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</source
         <location filename="../src/sources/SourcesPanel.cpp" line="138" />
         <source>Remove from project…</source>
         <translation>从项目中移除…</translation>
+    </message>
+</context>
+<context>
+    <name>StandardButtons</name>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="17" />
+        <source>&amp;OK</source>
+        <translation>确定(&amp;O)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="18" />
+        <source>&amp;Save</source>
+        <translation>保存(&amp;S)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="19" />
+        <source>Save All</source>
+        <translation>全部保存</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="20" />
+        <source>&amp;Open</source>
+        <translation>打开(&amp;O)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="21" />
+        <source>&amp;Yes</source>
+        <translation>是(&amp;Y)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="22" />
+        <source>Yes to &amp;All</source>
+        <translation>全部是(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="23" />
+        <source>&amp;No</source>
+        <translation>否(&amp;N)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="24" />
+        <source>N&amp;o to All</source>
+        <translation>全部否(&amp;O)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="25" />
+        <source>Abort</source>
+        <translation>中止</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="26" />
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="27" />
+        <source>Ignore</source>
+        <translation>忽略</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="28" />
+        <source>&amp;Close</source>
+        <translation>关闭(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="29" />
+        <source>&amp;Cancel</source>
+        <translation>取消(&amp;C)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="30" />
+        <source>&amp;Discard</source>
+        <translation>放弃(&amp;D)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="31" />
+        <source>&amp;Help</source>
+        <translation>帮助(&amp;H)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="32" />
+        <source>&amp;Apply</source>
+        <translation>应用(&amp;A)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="33" />
+        <source>&amp;Reset</source>
+        <translation>重置(&amp;R)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/StandardButtons.cpp" line="34" />
+        <source>Restore Defaults</source>
+        <translation>恢复默认值</translation>
     </message>
 </context>
 <context>

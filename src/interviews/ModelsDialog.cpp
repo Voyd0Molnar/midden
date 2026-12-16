@@ -89,7 +89,6 @@ ModelsDialog::ModelsDialog(const ModelCatalogue &catalogue, QWidget *parent)
     buttons->addWidget(m_cancel);
     buttons->addStretch();
     auto *close = new QDialogButtonBox(QDialogButtonBox::Close);
-    close->button(QDialogButtonBox::Close)->setText(tr("&Close")); // see HistoryDialog
     buttons->addWidget(close);
 
     auto *l = new QVBoxLayout(this);

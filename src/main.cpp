@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "app/MainWindow.h"
+#include "app/StandardButtons.h"
 #include "claims/ClaimMapView.h"
 #include "claims/ClaimsPanel.h"
 #include "editor/Editor.h"
@@ -84,6 +85,7 @@ int main(int argc, char *argv[])
         app.installTranslator(&qtTranslator);
     if (appTranslator.load(locale, QStringLiteral("midden"), QStringLiteral("_"), QStringLiteral(":/i18n")))
         app.installTranslator(&appTranslator);
+    StandardButtons::install(&app);
 
     const QString theme = parser.isSet(themeOpt) ? parser.value(themeOpt)
                                                  : QSettings().value(QStringLiteral("view/theme")).toString();
@@ -99,11 +101,8 @@ int main(int argc, char *argv[])
     const QStringList args = parser.positionalArguments();
     if (!args.isEmpty())
         w.openProject(args.first(), parser.value(fileOpt));
-    else if (shot.isEmpty()) {
-        const QString last = QSettings().value(QStringLiteral("project/last")).toString();
-        if (!last.isEmpty())
-            w.openProject(last, QSettings().value(QStringLiteral("project/lastFile")).toString());
-    }
+    else if (shot.isEmpty())
+        w.openLastProject();
     if (parser.isSet(viOpt))
         w.setViMode(true);
     if (parser.isSet(citationOpt))

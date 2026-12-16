@@ -543,6 +543,24 @@ T.update(T6)
 
 T7 = {
 '&Close': dict(pl='&Zamknij', ru='&Закрыть', da='&Luk', zh_CN='关闭(&C)', ja='閉じる(&C)'),
+'&OK': dict(pl='&OK', ru='&OK', da='&OK', zh_CN='确定(&O)', ja='OK(&O)'),
+'&Save': dict(pl='&Zapisz', ru='&Сохранить', da='&Gem', zh_CN='保存(&S)', ja='保存(&S)'),
+'Save All': dict(pl='Zapisz wszystko', ru='Сохранить все', da='Gem alle', zh_CN='全部保存', ja='すべて保存'),
+'&Open…': dict(pl='&Otwórz…', ru='&Открыть…', da='&Åbn…', zh_CN='打开(&O)…', ja='開く(&O)…'),
+'&Yes': dict(pl='&Tak', ru='&Да', da='&Ja', zh_CN='是(&Y)', ja='はい(&Y)'),
+'Yes to All': dict(pl='Tak dla wszystkich', ru='Да для всех', da='Ja til alle', zh_CN='全部是', ja='すべてはい'),
+'&No': dict(pl='&Nie', ru='&Нет', da='&Nej', zh_CN='否(&N)', ja='いいえ(&N)'),
+'No to All': dict(pl='Nie dla wszystkich', ru='Нет для всех', da='Nej til alle', zh_CN='全部否', ja='すべていいえ'),
+'Abort': dict(pl='Przerwij', ru='Прервать', da='Afbryd', zh_CN='中止', ja='中止'),
+'Retry': dict(pl='Ponów', ru='Повторить', da='Prøv igen', zh_CN='重试', ja='再試行'),
+'Ignore': dict(pl='Pomiń', ru='Пропустить', da='Ignorer', zh_CN='忽略', ja='無視'),
+'&Cancel': dict(pl='&Anuluj', ru='&Отмена', da='&Annuller', zh_CN='取消(&C)', ja='キャンセル(&C)'),
+'&Discard': dict(pl='&Odrzuć', ru='&Не сохранять', da='&Kassér', zh_CN='放弃(&D)', ja='破棄(&D)'),
+'&Help': dict(pl='Pomo&c', ru='&Справка', da='&Hjælp', zh_CN='帮助(&H)', ja='ヘルプ(&H)'),
+'&Apply': dict(pl='&Zastosuj', ru='&Применить', da='&Anvend', zh_CN='应用(&A)', ja='適用(&A)'),
+'&Reset': dict(pl='&Wyzeruj', ru='&Сбросить', da='&Nulstil', zh_CN='重置(&R)', ja='リセット(&R)'),
+'Restore Defaults': dict(pl='Przywróć domyślne', ru='Восстановить по умолчанию', da='Gendan standarder', zh_CN='恢复默认值', ja='既定値に戻す'),
+'Close without Saving': dict(pl='Zamknij bez zapisywania', ru='Закрыть без сохранения', da='Luk uden at gemme', zh_CN='关闭而不保存', ja='保存せずに閉じる'),
 '%1 (this variant)': dict(pl='%1 (ten wariant)', ru='%1 (этот вариант)', da='%1 (denne variant)', zh_CN='%1（当前变体）', ja='%1（この版）'),
 '&Keep version history': dict(pl='&Prowadź historię wersji', ru='&Вести историю версий', da='&Før versionshistorik', zh_CN='保留版本历史(&K)', ja='版の履歴を残す(&K)'),
 '&Mark this version…': dict(pl='&Oznacz tę wersję…', ru='&Отметить эту версию…', da='&Mærk denne version…', zh_CN='标记此版本(&M)…', ja='この版に印を付ける(&M)…'),
@@ -593,6 +611,123 @@ T7 = {
   ja=["この版から %n 段落が変わりました。取り消し線：いまはない版の語句、強調：その後に加えた語句。"]),
 }
 T.update(T7)
+
+
+T8 = {
+# find bar
+'Match &case': dict(pl='&Wielkość liter', ru='&Учитывать регистр', da='Forskel på &store/små', zh_CN='区分大小写(&C)', ja='大文字と小文字を区別(&C)'),
+'Find in this text': dict(pl='Znajdź w tym tekście', ru='Найти в этом тексте', da='Find i denne tekst', zh_CN='在本文中查找', ja='この文章内を検索'),
+'Find': dict(pl='Znajdź', ru='Найти', da='Find', zh_CN='查找', ja='検索'),
+'Replace with': dict(pl='Zamień na', ru='Заменить на', da='Erstat med', zh_CN='替换为', ja='置換後の文字列'),
+'&Previous': dict(pl='&Poprzednie', ru='&Предыдущее', da='&Forrige', zh_CN='上一个(&P)', ja='前へ(&P)'),
+'&Next': dict(pl='&Następne', ru='&Следующее', da='&Næste', zh_CN='下一个(&N)', ja='次へ(&N)'),
+'&Replace': dict(pl='Za&mień', ru='&Заменить', da='&Erstat', zh_CN='替换(&R)', ja='置換(&R)'),
+'Replace &all': dict(pl='Zamień &wszystkie', ru='Заменить &все', da='Erstat &alle', zh_CN='全部替换(&A)', ja='すべて置換(&A)'),
+'Close (Esc)': dict(pl='Zamknij (Esc)', ru='Закрыть (Esc)', da='Luk (Esc)', zh_CN='关闭 (Esc)', ja='閉じる (Esc)'),
+'Close the find bar': dict(pl='Zamknij pasek wyszukiwania', ru='Закрыть панель поиска', da='Luk søgelinjen', zh_CN='关闭查找栏', ja='検索バーを閉じる'),
+'%n replaced': dict(pl=['Zamieniono: %n']*3, ru=['Заменено: %n']*3, da=['%n erstattet']*2, zh_CN=['已替换 %n 处'], ja=['%n 件を置換']),
+'Not found': dict(pl='Nie znaleziono', ru='Не найдено', da='Ikke fundet', zh_CN='未找到', ja='見つかりません'),
+'%1 of %2': dict(pl='%1 z %2', ru='%1 из %2', da='%1 af %2', zh_CN='第 %1 / %2 处', ja='%2 件中 %1'),
+'%n match(es)': dict(pl=['%n wystąpienie', '%n wystąpienia', '%n wystąpień'], ru=['%n совпадение', '%n совпадения', '%n совпадений'], da=['%n forekomst', '%n forekomster'], zh_CN=['%n 处匹配'], ja=['%n 件一致']),
+# private file, empty states
+'Private file: real names stay here. It is kept out of version history and the preview is off; mind it when sharing your screen.': dict(
+    pl='Plik prywatny: tu są prawdziwe imiona. Nie trafia do historii wersji, a podgląd jest wyłączony; uważaj przy udostępnianiu ekranu.',
+    ru='Личный файл: здесь настоящие имена. Он не попадает в историю версий, а просмотр отключён; будьте осторожны, показывая экран.',
+    da='Privat fil: her står de rigtige navne. Den holdes uden for versionshistorikken, og visningen er slået fra; pas på, når du deler skærm.',
+    zh_CN='私密文件：这里是真实姓名。它不进入版本历史，预览已关闭；共享屏幕时请留意。',
+    ja='非公開ファイル：本名がここにあります。版の履歴には入らず、プレビューも表示しません。画面共有の際は注意してください。'),
+'Write here. A line starting with # is a heading.\n\n[@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.\nCtrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.\n\nHelp → First steps tells more.': dict(
+    pl='Pisz tutaj. Linia zaczynająca się od # to nagłówek.\n\n[@klucz, s. 12] cytuje źródło, [[nazwa]] łączy z notatką, [[w/…]] z wnioskiem.\nCtrl+Shift+I importuje źródło PDF, Ctrl+Shift+R dodaje wywiad.\n\nWięcej w menu Pomoc → Pierwsze kroki.',
+    ru='Пишите здесь. Строка, начинающаяся с #, — заголовок.\n\n[@ключ, с. 12] цитирует источник, [[имя]] ссылается на заметку, [[w/…]] — на вывод.\nCtrl+Shift+I импортирует источник PDF, Ctrl+Shift+R добавляет интервью.\n\nПодробнее: Справка → Первые шаги.',
+    da='Skriv her. En linje, der begynder med #, er en overskrift.\n\n[@nøgle, s. 12] citerer en kilde, [[navn]] henviser til en note, [[w/…]] til en konklusion.\nCtrl+Shift+I importerer en PDF-kilde, Ctrl+Shift+R tilføjer et interview.\n\nMere under Hjælp → Første skridt.',
+    zh_CN='在这里写作。以 # 开头的行是标题。\n\n[@键, 第 12 页] 引用来源，[[名称]] 链接笔记，[[w/…]] 链接结论。\nCtrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。\n\n更多内容见 帮助 → 入门。',
+    ja='ここに書きます。# で始まる行は見出しです。\n\n[@キー, p. 12] で資料を引用し、[[名前]] でノートに、[[w/…]] で結論にリンクします。\nCtrl+Shift+I で PDF 資料を取り込み、Ctrl+Shift+R でインタビューを追加します。\n\n詳しくは ヘルプ → はじめに。'),
+'The preview appears here as you write.': dict(pl='Podgląd pojawi się tutaj, gdy zaczniesz pisać.', ru='Просмотр появится здесь, когда вы начнёте писать.', da='Visningen kommer her, når du begynder at skrive.', zh_CN='开始写作后，预览会显示在这里。', ja='書き始めると、ここにプレビューが表示されます。'),
+'*The preview is off for private files.*': dict(pl='*Podgląd jest wyłączony dla plików prywatnych.*', ru='*Для личных файлов просмотр отключён.*', da='*Visningen er slået fra for private filer.*', zh_CN='*私密文件不显示预览。*', ja='*非公開ファイルはプレビューしません。*'),
+# recent projects
+'&Recent projects': dict(pl='&Ostatnie projekty', ru='&Недавние проекты', da='&Seneste projekter', zh_CN='最近的项目(&R)', ja='最近のプロジェクト(&R)'),
+'No projects yet': dict(pl='Na razie brak projektów', ru='Пока нет проектов', da='Ingen projekter endnu', zh_CN='还没有项目', ja='まだプロジェクトがありません'),
+'&Clear the list': dict(pl='&Wyczyść listę', ru='&Очистить список', da='&Ryd listen', zh_CN='清除列表(&C)', ja='一覧を消去(&C)'),
+'Recent projects': dict(pl='Ostatnie projekty', ru='Недавние проекты', da='Seneste projekter', zh_CN='最近的项目', ja='最近のプロジェクト'),
+'The last project is no longer at %1': dict(pl='Ostatniego projektu nie ma już w %1', ru='Последнего проекта больше нет в %1', da='Det seneste projekt ligger ikke længere i %1', zh_CN='上次的项目已不在 %1', ja='前回のプロジェクトは %1 にありません'),
+# renamed menu entries
+'Export to Open&Document (ODT)': dict(pl='Eksportuj do Open&Document (ODT)', ru='Экспорт в Open&Document (ODT)', da='Eksportér til Open&Document (ODT)', zh_CN='导出为 OpenDocument (ODT)(&D)', ja='OpenDocument (ODT) に書き出す(&D)'),
+'&Pseudonyms for export': dict(pl='&Pseudonimy do eksportu', ru='&Псевдонимы для экспорта', da='&Pseudonymer til eksport', zh_CN='导出用化名(&P)', ja='書き出し用の仮名(&P)'),
+'&Search the project': dict(pl='&Szukaj w projekcie', ru='&Искать в проекте', da='&Søg i projektet', zh_CN='在项目中搜索(&S)', ja='プロジェクトを検索(&S)'),
+'&Ask the sources': dict(pl='&Zapytaj źródła', ru='&Спросить источники', da='S&pørg kilderne', zh_CN='询问来源(&A)', ja='出典に尋ねる(&A)'),
+'Edit theme.json': dict(pl='Edytuj theme.json', ru='Изменить theme.json', da='Redigér theme.json', zh_CN='编辑 theme.json', ja='theme.json を編集'),
+# help
+'&First steps': dict(pl='&Pierwsze kroki', ru='&Первые шаги', da='&Første skridt', zh_CN='入门(&F)', ja='はじめに(&F)'),
+'&Keyboard shortcuts': dict(pl='&Skróty klawiszowe', ru='&Сочетания клавиш', da='&Tastaturgenveje', zh_CN='键盘快捷键(&K)', ja='キーボードショートカット(&K)'),
+'Keyboard shortcuts': dict(pl='Skróty klawiszowe', ru='Сочетания клавиш', da='Tastaturgenveje', zh_CN='键盘快捷键', ja='キーボードショートカット'),
+'Filter, e.g. version or F9': dict(pl='Filtruj, np. wersja albo F9', ru='Фильтр, например версия или F9', da='Filtrér, fx version eller F9', zh_CN='筛选，例如 版本 或 F9', ja='絞り込み（例：版、F9）'),
+'Command': dict(pl='Polecenie', ru='Команда', da='Kommando', zh_CN='命令', ja='コマンド'),
+'Shortcut': dict(pl='Skrót', ru='Сочетание', da='Genvej', zh_CN='快捷键', ja='ショートカット'),
+'In the text': dict(pl='W tekście', ru='В тексте', da='I teksten', zh_CN='在文本中', ja='文章内'),
+"Open a citation's source, a note or a conclusion": dict(pl='Otwórz źródło cytatu, notatkę lub wniosek', ru='Открыть источник цитаты, заметку или вывод', da='Åbn et citats kilde, en note eller en konklusion', zh_CN='打开引文的来源、笔记或结论', ja='引用の資料、ノート、結論を開く'),
+'Ctrl+click': dict(pl='Ctrl+klik', ru='Ctrl+щелчок', da='Ctrl+klik', zh_CN='Ctrl+单击', ja='Ctrl+クリック'),
+'Find bar: next / previous match': dict(pl='Pasek wyszukiwania: następne / poprzednie', ru='Панель поиска: следующее / предыдущее', da='Søgelinjen: næste / forrige', zh_CN='查找栏：下一个 / 上一个', ja='検索バー：次 / 前'),
+'Enter / Shift+Enter': dict(pl='Enter / Shift+Enter', ru='Enter / Shift+Enter', da='Enter / Shift+Enter', zh_CN='Enter / Shift+Enter', ja='Enter / Shift+Enter'),
+'Esc': dict(pl='Esc', ru='Esc', da='Esc', zh_CN='Esc', ja='Esc'),
+'First steps': dict(pl='Pierwsze kroki', ru='Первые шаги', da='Første skridt', zh_CN='入门', ja='はじめに'),
+# edit menu
+'&Edit': dict(pl='&Edycja', ru='&Правка', da='&Redigér', zh_CN='编辑(&E)', ja='編集(&E)'),
+'&Undo': dict(pl='&Cofnij', ru='&Отменить', da='&Fortryd', zh_CN='撤销(&U)', ja='元に戻す(&U)'),
+'&Redo': dict(pl='&Ponów', ru='&Повторить', da='&Gentag', zh_CN='重做(&R)', ja='やり直し(&R)'),
+'Cu&t': dict(pl='&Wytnij', ru='&Вырезать', da='&Klip', zh_CN='剪切(&T)', ja='切り取り(&T)'),
+'&Copy': dict(pl='&Kopiuj', ru='&Копировать', da='K&opiér', zh_CN='复制(&C)', ja='コピー(&C)'),
+'&Paste': dict(pl='Wk&lej', ru='Вст&авить', da='&Indsæt', zh_CN='粘贴(&P)', ja='貼り付け(&P)'),
+'Select &all': dict(pl='Zaznacz wszys&tko', ru='Вы&делить всё', da='Markér &alt', zh_CN='全选(&A)', ja='すべて選択(&A)'),
+'&Find…': dict(pl='&Znajdź…', ru='&Найти…', da='&Find…', zh_CN='查找(&F)…', ja='検索(&F)…'),
+'Find &next': dict(pl='Znajdź &następne', ru='Найти дал&ее', da='Find &næste', zh_CN='查找下一个(&N)', ja='次を検索(&N)'),
+'Find pre&vious': dict(pl='Znajdź poprzedni&e', ru='Найти предыду&щее', da='Find fo&rrige', zh_CN='查找上一个(&V)', ja='前を検索(&V)'),
+'R&eplace…': dict(pl='Za&mień…', ru='&Заменить…', da='&Erstat…', zh_CN='替换(&E)…', ja='置換(&E)…'),
+# mnemonic clashes in Polish
+'&Forward 5 seconds': dict(pl='Naprzód 5 s&ekund'),
+'Speech &models…': dict(pl='Modele mo&wy…'),
+'Name the &speakers…': dict(pl='Nazw&ij mówców…'),
+'&Conclusions': dict(pl='W&nioski'),
+'&Interview': dict(pl='W&ywiad'),
+'Ve&rsions': dict(pl='Wers&je'),
+}
+T.update(T8)
+
+T8['<h3>First steps</h3><ol><li><b>A project is a folder.</b> Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.</li><li><b>Write</b> in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.</li><li><b>Add sources:</b> Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib, which Zotero can keep up to date.</li><li><b>Mark fragments:</b> select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.</li><li><b>Cite:</b> [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.</li><li><b>Link notes:</b> [[name]] opens or creates a note; the Map tab shows how the notes connect.</li><li><b>Keep versions:</b> Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.</li><li><b>Export:</b> File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.</li></ol><p>All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).</p>'] = dict(pl='<h3>Pierwsze kroki</h3><ol><li><b>Projekt to folder.</b> Twoje teksty są w text/, źródła w sources/; wszystko to zwykłe pliki, które możesz kopiować i archiwizować.</li><li><b>Pisz</b> w środkowym panelu. Markdown: # nagłówek, *kursywa*. Podgląd po prawej pokazuje, jak to będzie wyglądać.</li><li><b>Dodaj źródła:</b> Projekt → Importuj źródło PDF (Ctrl+Shift+I) albo Wywiad → Dodaj wywiad (Ctrl+Shift+R). Ich opisy trafiają do bibliography.bib, który Zotero może aktualizować za Ciebie.</li><li><b>Zaznaczaj fragmenty:</b> zaznacz słowa w źródle i naciśnij Ctrl+K, żeby je zakodować, albo Ctrl+L, żeby uczynić je dowodem do wniosku.</li><li><b>Cytuj:</b> [@klucz, s. 12] w tekście; Ctrl+klik otwiera źródło na tej stronie. Ctrl+Shift+L wstawia wniosek lub fragment.</li><li><b>Łącz notatki:</b> [[nazwa]] otwiera albo tworzy notatkę; karta Mapa pokazuje, jak notatki się łączą.</li><li><b>Zachowuj wersje:</b> Wersje → Prowadź historię wersji; potem Ctrl+Alt+S zapisuje wersję z opisem.</li><li><b>Eksportuj:</b> Plik → Eksportuj do Worda (Ctrl+E); cytaty dostają numery stron, a na końcu pojawia się bibliografia.</li></ol><p>Wszystkie skróty: Pomoc → Skróty klawiszowe (Ctrl+/).</p>', ru='<h3>Первые шаги</h3><ol><li><b>Проект — это папка.</b> Ваши тексты лежат в text/, источники в sources/; всё это обычные файлы, которые можно копировать и сохранять.</li><li><b>Пишите</b> в средней панели. Markdown: # заголовок, *курсив*. Просмотр справа показывает, как это будет выглядеть.</li><li><b>Добавьте источники:</b> Проект → Импортировать источник PDF (Ctrl+Shift+I) или Интервью → Добавить интервью (Ctrl+Shift+R). Их описания попадают в bibliography.bib, который Zotero может обновлять сам.</li><li><b>Отмечайте фрагменты:</b> выделите слова в источнике и нажмите Ctrl+K, чтобы закодировать их, или Ctrl+L, чтобы сделать их доказательством для вывода.</li><li><b>Цитируйте:</b> [@ключ, с. 12] в тексте; Ctrl+щелчок открывает источник на этой странице. Ctrl+Shift+L вставляет вывод или фрагмент.</li><li><b>Связывайте заметки:</b> [[имя]] открывает или создаёт заметку; вкладка «Карта» показывает связи между заметками.</li><li><b>Сохраняйте версии:</b> Версии → Вести историю версий; затем Ctrl+Alt+S сохраняет версию с описанием.</li><li><b>Экспортируйте:</b> Файл → Экспорт в Word (Ctrl+E); у цитат появляются номера страниц, а в конце — список литературы.</li></ol><p>Все сочетания клавиш: Справка → Сочетания клавиш (Ctrl+/).</p>', da='<h3>Første skridt</h3><ol><li><b>Et projekt er en mappe.</b> Dine tekster ligger i text/, kilderne i sources/; alt er almindelige filer, du kan kopiere og tage backup af.</li><li><b>Skriv</b> i midten. Markdown: # overskrift, *kursiv*. Visningen til højre viser, hvordan det kommer til at se ud.</li><li><b>Tilføj kilder:</b> Projekt → Importér PDF-kilde (Ctrl+Shift+I) eller Interview → Tilføj interview (Ctrl+Shift+R). Deres poster står i bibliography.bib, som Zotero kan holde opdateret.</li><li><b>Markér uddrag:</b> markér ord i en kilde, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion.</li><li><b>Citér:</b> [@nøgle, s. 12] i teksten; Ctrl+klik åbner kilden på den side. Ctrl+Shift+L indsætter en konklusion eller et uddrag.</li><li><b>Forbind noter:</b> [[navn]] åbner eller opretter en note; fanen Kort viser, hvordan noterne hænger sammen.</li><li><b>Gem versioner:</b> Versioner → Før versionshistorik; derefter gemmer Ctrl+Alt+S en version med en beskrivelse.</li><li><b>Eksportér:</b> Filer → Eksportér til Word (Ctrl+E); citater får deres sidetal, og litteraturlisten kommer med.</li></ol><p>Alle genveje: Hjælp → Tastaturgenveje (Ctrl+/).</p>', zh_CN='<h3>入门</h3><ol><li><b>项目就是一个文件夹。</b>你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。</li><li><b>写作</b>在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。</li><li><b>添加来源：</b>项目 → 导入 PDF 来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib，Zotero 可以自动更新它。</li><li><b>标记片段：</b>在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。</li><li><b>引用：</b>在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。</li><li><b>链接笔记：</b>[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。</li><li><b>保存版本：</b>版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。</li><li><b>导出：</b>文件 → 导出为 Word（Ctrl+E）；引文带有页码，并附上参考文献。</li></ol><p>全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。</p>', ja='<h3>はじめに</h3><ol><li><b>プロジェクトはフォルダーです。</b>文章は text/、資料は sources/ にあり、すべて普通のファイルなのでコピーやバックアップが自由にできます。</li><li><b>書く</b>のは中央のパネルです。Markdown：# 見出し、*斜体*。右のプレビューで仕上がりを確認できます。</li><li><b>資料を加える：</b>プロジェクト → PDF 資料を取り込む（Ctrl+Shift+I）、または インタビュー → インタビューを追加（Ctrl+Shift+R）。書誌情報は bibliography.bib に入り、Zotero で自動更新できます。</li><li><b>断片に印を付ける：</b>資料の語句を選んで Ctrl+K でコードを付け、Ctrl+L で結論の根拠にします。</li><li><b>引用する：</b>本文に [@キー, p. 12] と書きます。Ctrl+クリックでその頁の資料を開きます。Ctrl+Shift+L で結論や断片を挿入します。</li><li><b>ノートをつなぐ：</b>[[名前]] でノートを開くか作成します。「マップ」タブでノートのつながりが見えます。</li><li><b>版を残す：</b>版 → 版の履歴を残す。その後 Ctrl+Alt+S で説明付きの版を保存します。</li><li><b>書き出す：</b>ファイル → Word (DOCX) に書き出す（Ctrl+E）。引用には頁番号が付き、参考文献が加わります。</li></ol><p>すべてのショートカット：ヘルプ → キーボードショートカット（Ctrl+/）。</p>')
+T.update(T8)
+
+
+# Mnemonic clashes found by the usability walk (2026-12-16), per language.
+T9 = {
+'&Pseudonyms for export': dict(en='Ps&eudonyms for export', zh_CN='导出用化名(&E)', ja='書き出し用の仮名(&E)'),
+'&Code the selection…': dict(en='C&ode the selection…', zh_CN='为所选内容编码(&O)…', ja='選択範囲にコードを付ける(&O)…'),
+'Name the &speakers…': dict(en='Name the speake&rs…', zh_CN='命名说话人(&R)…', ja='話者に名前を付ける(&R)…', ru='Назв&ать говорящих…', da='Navn&giv talerne…', pl='Nazw&ij mówców…'),
+'&Recent projects': dict(pl='O&statnie projekty', ru='Не&давние проекты'),
+'&Edit': dict(ru='Пр&авка', da='R&edigér'),
+'&Conclusions': dict(ru='В&ыводы', pl='W&nioski'),
+'&Search': dict(ru='П&оиск'),
+'Ve&rsions': dict(ru='Ве&рсии', pl='Wers&je'),
+'&Forward 5 seconds': dict(ru='Вп&ерёд на 5 секунд', pl='Naprzód 5 s&ekund'),
+'&New line at the playing moment': dict(ru='Новая с&трока в текущий момент записи'),
+'&Variants': dict(ru='Вари&анты'),
+'&Find…': dict(da='Fin&d…'),
+'Citation &style (CSL)…': dict(da='&Citatstil (CSL)…'),
+'Play from the &cursor': dict(da='Afspil fra ma&rkøren'),
+'&Back 5 seconds': dict(da='Til&bage 5 sekunder'),
+'&Speaker of this line': dict(da='Ta&ler på denne linje'),
+'&Language models…': dict(da='Sprog&modeller…'),
+'&Monospaced font': dict(da='Fast&breddeskrift'),
+'&Preview': dict(da='Forh&åndsvisning'),
+}
+for k, v in T9.items():
+    T.setdefault(k, {}).update(v)
+
+
+T10 = {
+'&Open': dict(pl='&Otwórz', ru='&Открыть', da='&Åbn', zh_CN='打开(&O)', ja='開く(&O)'),
+'Yes to &All': dict(pl='Tak dla &wszystkich', ru='Да для &всех', da='Ja til &alle', zh_CN='全部是(&A)', ja='すべてはい(&A)'),
+'N&o to All': dict(pl='N&ie dla wszystkich', ru='Н&ет для всех', da='N&ej til alle', zh_CN='全部否(&O)', ja='すべていいえ(&O)'),
+}
+T.update(T10)
 
 root = os.path.join(os.path.dirname(__file__), '..', 'translations')
 langs = ['pl', 'en', 'ru', 'da', 'zh_CN', 'ja']

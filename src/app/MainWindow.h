@@ -38,6 +38,8 @@ class QAction;
 class QMenu;
 
 class History;
+class FindBar;
+class QVBoxLayout;
 
 class MainWindow : public QMainWindow
 {
@@ -47,6 +49,14 @@ public:
     ~MainWindow() override;
 
     bool openProject(const QString &root, const QString &file = QString());
+    // At start: the project open last time, if it is still there.
+    bool openLastProject();
+    // Project folders opened lately, newest first, only those that still exist.
+    static QStringList recentProjects();
+    FindBar *findBar() const { return m_findBar; }
+    // Lists every menu command with its shortcut (Help).
+    void showShortcuts();
+    void showFirstSteps();
     // Version history (stage 6). Null without an open project.
     History *history() const { return m_history.get(); }
     // Turns the project's version history on or off.
@@ -153,6 +163,14 @@ private:
     void updateTitle();
     void fileChangedOnDisk(const QString &path);
     void showAbout();
+    void buildEditMenu();
+    void rememberProject(const QString &root);
+    void fillRecentMenu();
+    void fillWelcomeRecent();
+    void rebalanceSplitter();
+    bool isPrivateFile() const;
+    void updatePreview(const QString &text);
+    QWidget *editTarget() const;
 
     Project m_project;
     QString m_file;
@@ -214,6 +232,11 @@ private:
     QAction *m_previewAction = nullptr;
     QAction *m_monoAction = nullptr;
     QList<QAction *> m_projectActions;
+    FindBar *m_findBar = nullptr;
+    QLabel *m_privateBanner = nullptr;
+    QMenu *m_recentMenu = nullptr;
+    QVBoxLayout *m_welcomeRecent = nullptr;
+    QWidget *m_welcomeRecentBox = nullptr;
 
     QTimer m_previewTimer;
     QTimer m_autosaveTimer;

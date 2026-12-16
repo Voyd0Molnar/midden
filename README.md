@@ -50,8 +50,8 @@ Stage 3 — interviews and coding:
   for all projects (`large-v3-turbo-q5_0` is recommended for Polish: about 570 MB, 1.6 GB of
   memory). Without whisper.cpp the transcript starts empty and you type it while listening
 - the transcript is `sources/<key>.txt`, one line per turn: `[00:12:34.5 Anna] text`. Correct
-  it in the main editor with the player above it: Ctrl+Space play/pause, Ctrl+Alt+←/→ five
-  seconds, Ctrl+click a word to play from it, Ctrl+Return starts a new line at the playing
+  it in the main editor with the player above it: F9 (or Ctrl+Space) play/pause, F7 / F8
+  five seconds back / forward, Ctrl+click a word to play from it, Ctrl+Return starts a new line at the playing
   moment, Alt+1…9 set the line's speaker. Word times from whisper (`<key>.words.json`) keep
   Ctrl+click accurate after corrections
 - coding: select words in a transcript (or in a PDF source's text) and press Ctrl+K; type to
@@ -167,6 +167,16 @@ Optional programs, found at run time:
 Keys are QPalette roles: window, windowText, base, alternateBase, text, button, buttonText,
 brightText, highlight, highlightedText, link, linkVisited, placeholderText, toolTipBase,
 toolTipText, light, midlight, dark, mid, shadow.
+
+## Getting around
+
+*Help → First steps* is a short guide and *Help → Keyboard shortcuts* (Ctrl+/) lists every
+command with its keys. *Edit* has find and replace in the open text (Ctrl+F; replace is Ctrl+H or Ctrl+R, as the desktop has it; Enter
+and Shift+Enter move between matches, Esc closes the bar); *Search* looks through the whole
+project. *File → Recent projects* and the start screen open the projects used lately, and the
+last one opens by itself at start. Files in `private/` (pseudonyms) are marked as private and
+get no preview. Standard dialog buttons follow the language chosen in MIDDEN even where the
+desktop theme would name them in the system's language.
 
 ## Translations
 

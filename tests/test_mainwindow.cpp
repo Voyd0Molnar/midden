@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "app/MainWindow.h"
 #include "editor/Editor.h"
+#include "editor/FindBar.h"
 #include "export/Exporter.h"
 #include "preview/PreviewPanel.h"
 #include "project/Project.h"
@@ -22,6 +23,10 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QLineEdit>
+#include <QSettings>
+#include <QSplitter>
+#include <QTextCursor>
 
 class TestMainWindow : public QObject
 {
@@ -208,7 +213,68 @@ private slots:
 
 private:
     QTemporaryDir m_home;
+private slots:
+    // Usability pass: find and replace, recent projects, private files, narrow windows.
+    void findReplaceAndRecent()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("Esej"));
+        QString error, first;
+        QVERIFY2(Project::create(root, &error, &first), qPrintable(error));
+        {
+            QFile f(root + QStringLiteral("/text/draft.md"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("Kot i kot. KOT na końcu.\n");
+        }
+        QSettings().remove(QStringLiteral("project/recent"));
+        MainWindow w;
+        QVERIFY(w.openProject(root, root + QStringLiteral("/text/draft.md")));
+        QCOMPARE(MainWindow::recentProjects(), QStringList{QFileInfo(root).absoluteFilePath()});
+
+        FindBar *bar = w.findBar();
+        bar->showReplace();
+        bar->findEdit()->setText(QStringLiteral("kot"));
+        QVERIFY(bar->findNext());
+        QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("Kot"));
+        QVERIFY(bar->findNext());
+        QVERIFY(bar->findNext());
+        QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("KOT"));
+        QVERIFY(bar->findNext()); // wraps to the start
+        QCOMPARE(w.editor()->textCursor().selectionStart(), 0);
+        bar->replaceEdit()->setText(QStringLiteral("pies"));
+        QCOMPARE(bar->replaceAll(), 3);
+        QCOMPARE(w.editor()->toPlainText(), QStringLiteral("pies i pies. pies na końcu.\n"));
+        w.editor()->undo(); // one step for all of them
+        QCOMPARE(w.editor()->toPlainText(), QStringLiteral("Kot i kot. KOT na końcu.\n"));
+        bar->findEdit()->setText(QStringLiteral("żaba"));
+        QVERIFY(!bar->findNext());
+
+        // A file in private/ shows no preview.
+        QDir().mkpath(root + QStringLiteral("/private"));
+        {
+            QFile f(root + QStringLiteral("/private/pseudonyms.txt"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("Jan Kowalski = Piotr\n");
+        }
+        QVERIFY(w.openFile(root + QStringLiteral("/private/pseudonyms.txt")));
+        QVERIFY(!w.preview()->toPlainText().contains(QStringLiteral("Kowalski")));
+
+        // In a narrow window the text keeps most of the room.
+        w.resize(1024, 640);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QTest::qWait(50);
+        const QList<int> sizes = w.findChild<QSplitter *>()->sizes();
+        QVERIFY2(sizes.at(1) >= sizes.at(0) && sizes.at(1) >= sizes.at(2),
+                 qPrintable(QStringLiteral("%1 %2 %3").arg(sizes.at(0)).arg(sizes.at(1)).arg(sizes.at(2))));
+
+        // A project that is gone drops out of the list.
+        w.close();
+        QVERIFY(QDir(root).removeRecursively());
+        QVERIFY(MainWindow::recentProjects().isEmpty());
+    }
 };
+
 
 QTEST_MAIN(TestMainWindow)
 #include "test_mainwindow.moc"

@@ -5,6 +5,7 @@
 #include "Tools.h"
 #include "ViMode.h"
 #include "editor/Editor.h"
+#include "editor/FindBar.h"
 #include "export/Exporter.h"
 #include "preview/LatexBlocks.h"
 #include "preview/PreviewPanel.h"
@@ -61,8 +62,21 @@
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QPointer>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QIcon>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QTextBrowser>
+#include <QTextEdit>
+#include <QToolButton>
+#include <QPainter>
+#include <QHBoxLayout>
+#include <QPainterPath>
+#include <QTreeWidget>
 #include <QRegularExpression>
 #include <QPainter>
+#include <QHBoxLayout>
 #include <QScrollBar>
 #include <QTextBlock>
 #include <QToolButton>
@@ -113,7 +127,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_previewTimer.setSingleShot(true);
     m_previewTimer.setInterval(250);
     connect(&m_previewTimer, &QTimer::timeout, this, [this] {
-        m_preview->setText(m_editor->toPlainText(), Project::isPlainText(m_file));
+        updatePreview(m_editor->toPlainText());
     });
     m_autosaveTimer.setSingleShot(true);
     m_autosaveTimer.setInterval(1500);
@@ -195,7 +209,26 @@ void MainWindow::buildUi()
     ebl->setContentsMargins(0, 0, 0, 0);
     ebl->setSpacing(2);
     ebl->addWidget(m_player);
+    // Shown over a file in private/ (real names): it stays out of exports and history.
+    m_privateBanner = new QLabel(tr("Private file: real names stay here. It is kept out of version history and "
+                                    "the preview is off; mind it when sharing your screen."));
+    m_privateBanner->setWordWrap(true);
+    m_privateBanner->setContentsMargins(10, 6, 10, 6);
+    m_privateBanner->setAutoFillBackground(true);
+    m_privateBanner->setBackgroundRole(QPalette::ToolTipBase);
+    m_privateBanner->setForegroundRole(QPalette::ToolTipText);
+    m_privateBanner->setVisible(false);
+    ebl->addWidget(m_privateBanner);
     ebl->addWidget(m_editor, 1);
+    m_findBar = new FindBar(m_editor);
+    ebl->addWidget(m_findBar);
+    // What to do in an empty text, shown until the first letter.
+    m_editor->setPlaceholderText(
+        tr("Write here. A line starting with # is a heading.\n\n"
+           "[@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.\n"
+           "Ctrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.\n\n"
+           "Help → First steps tells more."));
+    m_preview->setPlaceholderText(tr("The preview appears here as you write."));
     auto *editorCard = new Card(editorBox);
     editorCard->layout()->setContentsMargins(6, 6, 6, 6);
     m_splitter->addWidget(m_leftCard);
@@ -207,11 +240,40 @@ void MainWindow::buildUi()
     m_splitter->setStretchFactor(2, 2);
     m_splitter->setSizes({270, 610, 460});
     m_splitter->setChildrenCollapsible(false);
+    // In a narrow window the text keeps its room; the side panels give way first.
+    m_splitter->installEventFilter(this);
+    m_leftTabs->tabBar()->setExpanding(true);
+    m_rightTabs->tabBar()->setExpanding(true);
+    m_rightTabs->tabBar()->setUsesScrollButtons(false);
+    m_rightTabs->tabBar()->setElideMode(Qt::ElideRight);
+    // An explicit minimum replaces the widest page's hint, so the panels can give way.
+    m_leftCard->setMinimumWidth(240);
+    m_rightCard->setMinimumWidth(300);
 
     // Shown until a project is open.
     auto *welcome = new QWidget;
     auto *wl = new QVBoxLayout(welcome);
     wl->addStretch();
+    auto *logo = new QLabel;
+    {
+        // The icon is a dark tile: rounded like an app icon, not a black box on a light window.
+        const qreal dpr = devicePixelRatioF();
+        const QPixmap icon = QIcon(QStringLiteral(":/icons/midden.svg")).pixmap(QSize(128, 128), dpr);
+        QPixmap rounded(icon.size());
+        rounded.setDevicePixelRatio(icon.devicePixelRatio());
+        rounded.fill(Qt::transparent);
+        QPainter painter(&rounded);
+        painter.setRenderHint(QPainter::Antialiasing);
+        QPainterPath clip;
+        clip.addRoundedRect(QRectF(0, 0, 128, 128), 26, 26);
+        painter.setClipPath(clip);
+        painter.drawPixmap(0, 0, icon);
+        painter.end();
+        logo->setPixmap(rounded);
+    }
+    logo->setAlignment(Qt::AlignCenter);
+    logo->setAccessibleName(QStringLiteral("MIDDEN"));
+    wl->addWidget(logo);
     auto *title = new QLabel(QStringLiteral("MIDDEN"));
     QFont tf = title->font();
     tf.setPointSizeF(tf.pointSizeF() * 2.4);
@@ -232,6 +294,13 @@ void MainWindow::buildUi()
         b->setMinimumWidth(220);
         wl->addWidget(b, 0, Qt::AlignHCenter);
     }
+    // Projects opened lately, one click each.
+    m_welcomeRecentBox = new QWidget;
+    m_welcomeRecent = new QVBoxLayout(m_welcomeRecentBox);
+    m_welcomeRecent->setContentsMargins(0, 20, 0, 0);
+    m_welcomeRecent->setSpacing(2);
+    wl->addWidget(m_welcomeRecentBox, 0, Qt::AlignHCenter);
+    fillWelcomeRecent();
     wl->addStretch();
 
     m_stack = new QStackedWidget;
@@ -472,13 +541,16 @@ void MainWindow::buildMenus()
     QMenu *file = menuBar()->addMenu(tr("&File"));
     file->addAction(tr("&New project…"), this, &MainWindow::newProject);
     file->addAction(tr("&Open project…"), QKeySequence::Open, this, &MainWindow::chooseProject);
+    m_recentMenu = file->addMenu(tr("&Recent projects"));
+    connect(m_recentMenu, &QMenu::aboutToShow, this, &MainWindow::fillRecentMenu);
+    fillRecentMenu();
     file->addSeparator();
     QAction *newFileAct = file->addAction(tr("New &text…"), QKeySequence::New, this, &MainWindow::newFile);
     QAction *saveAct = file->addAction(tr("&Save"), QKeySequence::Save, this, &MainWindow::save);
     file->addSeparator();
     QAction *docx = file->addAction(tr("Export to &Word (DOCX)"), this, [this] { exportTo(QStringLiteral("docx")); });
     docx->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
-    QAction *odt = file->addAction(tr("Export to &OpenDocument (ODT)"), this,
+    QAction *odt = file->addAction(tr("Export to Open&Document (ODT)"), this,
                                    [this] { exportTo(QStringLiteral("odt")); });
     QAction *showExports = file->addAction(tr("Show &exports folder"), this, [this] {
         QDir().mkpath(m_project.exportDir());
@@ -488,6 +560,8 @@ void MainWindow::buildMenus()
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
     quit->setMenuRole(QAction::QuitRole);
     m_projectActions = {newFileAct, saveAct, docx, odt, showExports};
+
+    buildEditMenu();
 
     QMenu *project = menuBar()->addMenu(tr("&Project"));
     buildProjectMenu(project);
@@ -520,17 +594,20 @@ void MainWindow::buildMenus()
     });
     interview->addSeparator();
     QAction *play = interview->addAction(tr("&Play / pause"), this, [this] { m_player->togglePlay(); });
-    play->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space));
+    // Ctrl+Space also switches the input method on many systems (Chinese, Japanese), so F9 too,
+    // as transcription programs do.
+    play->setShortcuts({QKeySequence(Qt::Key_F9), QKeySequence(Qt::CTRL | Qt::Key_Space)});
     QAction *playHere = interview->addAction(tr("Play from the &cursor"), this, [this] {
         updateTranscriptState();
         m_player->playFrom(Transcript::timeAt(m_editor->toPlainText(), m_segments, m_words,
                                               m_editor->textCursor().position(), m_data->source(m_transcriptKey).duration));
     });
-    playHere->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space));
+    playHere->setShortcuts({QKeySequence(Qt::SHIFT | Qt::Key_F9), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space)});
     QAction *back = interview->addAction(tr("&Back 5 seconds"), this, [this] { m_player->seekBy(-5000); });
-    back->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Left));
+    // Not Ctrl+Alt+arrows: several desktops switch workspaces with them.
+    back->setShortcut(QKeySequence(Qt::Key_F7));
     QAction *forward = interview->addAction(tr("&Forward 5 seconds"), this, [this] { m_player->seekBy(5000); });
-    forward->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Right));
+    forward->setShortcut(QKeySequence(Qt::Key_F8));
     QAction *newLine = interview->addAction(tr("&New line at the playing moment"), this, &MainWindow::insertTimedLine);
     newLine->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Return));
     QMenu *speakerMenu = interview->addMenu(tr("&Speaker of this line"));
@@ -556,7 +633,7 @@ void MainWindow::buildMenus()
         s.speakers = list.join(u';');
         m_data->saveSource(s);
     });
-    QAction *pseudonyms = interview->addAction(tr("&Pseudonyms for export…"), this, [this] {
+    QAction *pseudonyms = interview->addAction(tr("&Pseudonyms for export"), this, [this] {
         // Real names -> pseudonyms, applied to every export; kept out of git.
         const QString dir = m_project.root() + QStringLiteral("/private");
         QDir().mkpath(dir);
@@ -575,13 +652,15 @@ void MainWindow::buildMenus()
     QAction *code = interview->addAction(tr("&Code the selection…"), this, &MainWindow::codeSelection);
     code->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_K));
     m_transcriptActions << play << playHere << back << forward << newLine << speakerMenu->menuAction() << speakers;
+    for (QAction *a : m_transcriptActions)
+        a->setEnabled(false); // until a transcript is open
     m_projectActions << addInterview << code << pseudonyms << interview->menuAction();
     Q_UNUSED(models)
 
     QMenu *searchMenu = menuBar()->addMenu(tr("&Search"));
-    QAction *find = searchMenu->addAction(tr("&Search the project…"), this, [this] { showSearch(false); });
+    QAction *find = searchMenu->addAction(tr("&Search the project"), this, [this] { showSearch(false); });
     find->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F));
-    QAction *askAction = searchMenu->addAction(tr("&Ask the sources…"), this, [this] { showSearch(true); });
+    QAction *askAction = searchMenu->addAction(tr("&Ask the sources"), this, [this] { showSearch(true); });
     askAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
     searchMenu->addSeparator();
     searchMenu->addAction(tr("&Language models…"), this, [this] {
@@ -620,6 +699,10 @@ void MainWindow::buildMenus()
     buildLanguageMenu(view->addMenu(tr("&Language")));
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
+    help->addAction(tr("&First steps"), this, &MainWindow::showFirstSteps);
+    QAction *keys = help->addAction(tr("&Keyboard shortcuts"), this, &MainWindow::showShortcuts);
+    keys->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Slash));
+    help->addSeparator();
     QAction *about = help->addAction(tr("&About MIDDEN"), this, &MainWindow::showAbout);
     about->setMenuRole(QAction::AboutRole);
 
@@ -654,7 +737,7 @@ void MainWindow::buildThemeMenu(QMenu *menu)
         QSettings().setValue(QStringLiteral("view/theme"), a->data().toString());
     });
     menu->addSeparator();
-    menu->addAction(tr("Edit theme.json…"), this, [this] {
+    menu->addAction(tr("Edit theme.json"), this, [this] {
         QString error;
         if (!Themes::ensureCustomThemeFile(&error)) {
             QMessageBox::warning(this, tr("Theme"), error);
@@ -741,6 +824,8 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_editor && event->type() == QEvent::FocusOut && m_dirty)
         save();
+    if (watched == m_splitter && event->type() == QEvent::Resize)
+        QTimer::singleShot(0, this, &MainWindow::rebalanceSplitter);
     return QMainWindow::eventFilter(watched, event);
 }
 
@@ -807,6 +892,7 @@ bool MainWindow::openProject(const QString &root, const QString &file)
         updateTitle();
     rebuildMap();
     QSettings().setValue(QStringLiteral("project/last"), m_project.root());
+    rememberProject(m_project.root());
     return true;
 }
 
@@ -834,7 +920,8 @@ bool MainWindow::openFile(const QString &path)
     m_loading = false;
     m_dirty = false;
     m_tree->setCurrentIndex(m_model->index(m_file));
-    m_preview->setText(text, Project::isPlainText(m_file));
+    m_privateBanner->setVisible(isPrivateFile());
+    updatePreview(text);
     // A transcript of an interview gets the player and the transcript tools.
     m_transcriptKey.clear();
     if (m_data->isOpen())
@@ -1007,7 +1094,7 @@ void MainWindow::fileChangedOnDisk(const QString &path)
     QTextCursor c = m_editor->textCursor();
     c.setPosition(qMin(pos, int(text.size())));
     m_editor->setTextCursor(c);
-    m_preview->setText(text, Project::isPlainText(m_file));
+    updatePreview(text);
     statusBar()->showMessage(tr("Reloaded %1 (changed on disk)").arg(QFileInfo(path).fileName()), 4000);
 }
 
@@ -2287,4 +2374,303 @@ void MainWindow::showHistory()
     HistoryDialog dialog(m_history.get(), currentRelativeFile(), [this](const QString &f) { return currentText(f); }, this);
     connect(&dialog, &HistoryDialog::restoreRequested, this, &MainWindow::applyRestore);
     dialog.exec();
+}
+
+// --- edit menu, recent projects, help (usability pass) --------------------------
+
+QWidget *MainWindow::editTarget() const
+{
+    // The focused text field when there is one, else the open text.
+    QWidget *w = QApplication::focusWidget();
+    if (qobject_cast<QLineEdit *>(w) || qobject_cast<QPlainTextEdit *>(w) || qobject_cast<QTextEdit *>(w))
+        return w;
+    return m_editor;
+}
+
+void MainWindow::buildEditMenu()
+{
+    QMenu *edit = menuBar()->addMenu(tr("&Edit"));
+    auto add = [&](const QString &text, QKeySequence::StandardKey key, const char *slot) {
+        QAction *a = edit->addAction(text, this, [this, slot] { QMetaObject::invokeMethod(editTarget(), slot); });
+        a->setShortcut(key);
+        return a;
+    };
+    add(tr("&Undo"), QKeySequence::Undo, "undo");
+    add(tr("&Redo"), QKeySequence::Redo, "redo");
+    edit->addSeparator();
+    add(tr("Cu&t"), QKeySequence::Cut, "cut");
+    add(tr("&Copy"), QKeySequence::Copy, "copy");
+    add(tr("&Paste"), QKeySequence::Paste, "paste");
+    add(tr("Select &all"), QKeySequence::SelectAll, "selectAll");
+    edit->addSeparator();
+    QAction *find = edit->addAction(tr("&Find…"), this, [this] { m_findBar->showFind(); });
+    find->setShortcut(QKeySequence::Find);
+    QAction *next = edit->addAction(tr("Find &next"), this, [this] {
+        if (m_findBar->findEdit()->text().isEmpty())
+            m_findBar->showFind();
+        else
+            m_findBar->findNext();
+    });
+    next->setShortcut(QKeySequence::FindNext);
+    QAction *previous = edit->addAction(tr("Find pre&vious"), this, [this] {
+        if (m_findBar->findEdit()->text().isEmpty())
+            m_findBar->showFind();
+        else
+            m_findBar->findPrevious();
+    });
+    previous->setShortcut(QKeySequence::FindPrevious);
+    QAction *replace = edit->addAction(tr("R&eplace…"), this, [this] { m_findBar->showReplace(); });
+    replace->setShortcut(QKeySequence::Replace);
+    m_projectActions << find << next << previous << replace;
+}
+
+QStringList MainWindow::recentProjects()
+{
+    QStringList out;
+    for (const QString &p : QSettings().value(QStringLiteral("project/recent")).toStringList())
+        if (QFileInfo(p).isDir() && Project::looksLikeProject(p) && !out.contains(p))
+            out << p;
+    return out;
+}
+
+void MainWindow::rememberProject(const QString &root)
+{
+    QStringList list = QSettings().value(QStringLiteral("project/recent")).toStringList();
+    const QString path = QFileInfo(root).absoluteFilePath();
+    list.removeAll(path);
+    list.prepend(path);
+    while (list.size() > 10)
+        list.removeLast();
+    QSettings().setValue(QStringLiteral("project/recent"), list);
+    fillWelcomeRecent();
+}
+
+static QString shortPath(const QString &path)
+{
+    const QString home = QDir::homePath();
+    return path.startsWith(home + u'/') ? u'~' + path.mid(home.size()) : path;
+}
+
+void MainWindow::fillRecentMenu()
+{
+    if (!m_recentMenu)
+        return;
+    m_recentMenu->clear();
+    const QStringList list = recentProjects();
+    int n = 0;
+    for (const QString &path : list) {
+        ++n;
+        QString name = QFileInfo(path).fileName();
+        name.replace(u'&', QStringLiteral("&&"));
+        const QString text = n < 10 ? QStringLiteral("&%1  %2").arg(n).arg(name) : name;
+        QAction *a = m_recentMenu->addAction(text, this, [this, path] { openProject(path); });
+        a->setToolTip(path);
+        a->setStatusTip(shortPath(path));
+    }
+    if (list.isEmpty()) {
+        m_recentMenu->addAction(tr("No projects yet"))->setEnabled(false);
+        return;
+    }
+    m_recentMenu->addSeparator();
+    m_recentMenu->addAction(tr("&Clear the list"), this, [this] {
+        QSettings().remove(QStringLiteral("project/recent"));
+        fillWelcomeRecent();
+    });
+}
+
+void MainWindow::fillWelcomeRecent()
+{
+    if (!m_welcomeRecent)
+        return;
+    while (QLayoutItem *item = m_welcomeRecent->takeAt(0)) {
+        delete item->widget();
+        delete item;
+    }
+    const QStringList list = recentProjects().mid(0, 6);
+    m_welcomeRecentBox->setVisible(!list.isEmpty());
+    if (list.isEmpty())
+        return;
+    auto *label = new QLabel(tr("Recent projects"));
+    label->setForegroundRole(QPalette::PlaceholderText);
+    m_welcomeRecent->addWidget(label);
+    for (const QString &path : list) {
+        // The name, then the folder in a quieter colour.
+        auto *b = new QPushButton;
+        b->setFlat(true);
+        b->setToolTip(path);
+        b->setAccessibleName(QFileInfo(path).fileName() + QStringLiteral(", ") + shortPath(path));
+        auto *row = new QHBoxLayout(b);
+        row->setContentsMargins(8, 4, 8, 4);
+        row->setSpacing(12);
+        auto *name = new QLabel(QFileInfo(path).fileName());
+        auto *where = new QLabel(shortPath(path));
+        where->setForegroundRole(QPalette::PlaceholderText);
+        for (QLabel *l : {name, where}) {
+            l->setAttribute(Qt::WA_TransparentForMouseEvents);
+            row->addWidget(l);
+        }
+        row->addStretch();
+        b->setMinimumSize(qMax(360, row->sizeHint().width()), row->sizeHint().height());
+        connect(b, &QPushButton::clicked, this, [this, path] { openProject(path); });
+        m_welcomeRecent->addWidget(b);
+    }
+}
+
+bool MainWindow::openLastProject()
+{
+    const QString last = QSettings().value(QStringLiteral("project/last")).toString();
+    if (last.isEmpty())
+        return false;
+    if (!QFileInfo(last).isDir() || !Project::looksLikeProject(last)) {
+        statusBar()->showMessage(tr("The last project is no longer at %1").arg(shortPath(last)), 15000);
+        return false;
+    }
+    return openProject(last, QSettings().value(QStringLiteral("project/lastFile")).toString());
+}
+
+void MainWindow::rebalanceSplitter()
+{
+    QList<int> s = m_splitter->sizes();
+    if (s.size() != 3 || !m_splitter->isVisible())
+        return;
+    const int total = s[0] + s[1] + s[2];
+    const int want = qMin(560, total * 45 / 100);
+    int need = want - s[1];
+    if (need <= 0)
+        return;
+    auto take = [&](int i, int floor) {
+        if (s[i] == 0) // hidden
+            return;
+        const int t = qMin(qMax(0, s[i] - floor), need);
+        s[i] -= t;
+        s[1] += t;
+        need -= t;
+    };
+    take(0, 240);
+    take(2, 300);
+    m_splitter->setSizes(s);
+}
+
+bool MainWindow::isPrivateFile() const
+{
+    return m_project.isOpen() && !m_file.isEmpty()
+        && m_file.startsWith(QDir(m_project.root()).absoluteFilePath(QStringLiteral("private")) + u'/');
+}
+
+void MainWindow::updatePreview(const QString &text)
+{
+    if (isPrivateFile())
+        m_preview->setText(tr("*The preview is off for private files.*"), false);
+    else
+        m_preview->setText(text, Project::isPlainText(m_file));
+}
+
+void MainWindow::showShortcuts()
+{
+    QDialog d(this);
+    d.setWindowTitle(tr("Keyboard shortcuts"));
+    auto *layout = new QVBoxLayout(&d);
+    auto *filter = new QLineEdit;
+    filter->setPlaceholderText(tr("Filter, e.g. version or F9"));
+    filter->setClearButtonEnabled(true);
+    auto *tree = new QTreeWidget;
+    tree->setColumnCount(2);
+    tree->setHeaderLabels({tr("Command"), tr("Shortcut")});
+    tree->setRootIsDecorated(false);
+    tree->setAlternatingRowColors(true);
+    std::function<void(QMenu *, QTreeWidgetItem *)> walk = [&](QMenu *menu, QTreeWidgetItem *group) {
+        for (QAction *a : menu->actions()) {
+            if (a->isSeparator())
+                continue;
+            if (a->menu()) {
+                walk(a->menu(), group);
+                continue;
+            }
+            QStringList keys;
+            for (const QKeySequence &k : a->shortcuts())
+                keys << k.toString(QKeySequence::NativeText);
+            if (keys.isEmpty())
+                continue;
+            auto *item = new QTreeWidgetItem(group, {a->text().remove(u'&').remove(QChar(0x2026)),
+                                                     keys.join(QStringLiteral(", "))});
+            Q_UNUSED(item)
+        }
+    };
+    for (QAction *top : menuBar()->actions()) {
+        if (!top->menu())
+            continue;
+        auto *group = new QTreeWidgetItem(tree, {top->text().remove(u'&')});
+        QFont f = group->font(0);
+        f.setBold(true);
+        group->setFont(0, f);
+        group->setFirstColumnSpanned(true);
+        walk(top->menu(), group);
+        if (group->childCount() == 0)
+            delete group;
+    }
+    // Keys that live in the text itself.
+    auto *text = new QTreeWidgetItem(tree, {tr("In the text")});
+    QFont bold = text->font(0);
+    bold.setBold(true);
+    text->setFont(0, bold);
+    text->setFirstColumnSpanned(true);
+    new QTreeWidgetItem(text, {tr("Open a citation's source, a note or a conclusion"), tr("Ctrl+click")});
+    new QTreeWidgetItem(text, {tr("Find bar: next / previous match"), tr("Enter / Shift+Enter")});
+    new QTreeWidgetItem(text, {tr("Close the find bar"), tr("Esc")});
+    tree->expandAll();
+    tree->resizeColumnToContents(0);
+    connect(filter, &QLineEdit::textChanged, tree, [tree](const QString &t) {
+        for (int g = 0; g < tree->topLevelItemCount(); ++g) {
+            QTreeWidgetItem *group = tree->topLevelItem(g);
+            int shown = 0;
+            for (int i = 0; i < group->childCount(); ++i) {
+                QTreeWidgetItem *it = group->child(i);
+                const bool match = t.isEmpty() || it->text(0).contains(t, Qt::CaseInsensitive)
+                    || it->text(1).contains(t, Qt::CaseInsensitive);
+                it->setHidden(!match);
+                shown += match;
+            }
+            group->setHidden(shown == 0);
+        }
+    });
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    layout->addWidget(filter);
+    layout->addWidget(tree, 1);
+    layout->addWidget(buttons);
+    d.resize(620, 640);
+    d.exec();
+}
+
+void MainWindow::showFirstSteps()
+{
+    QDialog d(this);
+    d.setWindowTitle(tr("First steps"));
+    auto *layout = new QVBoxLayout(&d);
+    auto *text = new QTextBrowser;
+    text->setOpenExternalLinks(false);
+    text->setHtml(tr(
+        "<h3>First steps</h3><ol>"
+        "<li><b>A project is a folder.</b> Your texts are in text/, sources in sources/; everything is plain files "
+        "you can copy and back up.</li>"
+        "<li><b>Write</b> in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will "
+        "look.</li>"
+        "<li><b>Add sources:</b> Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview "
+        "(Ctrl+Shift+R). Their entries go into bibliography.bib, which Zotero can keep up to date.</li>"
+        "<li><b>Mark fragments:</b> select words in a source and press Ctrl+K to code them or Ctrl+L to make them "
+        "evidence for a conclusion.</li>"
+        "<li><b>Cite:</b> [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L "
+        "inserts a conclusion or a fragment.</li>"
+        "<li><b>Link notes:</b> [[name]] opens or creates a note; the Map tab shows how the notes connect.</li>"
+        "<li><b>Keep versions:</b> Versions → Keep version history; Ctrl+Alt+S then saves a version with a "
+        "description.</li>"
+        "<li><b>Export:</b> File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography "
+        "is added.</li></ol>"
+        "<p>All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).</p>"));
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
+    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
+    layout->addWidget(text, 1);
+    layout->addWidget(buttons);
+    d.resize(560, 560);
+    d.exec();
 }

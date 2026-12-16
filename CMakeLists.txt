@@ -30,8 +30,10 @@ target_link_libraries(midden_vimode PUBLIC Qt6::Widgets)
 # Everything except main(): shared by the app and the tests.
 add_library(midden_core STATIC
     src/app/Themes.cpp src/app/Themes.h
+    src/app/StandardButtons.cpp src/app/StandardButtons.h
     src/app/MainWindow.cpp src/app/MainWindow.h
     src/editor/Editor.cpp src/editor/Editor.h
+    src/editor/FindBar.cpp src/editor/FindBar.h
     src/project/ProjectData.cpp src/project/ProjectData.h
     src/sources/Bibliography.cpp src/sources/Bibliography.h
     src/sources/Citations.cpp src/sources/Citations.h

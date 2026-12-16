@@ -68,8 +68,6 @@ HistoryDialog::HistoryDialog(History *history, const QString &file,
     split->setSizes({280, 720});
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
-    // Qt 6.12 asks for "&Close", which several of its own translations lack.
-    buttons->button(QDialogButtonBox::Close)->setText(tr("&Close"));
     m_restoreFile = buttons->addButton(tr("Take back the whole file"), QDialogButtonBox::ActionRole);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(m_restoreFile, &QPushButton::clicked, this, &HistoryDialog::restoreFile);
