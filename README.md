@@ -96,8 +96,24 @@ Search and asking the sources (*Search* tab on the left, Ctrl+Shift+F):
   up in the passage and shows the words from the source file; anything not there is left out and
   counted. A quotation found this way becomes evidence for a conclusion or a citation in the text
 - the models run on this computer with llama.cpp (`llama-server`); *Search → Language models…*
-  downloads one once for all projects: Qwen3-Embedding 0.6B for meaning, Bielik 4.5B / 1.5B
-  (made for Polish) or Qwen3 4B for pointing at fragments. There is no online option
+  downloads one once for all projects: Qwen3-Embedding 0.6B for meaning, Ministral 3 8B / 3B,
+  Inkling 2 Mini or Qwen3 4B for pointing at fragments. There is no online option
+
+Version history (*Versions* menu, optional):
+
+- *Keep version history* turns it on for the project: an ordinary local git repository in
+  the project folder, kept with libgit2 (no git program, no server). Texts, transcripts,
+  `project.sql` and the bibliography are kept; recordings, PDFs, exports and `private/`
+  stay plain files outside it
+- a version is saved every ten minutes when something changed, when the project closes,
+  and on *Save version…* (Ctrl+Alt+S) with a few words of description
+- *Version history…* (Ctrl+Alt+H) compares a file with any version word by word; a
+  changed paragraph, or the whole file, is taken back as one edit that Ctrl+Z undoes
+- *Mark this version…* names a version ("For the supervisor, chapter 2"); *Variants* keep
+  separate copies of the texts to try another version of a chapter. Variants are never
+  merged automatically: take a whole file or single paragraphs over in the history window
+- turned off, the history stays in the folder; opened in a terminal it is a normal git
+  repository
 
 For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is not in TeX Live).
 - 20 colour themes plus your own `theme.json` (same format as B.LAIR_QT)
@@ -106,7 +122,7 @@ For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is
 ## Building
 
 Requirements: Qt ≥ 6.5 (Widgets, Pdf, PdfWidgets, Sql with SQLite, Concurrent, Multimedia, Network, LinguistTools), KF6 SyntaxHighlighting,
-md4c, tinyxml2, the Snowball stemmers (`libstemmer`), CMake, Ninja.
+md4c, tinyxml2, the Snowball stemmers (`libstemmer`), libgit2, CMake, Ninja.
 
 ```bash
 git submodule update --init
@@ -125,6 +141,19 @@ Optional programs, found at run time:
   in any format (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
 - `llama-server` from llama.cpp — searching by meaning and asking the sources
   (`MIDDEN_LLAMA_SERVER` points at another one)
+
+## Packages
+
+`packaging/` holds the recipes; none is published yet:
+
+- `cmake --install build` puts the program, its desktop entry, icon and AppStream data in
+  place (Linux); on Windows and macOS Qt's deploy script copies the Qt libraries beside it
+- Flatpak: `flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.re_v0.Midden.yml`
+- AppImage: `packaging/appimage/build-appimage.sh` (needs linuxdeploy and its Qt plugin)
+- macOS: `packaging/macos/make-icns.sh`, then a build makes `MIDDEN.app`;
+  `packaging/macos/sign-and-notarize.sh` signs it and has it notarized (Apple developer account)
+- Windows: a build with MSVC or MinGW makes `midden.exe` with its icon; `cmake --install` deploys Qt
+- FreeBSD: a port in `packaging/freebsd/editors/midden`
 
 ## Themes
 

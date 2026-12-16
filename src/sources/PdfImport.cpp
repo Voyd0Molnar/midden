@@ -54,6 +54,7 @@ QString ocrPage(QPdfDocument &pdf, int page, const QString &languages, const QSt
 
 QString normalisePage(QString s)
 {
+    s = PdfImport::cleanText(s);
     s.replace(QLatin1String("\r\n"), QLatin1String("\n"));
     s.remove(u'\f');
     // Join words hyphenated across lines: "przy-\nkład" -> "przykład".
@@ -63,6 +64,52 @@ QString normalisePage(QString s)
 }
 
 } // namespace
+
+QString PdfImport::cleanText(const QString &text)
+{
+    // Telugu code points standing in for Latin letters: only when the page has no
+    // other Telugu, so real Telugu text is left alone.
+    bool otherTelugu = false;
+    bool misreported = false;
+    for (const QChar c : text) {
+        const char16_t u = c.unicode();
+        if (u == 0x0C17 || u == 0x0C1D)
+            misreported = true;
+        else if (u >= 0x0C00 && u <= 0x0C7F)
+            otherTelugu = true;
+    }
+    const bool fixTelugu = misreported && !otherTelugu;
+    QString out;
+    out.reserve(text.size());
+    for (const QChar c : text) {
+        const char16_t u = c.unicode();
+        if (u == 0xFFFE || u == 0x00AD) // a hyphenation point, or a soft hyphen
+            continue;
+        if (u >= 0xF730 && u <= 0xF739) // old-style figures
+            out += QChar(u'0' + (u - 0xF730));
+        else if (u >= 0xF761 && u <= 0xF77A) // small capitals
+            out += QChar(u'a' + (u - 0xF761));
+        else if (u == 0xEECA) // Junicode's "fr", "fy" ligatures
+            out += QStringLiteral("fr");
+        else if (u == 0xEECD)
+            out += QStringLiteral("fy");
+        else if (fixTelugu && u == 0x0C17)
+            out += u'j';
+        else if (fixTelugu && u == 0x0C1D)
+            out += QChar(0x0142); // ł
+        else if (u == 0x01F1)
+            out += QStringLiteral("DZ");
+        else if (u == 0x01F2)
+            out += QStringLiteral("Dz");
+        else if (u == 0x01F3)
+            out += QStringLiteral("dz");
+        else if (u >= 0xFB00 && u <= 0xFB06) // ff, fi, fl, ffi, ffl, long st, st
+            out += QString(c).normalized(QString::NormalizationForm_KC);
+        else
+            out += c;
+    }
+    return out;
+}
 
 PdfImport::Info PdfImport::inspect(const QString &pdfPath)
 {

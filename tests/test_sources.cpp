@@ -78,6 +78,19 @@ class TestSources : public QObject
     Q_OBJECT
 private slots:
     // --- citations -------------------------------------------------------
+    void cleanPdfText()
+    {
+        // What the Junicode font of a Wolne Lektury PDF reports, line by line.
+        const QString raw = QString::fromUtf16(u"Ta lektura, podobnie \u0C17ak tysi\u0105ce, \u0C17est dost\u0119pna; fun\uFFFEdac\u0C17\u0119\n"
+                                               u"\uF774\u0C1D\uF775\uF76D. \uF731\uF739\uF735\uF738, \u01F3ie\u0142o, \u01F2ie\u0142o, \uEECAazes, nim\uEECD, \uFB01lozof");
+        QCOMPARE(PdfImport::cleanText(raw),
+                 QStringLiteral("Ta lektura, podobnie jak tysiące, jest dostępna; fundację\n"
+                                "tłum. 1958, dzieło, Dzieło, frazes, nimfy, filozof"));
+        // Real Telugu stays as it is.
+        const QString telugu = QString::fromUtf16(u"\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41");
+        QCOMPARE(PdfImport::cleanText(telugu), telugu);
+    }
+
     void parseCitations()
     {
         const QString t = QStringLiteral("A „cytat” [@kowalski2019, s. 45] i [zob. @a_b:c, ss. 12–14; @nowak2001] "

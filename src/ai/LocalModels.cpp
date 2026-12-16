@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "LocalModels.h"
 
+#include "Tools.h"
 #include "interviews/Whisper.h"
 
 #include <QCoreApplication>
@@ -38,15 +39,18 @@ QList<LocalModels::Model> LocalModels::catalogue()
         QStringLiteral("<|endoftext|>"));
     add(QStringLiteral("bge-m3"), QStringLiteral("gpustack/bge-m3-GGUF"), QStringLiteral("bge-m3-Q4_K_M.gguf"), 437778496,
         800, Embedding, tr("Smaller, many languages. MIT, BAAI"));
-    add(QStringLiteral("bielik-4.5b-v3"), QStringLiteral("speakleash/Bielik-4.5B-v3.0-Instruct-GGUF"),
-        QStringLiteral("Bielik-4.5B-v3.0-Instruct.Q8_0.gguf"), 5061215424, 6400, Chat,
-        tr("Made for Polish; the best choice for Polish sources if the memory allows. Apache 2.0, SpeakLeash"));
+    add(QStringLiteral("ministral-3-8b"), QStringLiteral("mistralai/Ministral-3-8B-Instruct-2512-GGUF"),
+        QStringLiteral("Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"), 5198911904, 6600, Chat,
+        tr("Recommended for pointing at fragments; many European languages. Apache 2.0, Mistral AI"));
+    add(QStringLiteral("inkling-2-mini"), QStringLiteral("unsloth/Inkling-2-Mini-GGUF"),
+        QStringLiteral("Inkling-2-Mini-UD-IQ3_XXS.gguf"), 11663310784, 13000, Chat,
+        tr("The most precise, for computers with a lot of memory; quick for its size. Apache 2.0, Thinking Machines Lab"));
     add(QStringLiteral("qwen3-4b-instruct"), QStringLiteral("unsloth/Qwen3-4B-Instruct-2507-GGUF"),
         QStringLiteral("Qwen3-4B-Instruct-2507-Q4_K_M.gguf"), 2497281120, 3800, Chat,
         tr("Many languages, Chinese and Japanese included. Apache 2.0, Qwen team"));
-    add(QStringLiteral("bielik-1.5b-v3"), QStringLiteral("speakleash/Bielik-1.5B-v3.0-Instruct-GGUF"),
-        QStringLiteral("Bielik-1.5B-v3.0-Instruct.Q8_0.gguf"), 1699568288, 2300, Chat,
-        tr("Polish, for weaker computers; points at fragments less precisely. Apache 2.0, SpeakLeash"));
+    add(QStringLiteral("ministral-3-3b"), QStringLiteral("mistralai/Ministral-3-3B-Instruct-2512-GGUF"),
+        QStringLiteral("Ministral-3-3B-Instruct-2512-Q4_K_M.gguf"), 2147023008, 3300, Chat,
+        tr("For weaker computers; points at fragments less precisely. Apache 2.0, Mistral AI"));
     return list;
 }
 
@@ -120,7 +124,7 @@ QString LocalModels::executable()
     const QByteArray env = qgetenv("MIDDEN_LLAMA_SERVER");
     if (!env.isEmpty())
         return QString::fromLocal8Bit(env);
-    return QStandardPaths::findExecutable(QStringLiteral("llama-server"));
+    return Tools::findExecutable(QStringLiteral("llama-server"));
 }
 
 QString LocalModels::fixedUrl()

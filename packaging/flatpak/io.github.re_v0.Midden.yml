@@ -1,0 +1,86 @@
+# Flatpak build of MIDDEN.
+#   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.re_v0.Midden.yml
+# (run from the repository root, with third_party/microtex checked out).
+# The KDE runtime brings Qt and KSyntaxHighlighting; the rest is built here.
+# Outside tools (pandoc, tectonic, tesseract, whisper.cpp, llama.cpp) are not bundled yet.
+id: io.github.re_v0.Midden
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: midden
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # interviews are played back
+  - --socket=pulseaudio
+  # projects are plain folders anywhere in the home folder
+  - --filesystem=home
+  # model downloads from huggingface.co and the local model server on 127.0.0.1
+  - --share=network
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib/cmake
+  - '*.a'
+modules:
+  - name: snowball
+    buildsystem: simple
+    build-commands:
+      - make -j${FLATPAK_BUILDER_N_JOBS} libstemmer.a
+      - install -Dm644 libstemmer.a ${FLATPAK_DEST}/lib/libstemmer.a
+      - install -Dm644 include/libstemmer.h ${FLATPAK_DEST}/include/libstemmer.h
+    sources:
+      - type: git
+        url: https://github.com/snowballstem/snowball.git
+        tag: v3.2.1
+        commit: dfa0d1823b8dfed6ae4f16cdd04b523f281d245b
+
+  - name: md4c
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_MD2HTML_EXECUTABLE=OFF
+    sources:
+      - type: git
+        url: https://github.com/mity/md4c.git
+        tag: release-0.5.3
+        commit: 472c417005c2c71b8617de4f7b8d6b30411d78f4
+
+  - name: tinyxml2
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -Dtinyxml2_BUILD_TESTING=OFF
+    sources:
+      - type: git
+        url: https://github.com/leethomason/tinyxml2.git
+        tag: 11.0.0
+        commit: 9148bdf719e997d1f474be6bcc7943881046dba1
+
+  - name: libgit2
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTS=OFF
+      - -DBUILD_CLI=OFF
+      - -DUSE_SSH=OFF
+    sources:
+      - type: git
+        url: https://github.com/libgit2/libgit2.git
+        tag: v1.9.8
+        commit: 22ebbe6b04048de51b74d4735de48503f9f3a7b6
+
+  - name: midden
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DMIDDEN_BUILD_TESTS=OFF
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - build-flatpak
+          - .flatpak-builder

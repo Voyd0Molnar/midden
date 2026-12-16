@@ -362,17 +362,17 @@ private slots:
         QTemporaryDir models;
         qputenv("MIDDEN_MODELS_DIR", models.path().toUtf8());
         QVERIFY(LocalModels::chosen(LocalModels::Chat).isEmpty());
-        const LocalModels::Model bielik = LocalModels::model(QStringLiteral("bielik-1.5b-v3"));
-        QVERIFY(bielik.url.startsWith(QLatin1String("https://huggingface.co/speakleash/")));
-        QCOMPARE(bielik.role, LocalModels::Chat);
-        writeFile(LocalModels::modelPath(bielik), QStringLiteral("fake"));
-        QCOMPARE(LocalModels::chosen(LocalModels::Chat), bielik.id);
+        const LocalModels::Model small = LocalModels::model(QStringLiteral("ministral-3-3b"));
+        QVERIFY(small.url.startsWith(QLatin1String("https://huggingface.co/mistralai/")));
+        QCOMPARE(small.role, LocalModels::Chat);
+        writeFile(LocalModels::modelPath(small), QStringLiteral("fake"));
+        QCOMPARE(LocalModels::chosen(LocalModels::Chat), small.id);
         QVERIFY(LocalModels::chosen(LocalModels::Embedding).isEmpty());
         // A model of the other kind is never used for a role.
         LocalModels::choose(LocalModels::Chat, QStringLiteral("qwen3-embedding-0.6b"));
-        QCOMPARE(LocalModels::chosen(LocalModels::Chat), bielik.id);
+        QCOMPARE(LocalModels::chosen(LocalModels::Chat), small.id);
         qputenv("MIDDEN_MEMORY_MB", "1000");
-        QVERIFY(LocalModels::hardwareProblem(LocalModels::model(QStringLiteral("bielik-4.5b-v3"))).contains(QStringLiteral("too weak")));
+        QVERIFY(LocalModels::hardwareProblem(LocalModels::model(QStringLiteral("inkling-2-mini"))).contains(QStringLiteral("too weak")));
         qunsetenv("MIDDEN_MEMORY_MB");
         const ModelCatalogue cat = LocalModels::modelsCatalogue();
         QCOMPARE(cat.models.size(), LocalModels::catalogue().size());
@@ -386,7 +386,7 @@ private slots:
             QSKIP("llama.cpp is not installed");
         QTemporaryDir models;
         qputenv("MIDDEN_MODELS_DIR", models.path().toUtf8());
-        writeFile(LocalModels::modelPath(LocalModels::model(QStringLiteral("bielik-1.5b-v3"))), QStringLiteral("fake"));
+        writeFile(LocalModels::modelPath(LocalModels::model(QStringLiteral("ministral-3-3b"))), QStringLiteral("fake"));
         LocalModels local;
         QVERIFY(local.unavailable(LocalModels::Chat).isEmpty());
         QVERIFY(!local.unavailable(LocalModels::Embedding).isEmpty()); // no embedding model

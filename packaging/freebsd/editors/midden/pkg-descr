@@ -1,0 +1,7 @@
+MIDDEN takes a humanities thesis from sources to a finished text without
+breaking the chain of evidence: every quotation and every conclusion points
+at an exact place in a book or in a recorded interview. It works on plain
+files in a folder, on this computer only: Markdown writing with a live
+preview, PDF sources with page-exact citations, interviews transcribed
+locally, conclusions backed by evidence, search with word forms and a
+version history with word-by-word comparison.

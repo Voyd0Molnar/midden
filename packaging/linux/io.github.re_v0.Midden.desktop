@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=MIDDEN
+GenericName=Writing environment for the humanities
+GenericName[pl]=Środowisko pisania dla humanistyki
+Comment=From sources and interviews to a finished text, with every quotation traceable
+Comment[pl]=Od źródeł i wywiadów do gotowego tekstu, z każdym cytatem do sprawdzenia
+Icon=io.github.re_v0.Midden
+Exec=midden %f
+Terminal=false
+Categories=Office;WordProcessor;
+Keywords=thesis;research;interview;transcription;qualitative;citation;markdown;
+Keywords[pl]=praca dyplomowa;badania;wywiad;transkrypcja;jakościowe;cytat;markdown;
+StartupWMClass=midden

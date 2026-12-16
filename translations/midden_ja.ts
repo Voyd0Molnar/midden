@@ -429,6 +429,102 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
     </message>
 </context>
 <context>
+    <name>History</name>
+    <message>
+        <location filename="../src/history/History.cpp" line="95" />
+        <source>unknown error</source>
+        <translation>不明なエラー</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="125" />
+        <source>Main text</source>
+        <translation>本文</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="130" />
+        <source>History started</source>
+        <translation>履歴の開始</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="210" />
+        <source>The project has no version history yet.</source>
+        <translation>プロジェクトにはまだ版の履歴がありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="215" />
+        <source>Version</source>
+        <translation>版</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="435" />
+        <source>Before the variant %1</source>
+        <translation>別案 %1 の前</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.cpp" line="466" />
+        <source>Before switching to another variant</source>
+        <translation>別の別案に切り替える前</translation>
+    </message>
+    <message>
+        <location filename="../src/history/History.h" line="69" />
+        <source>Automatic version</source>
+        <translation>自動保存の版</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryDialog</name>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="40" />
+        <source>Version history</source>
+        <translation>版の履歴</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="45" />
+        <source>%1 (this variant)</source>
+        <translation>%1（この版）</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="51" />
+        <source>Variant</source>
+        <translation>別案</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="52" />
+        <source>File</source>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="71" />
+        <source>Take back the whole file</source>
+        <translation>ファイル全体を戻す</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="152" />
+        <source>No versions of this file yet.</source>
+        <translation>このファイルにはまだ版がありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <source>Remove, as in this version</source>
+        <translation>この版と同じく削除する</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="190" />
+        <source>Take back this paragraph</source>
+        <translation>この段落を戻す</translation>
+    </message>
+    <message>
+        <location filename="../src/history/HistoryDialog.cpp" line="196" />
+        <source>The file is the same now as in this version.</source>
+        <translation>ファイルはいまこの版と同じです。</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/history/HistoryDialog.cpp" line="197" />
+        <source>%n paragraph(s) changed since this version. Struck out: words of the version that are gone now; marked: words added since.</source>
+        <translation><numerusform>この版から %n 段落が変わりました。取り消し線：いまはない版の語句、強調：その後に加えた語句。</numerusform></translation>
+    </message>
+</context>
+<context>
     <name>ImportDialog</name>
     <message>
         <location filename="../src/sources/ImportDialog.cpp" line="22" />
@@ -605,102 +701,107 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
 <context>
     <name>LocalModels</name>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="36" />
+        <location filename="../src/ai/LocalModels.cpp" line="37" />
         <source>Recommended for searching by meaning; many languages, Polish included. Apache 2.0, Qwen team</source>
         <translation>意味検索におすすめ。ポーランド語を含む多言語対応。Apache 2.0、Qwen チーム</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="40" />
+        <location filename="../src/ai/LocalModels.cpp" line="41" />
         <source>Smaller, many languages. MIT, BAAI</source>
         <translation>小型、多言語対応。MIT、BAAI</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="43" />
-        <source>Made for Polish; the best choice for Polish sources if the memory allows. Apache 2.0, SpeakLeash</source>
-        <translation>ポーランド語向け。メモリが足りればポーランド語の出典に最適。Apache 2.0、SpeakLeash</translation>
-    </message>
-    <message>
-        <location filename="../src/ai/LocalModels.cpp" line="46" />
+        <location filename="../src/ai/LocalModels.cpp" line="50" />
         <source>Many languages, Chinese and Japanese included. Apache 2.0, Qwen team</source>
         <translation>多言語対応（中国語・日本語を含む）。Apache 2.0、Qwen チーム</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="49" />
-        <source>Polish, for weaker computers; points at fragments less precisely. Apache 2.0, SpeakLeash</source>
-        <translation>ポーランド語、非力なコンピューター向け。断片の指摘はやや不正確。Apache 2.0、SpeakLeash</translation>
+        <location filename="../src/ai/LocalModels.cpp" line="44" />
+        <source>Recommended for pointing at fragments; many European languages. Apache 2.0, Mistral AI</source>
+        <translation>断片の指摘におすすめ。多くのヨーロッパ言語に対応。Apache 2.0、Mistral AI</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="92" />
+        <location filename="../src/ai/LocalModels.cpp" line="47" />
+        <source>The most precise, for computers with a lot of memory; quick for its size. Apache 2.0, Thinking Machines Lab</source>
+        <translation>最も正確。メモリの多いコンピューター向けで、規模の割に高速。Apache 2.0、Thinking Machines Lab</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="53" />
+        <source>For weaker computers; points at fragments less precisely. Apache 2.0, Mistral AI</source>
+        <translation>非力なコンピューター向け。断片の指摘はやや不正確。Apache 2.0、Mistral AI</translation>
+    </message>
+    <message>
+        <location filename="../src/ai/LocalModels.cpp" line="96" />
         <source>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. MIDDEN does not offer an online service instead: the cloud is just some company's computer, and your sources would leave yours.</source>
         <translation>現在このコンピューターでは %1 モデルを動かせません。約 %2 MB の空きメモリが必要ですが、空きは %3 MB です。他のプログラムを閉じるか、小さいモデルを選んでください。MIDDEN は代わりにオンラインサービスを勧めません。クラウドはどこかの会社のコンピューターにすぎず、出典があなたのコンピューターから出ていくことになります。</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="102" />
+        <location filename="../src/ai/LocalModels.cpp" line="106" />
         <source>Language models</source>
         <translation>言語モデル</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="103" />
+        <location filename="../src/ai/LocalModels.cpp" line="107" />
         <source>Searching by meaning and pointing at fragments run on this computer with llama.cpp. A model is downloaded once from huggingface.co and used for all projects. The model never writes text of its own into your work: it only points at passages of your sources, and MIDDEN shows only what is really there.</source>
         <translation>意味検索と断片の指摘は llama.cpp によりこのコンピューター上で動きます。モデルは huggingface.co から一度ダウンロードすれば、すべてのプロジェクトで使えます。モデルが自分の文章をあなたの作品に書き込むことはありません。出典の箇所を指し示すだけで、MIDDEN は実際にそこにあるものだけを表示します。</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="111" />
+        <location filename="../src/ai/LocalModels.cpp" line="115" />
         <source>search by meaning</source>
         <translation>意味検索</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="111" />
+        <location filename="../src/ai/LocalModels.cpp" line="115" />
         <source>pointing at fragments</source>
         <translation>断片の指摘</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="147" />
+        <location filename="../src/ai/LocalModels.cpp" line="151" />
         <source>llama.cpp is not installed (the llama-server program).</source>
         <translation>llama.cpp（llama-server）がインストールされていません。</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="149" />
+        <location filename="../src/ai/LocalModels.cpp" line="153" />
         <source>No model for searching by meaning yet: download one in Search → Language models…</source>
         <translation>意味検索用のモデルがまだありません。「検索 → 言語モデル…」でダウンロードしてください。</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="150" />
+        <location filename="../src/ai/LocalModels.cpp" line="154" />
         <source>No model for pointing at fragments yet: download one in Search → Language models…</source>
         <translation>断片を指し示すモデルがまだありません。「検索 → 言語モデル…」でダウンロードしてください。</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="179" />
+        <location filename="../src/ai/LocalModels.cpp" line="183" />
         <source>Stopped</source>
         <translation>停止しました</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="238" />
+        <location filename="../src/ai/LocalModels.cpp" line="242" />
         <source>llama.cpp stopped (%1): %2</source>
         <translation>llama.cpp が停止しました（%1）：%2</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="240" />
+        <location filename="../src/ai/LocalModels.cpp" line="244" />
         <source>Starting the model for searching by meaning…</source>
         <translation>意味検索のモデルを起動中…</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="241" />
+        <location filename="../src/ai/LocalModels.cpp" line="245" />
         <source>Starting the model for pointing at fragments…</source>
         <translation>断片を指し示すモデルを起動中…</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="266" />
+        <location filename="../src/ai/LocalModels.cpp" line="270" />
         <source>llama.cpp did not start in time</source>
         <translation>llama.cpp が時間内に起動しませんでした</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="302" />
+        <location filename="../src/ai/LocalModels.cpp" line="306" />
         <source>The model's answer could not be read</source>
         <translation>モデルの応答を読み取れませんでした</translation>
     </message>
     <message>
-        <location filename="../src/ai/LocalModels.cpp" line="342" />
+        <location filename="../src/ai/LocalModels.cpp" line="346" />
         <source>The model returned no vector for some passages</source>
         <translation>一部の箇所についてモデルがベクトルを返しませんでした</translation>
     </message>
@@ -708,228 +809,228 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="169" />
+        <location filename="../src/app/MainWindow.cpp" line="171" />
         <source>Files</source>
         <translation>ファイル</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="170" />
-        <location filename="../src/app/MainWindow.cpp" line="294" />
+        <location filename="../src/app/MainWindow.cpp" line="172" />
+        <location filename="../src/app/MainWindow.cpp" line="297" />
         <source>Sources</source>
         <translation>資料</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="172" />
+        <location filename="../src/app/MainWindow.cpp" line="186" />
         <source>Map</source>
         <translation>マップ</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="174" />
+        <location filename="../src/app/MainWindow.cpp" line="175" />
         <source>Search</source>
         <translation>検索</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="177" />
+        <location filename="../src/app/MainWindow.cpp" line="178" />
         <source>Codes</source>
         <translation>コード</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="180" />
+        <location filename="../src/app/MainWindow.cpp" line="181" />
         <source>Preview</source>
         <translation>プレビュー</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="181" />
+        <location filename="../src/app/MainWindow.cpp" line="182" />
         <source>Source</source>
         <translation>資料</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="183" />
+        <location filename="../src/app/MainWindow.cpp" line="184" />
         <source>Conclusions</source>
         <translation>結論</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="218" />
+        <location filename="../src/app/MainWindow.cpp" line="221" />
         <source>Margins, Interviews, Drafts, Data, Evidence, Notes</source>
         <translation>Margins, Interviews, Drafts, Data, Evidence, Notes</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="221" />
+        <location filename="../src/app/MainWindow.cpp" line="224" />
         <source>New project…</source>
         <translation>新しいプロジェクト…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="222" />
+        <location filename="../src/app/MainWindow.cpp" line="225" />
         <source>Open project…</source>
         <translation>プロジェクトを開く…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="268" />
+        <location filename="../src/app/MainWindow.cpp" line="271" />
         <source>Saved %1</source>
         <translation>%1 を保存しました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="423" />
+        <location filename="../src/app/MainWindow.cpp" line="426" />
         <source>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;No such conclusion yet. Ctrl+click creates it.&lt;/i&gt;</source>
         <translation>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;この結論はまだありません。Ctrl+クリックで作成します。&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="430" />
+        <location filename="../src/app/MainWindow.cpp" line="433" />
         <source>%n fragment(s). Ctrl+click shows it on the map.</source>
         <translation><numerusform>断片 %n 件。Ctrl+クリックでマップに表示します。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="469" />
+        <location filename="../src/app/MainWindow.cpp" line="472" />
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="470" />
+        <location filename="../src/app/MainWindow.cpp" line="473" />
         <source>&amp;New project…</source>
         <translation>新しいプロジェクト(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="471" />
+        <location filename="../src/app/MainWindow.cpp" line="474" />
         <source>&amp;Open project…</source>
         <translation>プロジェクトを開く(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="473" />
+        <location filename="../src/app/MainWindow.cpp" line="476" />
         <source>New &amp;text…</source>
         <translation>新しいテキスト(&amp;T)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="474" />
+        <location filename="../src/app/MainWindow.cpp" line="477" />
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="476" />
+        <location filename="../src/app/MainWindow.cpp" line="479" />
         <source>Export to &amp;Word (DOCX)</source>
         <translation>&amp;Word (DOCX) に書き出す</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="478" />
+        <location filename="../src/app/MainWindow.cpp" line="481" />
         <source>Export to &amp;OpenDocument (ODT)</source>
         <translation>&amp;OpenDocument (ODT) に書き出す</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="480" />
+        <location filename="../src/app/MainWindow.cpp" line="483" />
         <source>Show &amp;exports folder</source>
         <translation>書き出しフォルダーを表示(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="485" />
+        <location filename="../src/app/MainWindow.cpp" line="488" />
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="489" />
+        <location filename="../src/app/MainWindow.cpp" line="492" />
         <source>&amp;Project</source>
         <translation>プロジェクト(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="492" />
+        <location filename="../src/app/MainWindow.cpp" line="495" />
         <source>&amp;Conclusions</source>
         <translation>結論(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="493" />
+        <location filename="../src/app/MainWindow.cpp" line="496" />
         <source>&amp;New conclusion…</source>
         <translation>新しい結論(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="497" />
+        <location filename="../src/app/MainWindow.cpp" line="500" />
         <source>&amp;Evidence for a conclusion…</source>
         <translation>結論の根拠にする(&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="499" />
+        <location filename="../src/app/MainWindow.cpp" line="502" />
         <source>&amp;Insert conclusion or fragment…</source>
         <translation>結論または断片を挿入(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="502" />
+        <location filename="../src/app/MainWindow.cpp" line="505" />
         <source>Export &amp;footnotes with the evidence</source>
         <translation>根拠の脚注を付けて書き出す(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="504" />
+        <location filename="../src/app/MainWindow.cpp" line="507" />
         <source>On export, each reference to a conclusion becomes a footnote citing its fragments</source>
         <translation>書き出し時、結論への参照はそれぞれその断片を引用する脚注になります</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="511" />
+        <location filename="../src/app/MainWindow.cpp" line="514" />
         <source>&amp;Interview</source>
         <translation>インタビュー(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="512" />
+        <location filename="../src/app/MainWindow.cpp" line="515" />
         <source>&amp;Add interview…</source>
         <translation>インタビューを追加(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="514" />
+        <location filename="../src/app/MainWindow.cpp" line="517" />
         <source>Speech &amp;models…</source>
         <translation>音声モデル(&amp;M)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="519" />
+        <location filename="../src/app/MainWindow.cpp" line="522" />
         <source>&amp;Play / pause</source>
         <translation>再生/一時停止(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="521" />
+        <location filename="../src/app/MainWindow.cpp" line="524" />
         <source>Play from the &amp;cursor</source>
         <translation>カーソル位置から再生(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="527" />
+        <location filename="../src/app/MainWindow.cpp" line="530" />
         <source>&amp;Back 5 seconds</source>
         <translation>5 秒戻る(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="529" />
+        <location filename="../src/app/MainWindow.cpp" line="532" />
         <source>&amp;Forward 5 seconds</source>
         <translation>5 秒進む(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="531" />
+        <location filename="../src/app/MainWindow.cpp" line="534" />
         <source>&amp;New line at the playing moment</source>
         <translation>再生中の位置で改行(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="533" />
+        <location filename="../src/app/MainWindow.cpp" line="536" />
         <source>&amp;Speaker of this line</source>
         <translation>この行の話者(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="535" />
+        <location filename="../src/app/MainWindow.cpp" line="538" />
         <source>Speaker %1</source>
         <translation>話者 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="539" />
+        <location filename="../src/app/MainWindow.cpp" line="542" />
         <source>Name the &amp;speakers…</source>
         <translation>話者に名前を付ける(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="544" />
+        <location filename="../src/app/MainWindow.cpp" line="547" />
         <source>Speakers</source>
         <translation>話者</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="545" />
+        <location filename="../src/app/MainWindow.cpp" line="548" />
         <source>Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):</source>
         <translation>話者ラベルを順にセミコロン区切りで（Alt+1、Alt+2…）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="556" />
+        <location filename="../src/app/MainWindow.cpp" line="559" />
         <source>&amp;Pseudonyms for export…</source>
         <translation>書き出し用の仮名(&amp;P)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="565" />
+        <location filename="../src/app/MainWindow.cpp" line="568" />
         <source># Real name = pseudonym, one per line. Every export replaces the names on the left.
 # This folder is listed in .gitignore: keep it out of shared copies.
 # Jan Kowalski = Piotr
@@ -940,594 +1041,730 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
 </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="572" />
+        <location filename="../src/app/MainWindow.cpp" line="575" />
         <source>&amp;Code the selection…</source>
         <translation>選択範囲にコードを付ける(&amp;C)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="578" />
+        <location filename="../src/app/MainWindow.cpp" line="581" />
         <source>&amp;Search</source>
         <translation>検索(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="579" />
+        <location filename="../src/app/MainWindow.cpp" line="582" />
         <source>&amp;Search the project…</source>
         <translation>プロジェクトを検索(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="581" />
+        <location filename="../src/app/MainWindow.cpp" line="584" />
         <source>&amp;Ask the sources…</source>
         <translation>出典に尋ねる(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="584" />
+        <location filename="../src/app/MainWindow.cpp" line="587" />
         <source>&amp;Language models…</source>
         <translation>言語モデル(&amp;L)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="591" />
+        <location filename="../src/app/MainWindow.cpp" line="596" />
         <source>&amp;View</source>
         <translation>表示(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="592" />
+        <location filename="../src/app/MainWindow.cpp" line="597" />
         <source>&amp;Vi mode</source>
         <translation>&amp;Vi モード</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="596" />
+        <location filename="../src/app/MainWindow.cpp" line="601" />
         <source>&amp;Monospaced font</source>
         <translation>等幅フォント(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="600" />
+        <location filename="../src/app/MainWindow.cpp" line="605" />
         <source>Project &amp;files</source>
         <translation>プロジェクトのファイル(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="605" />
+        <location filename="../src/app/MainWindow.cpp" line="610" />
         <source>&amp;Preview</source>
         <translation>プレビュー(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="610" />
+        <location filename="../src/app/MainWindow.cpp" line="615" />
         <source>&amp;Conclusions map</source>
         <translation>結論マップ(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="614" />
+        <location filename="../src/app/MainWindow.cpp" line="619" />
         <source>&amp;Theme</source>
         <translation>テーマ(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="615" />
+        <location filename="../src/app/MainWindow.cpp" line="620" />
         <source>&amp;Language</source>
         <translation>言語(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="617" />
+        <location filename="../src/app/MainWindow.cpp" line="622" />
         <source>&amp;Help</source>
         <translation>ヘルプ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="618" />
+        <location filename="../src/app/MainWindow.cpp" line="623" />
         <source>&amp;About MIDDEN</source>
         <translation>MIDDEN について(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="637" />
-        <location filename="../src/app/MainWindow.cpp" line="673" />
+        <location filename="../src/app/MainWindow.cpp" line="642" />
+        <location filename="../src/app/MainWindow.cpp" line="678" />
         <source>System</source>
         <translation>システム</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="642" />
+        <location filename="../src/app/MainWindow.cpp" line="647" />
         <source>My theme (theme.json)</source>
         <translation>マイテーマ (theme.json)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="646" />
-        <location filename="../src/app/MainWindow.cpp" line="655" />
-        <location filename="../src/app/MainWindow.cpp" line="663" />
+        <location filename="../src/app/MainWindow.cpp" line="651" />
+        <location filename="../src/app/MainWindow.cpp" line="660" />
+        <location filename="../src/app/MainWindow.cpp" line="668" />
         <source>Theme</source>
         <translation>テーマ</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="652" />
+        <location filename="../src/app/MainWindow.cpp" line="657" />
         <source>Edit theme.json…</source>
         <translation>theme.json を編集…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="660" />
+        <location filename="../src/app/MainWindow.cpp" line="665" />
         <source>Reload theme</source>
         <translation>テーマを再読み込み</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="692" />
+        <location filename="../src/app/MainWindow.cpp" line="697" />
         <source>Language</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="692" />
+        <location filename="../src/app/MainWindow.cpp" line="697" />
         <source>The new language will be used after MIDDEN restarts.</source>
         <translation>新しい言語は MIDDEN の再起動後に反映されます。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="711" />
+        <location filename="../src/app/MainWindow.cpp" line="716" />
         <source>Unsaved text</source>
         <translation>未保存のテキスト</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="712" />
+        <location filename="../src/app/MainWindow.cpp" line="717" />
         <source>The text could not be saved. Close anyway?</source>
         <translation>テキストを保存できませんでした。閉じてもよいですか？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="749" />
+        <location filename="../src/app/MainWindow.cpp" line="760" />
         <source>Project data</source>
         <translation>プロジェクトデータ</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="749" />
+        <location filename="../src/app/MainWindow.cpp" line="760" />
         <source>project.sql could not be read: %1</source>
         <translation>project.sql を読み込めませんでした：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="810" />
+        <location filename="../src/app/MainWindow.cpp" line="821" />
         <source>Cannot open</source>
         <translation>開けません</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="810" />
+        <location filename="../src/app/MainWindow.cpp" line="821" />
         <source>Cannot open %1</source>
         <translation>%1 を開けません</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="868" />
+        <location filename="../src/app/MainWindow.cpp" line="879" />
         <source>Choose or create an empty folder for the project</source>
         <translation>プロジェクト用の空のフォルダーを選択または作成してください</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="873" />
+        <location filename="../src/app/MainWindow.cpp" line="884" />
         <source>New project</source>
         <translation>新しいプロジェクト</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="881" />
+        <location filename="../src/app/MainWindow.cpp" line="892" />
         <source>Open a project folder</source>
         <translation>プロジェクトフォルダーを開く</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="886" />
-        <location filename="../src/app/MainWindow.cpp" line="892" />
+        <location filename="../src/app/MainWindow.cpp" line="897" />
+        <location filename="../src/app/MainWindow.cpp" line="903" />
         <source>Open project</source>
         <translation>プロジェクトを開く</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="887" />
+        <location filename="../src/app/MainWindow.cpp" line="898" />
         <source>This folder has no text/ folder yet. Set it up as a MIDDEN project?</source>
         <translation>このフォルダーにはまだ text/ フォルダーがありません。MIDDEN プロジェクトとして準備しますか？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="904" />
-        <location filename="../src/app/MainWindow.cpp" line="912" />
+        <location filename="../src/app/MainWindow.cpp" line="915" />
+        <location filename="../src/app/MainWindow.cpp" line="923" />
         <source>New text</source>
         <translation>新しいテキスト</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="905" />
+        <location filename="../src/app/MainWindow.cpp" line="916" />
         <source>File name (.md for markdown, .txt for plain text):</source>
         <translation>ファイル名（Markdown は .md、プレーンテキストは .txt）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="925" />
-        <location filename="../src/app/MainWindow.cpp" line="930" />
+        <location filename="../src/app/MainWindow.cpp" line="936" />
+        <location filename="../src/app/MainWindow.cpp" line="941" />
         <source>Not saved</source>
         <translation>未保存</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="977" />
+        <location filename="../src/app/MainWindow.cpp" line="988" />
         <source>%1 was removed from disk</source>
         <translation>%1 はディスクから削除されました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="988" />
+        <location filename="../src/app/MainWindow.cpp" line="999" />
         <source>%1 changed on disk; your version is kept</source>
         <translation>%1 がディスク上で変更されました。編集中の内容を保持します</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1000" />
+        <location filename="../src/app/MainWindow.cpp" line="1011" />
         <source>Reloaded %1 (changed on disk)</source>
         <translation>%1 を再読み込みしました（ディスク上で変更）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1008" />
+        <location filename="../src/app/MainWindow.cpp" line="1019" />
         <source>Exporting…</source>
         <translation>書き出し中…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1043" />
+        <location filename="../src/app/MainWindow.cpp" line="1054" />
         <source>Exporting with %n pseudonym(s)…</source>
         <translation><numerusform>%n 個の仮名を使って書き出し中…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1050" />
-        <location filename="../src/app/MainWindow.cpp" line="1055" />
+        <location filename="../src/app/MainWindow.cpp" line="1061" />
+        <location filename="../src/app/MainWindow.cpp" line="1066" />
         <source>Export</source>
         <translation>書き出し</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1053" />
+        <location filename="../src/app/MainWindow.cpp" line="1064" />
         <source>Exported to %1</source>
         <translation>%1 に書き出しました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1066" />
+        <location filename="../src/app/MainWindow.cpp" line="1077" />
         <source>NORMAL</source>
         <translation>ノーマル</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1067" />
+        <location filename="../src/app/MainWindow.cpp" line="1078" />
         <source>INSERT</source>
         <translation>挿入</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1068" />
+        <location filename="../src/app/MainWindow.cpp" line="1079" />
         <source>VISUAL</source>
         <translation>ビジュアル</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1069" />
+        <location filename="../src/app/MainWindow.cpp" line="1080" />
         <source>V-LINE</source>
         <translation>ビジュアル行</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1070" />
+        <location filename="../src/app/MainWindow.cpp" line="1081" />
         <source>COMMAND</source>
         <translation>コマンド</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1075" />
+        <location filename="../src/app/MainWindow.cpp" line="1086" />
         <source>%n word(s)</source>
         <translation><numerusform>%n 語</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1076" />
+        <location filename="../src/app/MainWindow.cpp" line="1087" />
         <source>Editing</source>
         <translation>編集中</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1076" />
+        <location filename="../src/app/MainWindow.cpp" line="1087" />
         <source>Saved</source>
         <translation>保存済み</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1091" />
+        <location filename="../src/app/MainWindow.cpp" line="1102" />
         <source>pandoc: %1&lt;br/&gt;TeX engine: %2</source>
         <translation>pandoc：%1&lt;br/&gt;TeX エンジン：%2</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1092" />
-        <location filename="../src/app/MainWindow.cpp" line="1093" />
+        <location filename="../src/app/MainWindow.cpp" line="1103" />
+        <location filename="../src/app/MainWindow.cpp" line="1104" />
         <source>not found</source>
         <translation>見つかりません</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1095" />
+        <location filename="../src/app/MainWindow.cpp" line="1106" />
         <source>About MIDDEN</source>
         <translation>MIDDEN について</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2059" />
+        <location filename="../src/app/MainWindow.cpp" line="2070" />
         <source>The words could not be found in the source again</source>
         <translation>出典でその語句をもう一度見つけられませんでした</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1119" />
+        <location filename="../src/app/MainWindow.cpp" line="2084" />
+        <source>Ve&amp;rsions</source>
+        <translation>版(&amp;R)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2085" />
+        <source>&amp;Keep version history</source>
+        <translation>版の履歴を残す(&amp;K)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2087" />
+        <source>Save versions of the texts, transcripts and project data in the project folder</source>
+        <translation>文章・文字起こし・プロジェクトデータの版をプロジェクトフォルダーに保存します</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2093" />
+        <source>&amp;Save version…</source>
+        <translation>版を保存(&amp;S)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2095" />
+        <location filename="../src/app/MainWindow.cpp" line="2209" />
+        <source>Save version</source>
+        <translation>版を保存</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2096" />
+        <source>What is in this version? (may stay empty)</source>
+        <translation>この版の内容は？（空のままでも可）</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2099" />
+        <source>Version</source>
+        <translation>版</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2102" />
+        <source>Version &amp;history…</source>
+        <translation>版の履歴(&amp;H)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2104" />
+        <source>&amp;Mark this version…</source>
+        <translation>この版に印を付ける(&amp;M)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2106" />
+        <location filename="../src/app/MainWindow.cpp" line="2115" />
+        <source>Mark this version</source>
+        <translation>この版に印を付ける</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2107" />
+        <source>Name of the mark, e.g. "For the supervisor, chapter 2":</source>
+        <translation>印の名前（例：「指導教員へ、第2章」）：</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2117" />
+        <source>Version marked: %1</source>
+        <translation>版に印を付けました：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2119" />
+        <source>&amp;Variants</source>
+        <translation>別案(&amp;V)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2146" />
+        <source>&amp;New variant…</source>
+        <translation>新しい別案(&amp;N)…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2149" />
+        <location filename="../src/app/MainWindow.cpp" line="2159" />
+        <source>New variant</source>
+        <translation>新しい別案</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2150" />
+        <source>A variant is a separate copy of the texts to try another version of a chapter. Name:</source>
+        <translation>別案は、章の別の書き方を試すための文章の独立したコピーです。名前：</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2161" />
+        <location filename="../src/app/MainWindow.cpp" line="2236" />
+        <source>Now writing in the variant %1</source>
+        <translation>いまは別案 %1 で書いています</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2181" />
+        <source>Version history is off; the versions saved so far stay in the project folder.</source>
+        <translation>版の履歴はオフです。これまでの版はプロジェクトフォルダーに残ります。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2189" />
+        <location filename="../src/app/MainWindow.cpp" line="2266" />
+        <source>Version history</source>
+        <translation>版の履歴</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2189" />
+        <source>The version history could not be started: %1</source>
+        <translation>版の履歴を開始できませんでした：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2191" />
+        <source>Version history is on: a version is saved every ten minutes and when the project closes.</source>
+        <translation>版の履歴はオンです。10分ごとと、プロジェクトを閉じるときに版を保存します。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2207" />
+        <source>The automatic version could not be saved: %1</source>
+        <translation>自動保存の版を保存できませんでした：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2213" />
+        <source>Version saved</source>
+        <translation>版を保存しました</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2225" />
+        <source>Variants</source>
+        <translation>別案</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2225" />
+        <source>The variant could not be opened: %1</source>
+        <translation>別案を開けませんでした：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="2274" />
+        <source>Taken back from the version: %1</source>
+        <translation>版から戻しました：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1130" />
         <source>&amp;Import PDF source…</source>
         <translation>PDF 資料を取り込む(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1122" />
+        <location filename="../src/app/MainWindow.cpp" line="1133" />
         <source>Text &amp;language</source>
         <translation>本文の言語(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1136" />
+        <location filename="../src/app/MainWindow.cpp" line="1147" />
         <source>Used for quotation marks, OCR and citation formatting in exports</source>
         <translation>引用符、OCR、書き出し時の引用書式に使われます</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1142" />
+        <location filename="../src/app/MainWindow.cpp" line="1153" />
         <source>Open &amp;bibliography.bib</source>
         <translation>&amp;bibliography.bib を開く</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1150" />
+        <location filename="../src/app/MainWindow.cpp" line="1161" />
         <source>Citation &amp;style (CSL)…</source>
         <translation>引用スタイル (CSL)(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1156" />
+        <location filename="../src/app/MainWindow.cpp" line="1167" />
         <source>Choose a citation style</source>
         <translation>引用スタイルを選択</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1157" />
+        <location filename="../src/app/MainWindow.cpp" line="1168" />
         <source>Citation styles (*.csl)</source>
         <translation>引用スタイル (*.csl)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1163" />
+        <location filename="../src/app/MainWindow.cpp" line="1174" />
         <source>Citation style</source>
         <translation>引用スタイル</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1163" />
+        <location filename="../src/app/MainWindow.cpp" line="1174" />
         <source>Cannot copy %1</source>
         <translation>%1 をコピーできません</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1166" />
+        <location filename="../src/app/MainWindow.cpp" line="1177" />
         <source>Exports will use %1</source>
         <translation>書き出しに %1 を使います</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1196" />
-        <location filename="../src/app/MainWindow.cpp" line="1232" />
-        <location filename="../src/app/MainWindow.cpp" line="1436" />
+        <location filename="../src/app/MainWindow.cpp" line="1207" />
+        <location filename="../src/app/MainWindow.cpp" line="1243" />
+        <location filename="../src/app/MainWindow.cpp" line="1447" />
         <source>and</source>
         <translation>・</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1196" />
-        <location filename="../src/app/MainWindow.cpp" line="1232" />
-        <location filename="../src/app/MainWindow.cpp" line="1436" />
+        <location filename="../src/app/MainWindow.cpp" line="1207" />
+        <location filename="../src/app/MainWindow.cpp" line="1243" />
+        <location filename="../src/app/MainWindow.cpp" line="1447" />
         <source>et al.</source>
         <translation>ほか</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1227" />
+        <location filename="../src/app/MainWindow.cpp" line="1238" />
         <source>Interview recording. Ctrl+click opens that moment.</source>
         <translation>インタビューの録音。Ctrl+クリックでその時点を開きます。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1238" />
+        <location filename="../src/app/MainWindow.cpp" line="1249" />
         <source>&lt;b&gt;@%1&lt;/b&gt; is not in bibliography.bib</source>
         <translation>&lt;b&gt;@%1&lt;/b&gt; は bibliography.bib にありません</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1242" />
+        <location filename="../src/app/MainWindow.cpp" line="1253" />
         <source>PDF in the project, %n fragment(s). Ctrl+click opens the page.</source>
         <translation><numerusform>プロジェクト内に PDF があります（断片 %n 件）。Ctrl+クリックでページを開きます。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1245" />
+        <location filename="../src/app/MainWindow.cpp" line="1256" />
         <source>No PDF imported for this key.</source>
         <translation>このキーの PDF はまだ取り込まれていません。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1259" />
+        <location filename="../src/app/MainWindow.cpp" line="1270" />
         <source>@%1 has no imported PDF yet (Project → Import PDF source)</source>
         <translation>@%1 の PDF はまだ取り込まれていません（プロジェクト → PDF 資料を取り込む）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1260" />
+        <location filename="../src/app/MainWindow.cpp" line="1271" />
         <source>Unknown citation key: @%1</source>
         <translation>不明な引用キー：@%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1305" />
-        <location filename="../src/app/MainWindow.cpp" line="1312" />
+        <location filename="../src/app/MainWindow.cpp" line="1316" />
+        <location filename="../src/app/MainWindow.cpp" line="1323" />
         <source>Remove source</source>
         <translation>資料を外す</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1306" />
+        <location filename="../src/app/MainWindow.cpp" line="1317" />
         <source>Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, and bibliography.bib is not changed.</source>
         <translation>@%1 をプロジェクトから外しますか？断片は削除されます。PDF とテキストファイルは sources/ に残り、bibliography.bib は変更されません。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1321" />
+        <location filename="../src/app/MainWindow.cpp" line="1332" />
         <source>Import a PDF</source>
         <translation>PDF を取り込む</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1321" />
+        <location filename="../src/app/MainWindow.cpp" line="1332" />
         <source>PDF files (*.pdf)</source>
         <translation>PDF ファイル (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1331" />
+        <location filename="../src/app/MainWindow.cpp" line="1342" />
         <source>Tesseract is not installed: pages without a text layer (scans) will stay empty.</source>
         <translation>Tesseract がインストールされていません。テキスト層のないページ（スキャン）は空のままになります。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1333" />
+        <location filename="../src/app/MainWindow.cpp" line="1344" />
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract にこの本文言語（%1）のデータがありません。スキャンしたページは %2 として読み取ります。より良い結果のため言語データをインストールしてください。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1348" />
-        <location filename="../src/app/MainWindow.cpp" line="1355" />
-        <location filename="../src/app/MainWindow.cpp" line="1376" />
-        <location filename="../src/app/MainWindow.cpp" line="1383" />
+        <location filename="../src/app/MainWindow.cpp" line="1359" />
+        <location filename="../src/app/MainWindow.cpp" line="1366" />
+        <location filename="../src/app/MainWindow.cpp" line="1387" />
         <location filename="../src/app/MainWindow.cpp" line="1394" />
+        <location filename="../src/app/MainWindow.cpp" line="1405" />
         <source>Import PDF</source>
         <translation>PDF の取り込み</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1348" />
-        <location filename="../src/app/MainWindow.cpp" line="1529" />
+        <location filename="../src/app/MainWindow.cpp" line="1359" />
+        <location filename="../src/app/MainWindow.cpp" line="1540" />
         <source>Cannot copy %1 into the project</source>
         <translation>%1 をプロジェクトにコピーできません</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1367" />
+        <location filename="../src/app/MainWindow.cpp" line="1378" />
         <source>Reading %1…</source>
         <translation>%1 を読み込み中…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1387" />
+        <location filename="../src/app/MainWindow.cpp" line="1398" />
         <source>Imported @%1: %n page(s)</source>
         <translation><numerusform>@%1 を取り込みました：%n ページ</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1389" />
+        <location filename="../src/app/MainWindow.cpp" line="1400" />
         <source>%n read by OCR</source>
         <translation><numerusform>%n ページを OCR で読み取り</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1391" />
+        <location filename="../src/app/MainWindow.cpp" line="1402" />
         <source>%n without text</source>
         <translation><numerusform>%n ページはテキストなし</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1472" />
+        <location filename="../src/app/MainWindow.cpp" line="1483" />
         <source>New conclusion: write it out in the Conclusions panel</source>
         <translation>新しい結論：「結論」パネルで文章にしてください</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1483" />
+        <location filename="../src/app/MainWindow.cpp" line="1494" />
         <source>New note</source>
         <translation>新しいノート</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1490" />
+        <location filename="../src/app/MainWindow.cpp" line="1501" />
         <source>Created %1</source>
         <translation>%1 を作成しました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1504" />
+        <location filename="../src/app/MainWindow.cpp" line="1515" />
         <source>Add an interview recording</source>
         <translation>インタビューの録音を追加</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1505" />
+        <location filename="../src/app/MainWindow.cpp" line="1516" />
         <source>Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)</source>
         <translation>録音 (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1529" />
-        <location filename="../src/app/MainWindow.cpp" line="1553" />
+        <location filename="../src/app/MainWindow.cpp" line="1540" />
+        <location filename="../src/app/MainWindow.cpp" line="1564" />
         <source>Add interview</source>
         <translation>インタビューを追加</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1575" />
-        <location filename="../src/app/MainWindow.cpp" line="1600" />
-        <location filename="../src/app/MainWindow.cpp" line="1640" />
-        <location filename="../src/app/MainWindow.cpp" line="1645" />
+        <location filename="../src/app/MainWindow.cpp" line="1586" />
+        <location filename="../src/app/MainWindow.cpp" line="1611" />
+        <location filename="../src/app/MainWindow.cpp" line="1651" />
+        <location filename="../src/app/MainWindow.cpp" line="1656" />
         <source>Transcribe</source>
         <translation>文字起こし</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1577" />
+        <location filename="../src/app/MainWindow.cpp" line="1588" />
         <source>whisper.cpp is not installed. Install it (the whisper-cli program) to transcribe on this computer.</source>
         <translation>whisper.cpp がインストールされていません。このコンピューターで文字起こしするには whisper-cli をインストールしてください。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1578" />
+        <location filename="../src/app/MainWindow.cpp" line="1589" />
         <source>No speech model yet: Interview → Speech models… downloads one.</source>
         <translation>音声モデルがありません。インタビュー → 音声モデル… から入手できます。</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1583" />
+        <location filename="../src/app/MainWindow.cpp" line="1594" />
         <source>Transcribe again</source>
         <translation>もう一度文字起こし</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1584" />
+        <location filename="../src/app/MainWindow.cpp" line="1595" />
         <source>Model (the current transcript is replaced; corrections are lost):</source>
         <translation>モデル（現在の文字起こしは置き換えられ、修正は失われます）：</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1593" />
+        <location filename="../src/app/MainWindow.cpp" line="1604" />
         <source>A transcription is already running</source>
         <translation>文字起こしはすでに実行中です</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1600" />
+        <location filename="../src/app/MainWindow.cpp" line="1611" />
         <source>Try anyway?</source>
         <translation>それでも試しますか？</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1609" />
+        <location filename="../src/app/MainWindow.cpp" line="1620" />
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1610" />
+        <location filename="../src/app/MainWindow.cpp" line="1621" />
         <source>Stop the transcription</source>
         <translation>文字起こしを停止</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1622" />
+        <location filename="../src/app/MainWindow.cpp" line="1633" />
         <source>Transcribing %1…</source>
         <translation>%1 を文字起こし中…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1645" />
+        <location filename="../src/app/MainWindow.cpp" line="1656" />
+        <location filename="../src/app/MainWindow.cpp" line="2266" />
         <source>Cannot write %1</source>
         <translation>%1 を書き込めません</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1663" />
+        <location filename="../src/app/MainWindow.cpp" line="1674" />
         <source>%1 transcribed: %n line(s)</source>
         <translation><numerusform>%1 の文字起こし完了：%n 行</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1911" />
+        <location filename="../src/app/MainWindow.cpp" line="1922" />
         <source>Select words in a transcript or in a source's text first</source>
         <translation>まず文字起こしか資料のテキストで語句を選んでください</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1934" />
+        <location filename="../src/app/MainWindow.cpp" line="1945" />
         <source>Conclusion… (Enter adds the fragment, new text writes a new conclusion)</source>
         <translation>結論…（Enter で断片を追加、新しい文を入力すると新しい結論）</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1939" />
+        <location filename="../src/app/MainWindow.cpp" line="1950" />
         <source>Already evidence for this conclusion; Enter removes it</source>
         <translation>すでにこの結論の根拠です。Enter で外します</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1941" />
+        <location filename="../src/app/MainWindow.cpp" line="1952" />
         <source>New conclusion “%1”</source>
         <translation>新しい結論「%1」</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1962" />
+        <location filename="../src/app/MainWindow.cpp" line="1973" />
         <source>Removed from “%1”</source>
         <translation>「%1」から外しました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1966" />
+        <location filename="../src/app/MainWindow.cpp" line="1977" />
         <source>Evidence for “%1”</source>
         <translation>「%1」の根拠にしました</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1975" />
+        <location filename="../src/app/MainWindow.cpp" line="1986" />
         <source>Conclusion or fragment to insert…</source>
         <translation>挿入する結論または断片…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1773" />
+        <location filename="../src/app/MainWindow.cpp" line="1784" />
         <source>Code removed: %1</source>
         <translation>コードを外しました：%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1096" />
+        <location filename="../src/app/MainWindow.cpp" line="1107" />
         <source>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</source>
         <translation>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;人文学のための執筆環境。&lt;/p&gt;&lt;p&gt;Mozilla Public License 2.0 で提供されます。Vi モードは MIT ライセンスです。&lt;br/&gt;Qt (LGPL 3)、KSyntaxHighlighting (MIT)、md4c (MIT)、MicroTeX (MIT)、Snowball (BSD) を使用しています。&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1774" />
+        <location filename="../src/app/MainWindow.cpp" line="1785" />
         <source>Coded as %1</source>
         <translation>%1 としてコード化</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1784" />
+        <location filename="../src/app/MainWindow.cpp" line="1795" />
         <source>No speaker %1: Interview → Name the speakers…</source>
         <translation>話者 %1 がいません：インタビュー → 話者に名前を付ける…</translation>
     </message>
@@ -2253,91 +2490,91 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</source
 <context>
     <name>Whisper</name>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="28" />
+        <location filename="../src/interviews/Whisper.cpp" line="36" />
         <source>Recommended: almost as accurate as the full model for Polish, a third of its size</source>
         <translation>推奨：ポーランド語ではフルモデルとほぼ同等の精度で、サイズは 3 分の 1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="30" />
+        <location filename="../src/interviews/Whisper.cpp" line="38" />
         <source>The most accurate; needs more memory</source>
         <translation>最も高精度。より多くのメモリが必要</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="32" />
+        <location filename="../src/interviews/Whisper.cpp" line="40" />
         <source>For weaker computers; noticeably more mistakes</source>
         <translation>非力なコンピューター向け。誤りが目立って増えます</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="34" />
+        <location filename="../src/interviews/Whisper.cpp" line="42" />
         <source>Very fast and rough; for a first look only</source>
         <translation>非常に速いが粗い。最初の確認用</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="118" />
+        <location filename="../src/interviews/Whisper.cpp" line="141" />
         <source>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. Interview recordings are personal data, so MIDDEN does not offer to send them to an online service.</source>
         <translation>現在このコンピューターでは %1 モデルを動かせません：約 %2 MB の空きメモリが必要ですが、空きは %3 MB です。他のプログラムを閉じるか、より小さいモデルを選んでください。インタビューの録音は個人データなので、MIDDEN はオンラインサービスへの送信を提案しません。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="154" />
+        <location filename="../src/interviews/Whisper.cpp" line="177" />
         <source>whisper.cpp is not installed (the whisper-cli program).</source>
         <translation>whisper.cpp（whisper-cli）がインストールされていません。</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="158" />
+        <location filename="../src/interviews/Whisper.cpp" line="181" />
         <source>The speech model is missing: %1</source>
         <translation>音声モデルがありません：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="163" />
+        <location filename="../src/interviews/Whisper.cpp" line="186" />
         <source>Cannot create a temporary folder</source>
         <translation>一時フォルダーを作成できません</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="177" />
+        <location filename="../src/interviews/Whisper.cpp" line="200" />
         <source>ffmpeg is needed to read %1</source>
         <translation>%1 を読み込むには ffmpeg が必要です</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="180" />
+        <location filename="../src/interviews/Whisper.cpp" line="203" />
         <source>Preparing the recording…</source>
         <translation>録音を準備中…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="191" />
-        <location filename="../src/interviews/Whisper.cpp" line="202" />
-        <location filename="../src/interviews/Whisper.cpp" line="223" />
+        <location filename="../src/interviews/Whisper.cpp" line="214" />
+        <location filename="../src/interviews/Whisper.cpp" line="225" />
+        <location filename="../src/interviews/Whisper.cpp" line="246" />
         <source>Transcription cancelled</source>
         <translation>文字起こしを中止しました</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="196" />
+        <location filename="../src/interviews/Whisper.cpp" line="219" />
         <source>ffmpeg could not read the recording: %1</source>
         <translation>ffmpeg が録音を読み込めませんでした：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="213" />
+        <location filename="../src/interviews/Whisper.cpp" line="236" />
         <source>whisper.cpp did not start: %1</source>
         <translation>whisper.cpp を起動できません：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="216" />
-        <location filename="../src/interviews/Whisper.cpp" line="233" />
-        <location filename="../src/interviews/Whisper.cpp" line="243" />
+        <location filename="../src/interviews/Whisper.cpp" line="239" />
+        <location filename="../src/interviews/Whisper.cpp" line="256" />
+        <location filename="../src/interviews/Whisper.cpp" line="266" />
         <source>Transcribing…</source>
         <translation>文字起こし中…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="246" />
+        <location filename="../src/interviews/Whisper.cpp" line="269" />
         <source>whisper.cpp failed: %1</source>
         <translation>whisper.cpp のエラー：%1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="251" />
+        <location filename="../src/interviews/Whisper.cpp" line="274" />
         <source>whisper.cpp wrote no result</source>
         <translation>whisper.cpp が結果を書き出しませんでした</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="259" />
+        <location filename="../src/interviews/Whisper.cpp" line="282" />
         <source>Done</source>
         <translation>完了</translation>
     </message>

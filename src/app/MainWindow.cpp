@@ -27,6 +27,8 @@
 #include "interviews/ModelsDialog.h"
 #include "interviews/PlayerBar.h"
 #include "interviews/Whisper.h"
+#include "history/History.h"
+#include "history/HistoryDialog.h"
 #include "map/LinkGraph.h"
 #include "map/MapPanel.h"
 #include "map/MapView.h"
@@ -589,6 +591,8 @@ void MainWindow::buildMenus()
     });
     m_projectActions << find << askAction << searchMenu->menuAction();
 
+    buildVersionsMenu();
+
     QMenu *view = menuBar()->addMenu(tr("&View"));
     m_viAction = view->addAction(tr("&Vi mode"));
     m_viAction->setCheckable(true);
@@ -717,6 +721,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
             return;
         }
     }
+    // A version of the day's work when the project closes.
+    autoVersion();
     QSettings s;
     s.setValue(QStringLiteral("window/geometry"), saveGeometry());
     s.setValue(QStringLiteral("window/splitter"), m_splitter->saveState());
@@ -742,8 +748,12 @@ bool MainWindow::openProject(const QString &root, const QString &file)
 {
     if (m_dirty)
         save();
+    if (m_project.isOpen())
+        autoVersion(); // the project being left
     if (!m_project.open(root))
         return false;
+    m_history = std::make_unique<History>(m_project.root());
+    updateVersionActions();
     m_blocks->setCacheDir(m_project.cacheDir());
     QString dataError;
     if (!m_data->open(m_project.root(), &dataError))
@@ -2065,4 +2075,216 @@ QString MainWindow::searchFragment(const QString &key, int start, int end)
     if (!error.isEmpty())
         statusBar()->showMessage(error, 6000);
     return f;
+}
+
+// ---- Version history (stage 6) ----
+
+void MainWindow::buildVersionsMenu()
+{
+    QMenu *menu = menuBar()->addMenu(tr("Ve&rsions"));
+    m_historyAction = menu->addAction(tr("&Keep version history"));
+    m_historyAction->setCheckable(true);
+    m_historyAction->setToolTip(tr("Save versions of the texts, transcripts and project data in the project folder"));
+    connect(m_historyAction, &QAction::toggled, this, [this](bool on) {
+        if (m_history && on != m_history->isOn())
+            setHistoryOn(on);
+    });
+    menu->addSeparator();
+    QAction *saveAct = menu->addAction(tr("&Save version…"), this, [this] {
+        bool ok = false;
+        const QString text = QInputDialog::getText(this, tr("Save version"),
+                                                   tr("What is in this version? (may stay empty)"), QLineEdit::Normal,
+                                                   {}, &ok);
+        if (ok)
+            saveVersion(text.isEmpty() ? tr("Version") : text);
+    });
+    saveAct->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S));
+    QAction *historyAct = menu->addAction(tr("Version &history…"), this, &MainWindow::showHistory);
+    historyAct->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H));
+    QAction *markAct = menu->addAction(tr("&Mark this version…"), this, [this] {
+        bool ok = false;
+        const QString label = QInputDialog::getText(this, tr("Mark this version"),
+                                                    tr("Name of the mark, e.g. \"For the supervisor, chapter 2\":"),
+                                                    QLineEdit::Normal, {}, &ok)
+                                  .trimmed();
+        if (!ok || label.isEmpty())
+            return;
+        save();
+        QString error;
+        if (!m_history->mark(label, &error))
+            QMessageBox::warning(this, tr("Mark this version"), error);
+        else
+            statusBar()->showMessage(tr("Version marked: %1").arg(label), 5000);
+    });
+    m_variantsMenu = menu->addMenu(tr("&Variants"));
+    connect(m_variantsMenu, &QMenu::aboutToShow, this, &MainWindow::fillVariantsMenu);
+    m_versionActions = {saveAct, historyAct, markAct, m_variantsMenu->menuAction()};
+    m_projectActions << menu->menuAction();
+
+    // Automatic versions while working: every ten minutes, when anything changed.
+    m_historyTimer.setInterval(10 * 60 * 1000);
+    connect(&m_historyTimer, &QTimer::timeout, this, &MainWindow::autoVersion);
+    m_historyTimer.start();
+    updateVersionActions();
+}
+
+void MainWindow::updateVersionActions()
+{
+    const bool on = m_history && m_history->isOn();
+    if (m_historyAction) {
+        const QSignalBlocker block(m_historyAction);
+        m_historyAction->setChecked(on);
+        m_historyAction->setEnabled(m_history != nullptr);
+    }
+    for (QAction *a : m_versionActions)
+        a->setEnabled(on);
+}
+
+void MainWindow::fillVariantsMenu()
+{
+    m_variantsMenu->clear();
+    m_variantsMenu->addAction(tr("&New variant…"), this, [this] {
+        bool ok = false;
+        const QString label = QInputDialog::getText(
+                                  this, tr("New variant"),
+                                  tr("A variant is a separate copy of the texts to try another version of a "
+                                     "chapter. Name:"),
+                                  QLineEdit::Normal, {}, &ok)
+                                  .trimmed();
+        if (!ok || label.isEmpty())
+            return;
+        save();
+        QString error;
+        if (!m_history->newVariant(label, &error))
+            QMessageBox::warning(this, tr("New variant"), error);
+        else
+            statusBar()->showMessage(tr("Now writing in the variant %1").arg(label), 5000);
+    });
+    m_variantsMenu->addSeparator();
+    auto *group = new QActionGroup(m_variantsMenu);
+    for (const History::Variant &v : m_history->variants()) {
+        QAction *a = m_variantsMenu->addAction(v.label);
+        a->setCheckable(true);
+        a->setChecked(v.current);
+        group->addAction(a);
+        const QString name = v.name;
+        connect(a, &QAction::triggered, this, [this, name] { switchVariant(name); });
+    }
+}
+
+bool MainWindow::setHistoryOn(bool on)
+{
+    if (!m_history)
+        return false;
+    if (!on) {
+        m_history->turnOff();
+        statusBar()->showMessage(tr("Version history is off; the versions saved so far stay in the project folder."), 6000);
+        updateVersionActions();
+        return true;
+    }
+    save();
+    QString error;
+    const bool ok = m_history->turnOn(&error);
+    if (!ok)
+        QMessageBox::warning(this, tr("Version history"), tr("The version history could not be started: %1").arg(error));
+    else
+        statusBar()->showMessage(tr("Version history is on: a version is saved every ten minutes and when the project closes."), 6000);
+    updateVersionActions();
+    return ok;
+}
+
+bool MainWindow::saveVersion(const QString &message, bool automatic)
+{
+    if (!m_history || !m_history->isOn())
+        return automatic; // nothing to do when the history is off
+    if (m_dirty && !save())
+        return false;
+    if (automatic && !m_history->hasChanges())
+        return true;
+    QString error;
+    if (m_history->saveVersion(message, automatic, &error).isEmpty()) {
+        if (automatic)
+            statusBar()->showMessage(tr("The automatic version could not be saved: %1").arg(error), 8000);
+        else
+            QMessageBox::warning(this, tr("Save version"), error);
+        return false;
+    }
+    if (!automatic)
+        statusBar()->showMessage(tr("Version saved"), 4000);
+    return true;
+}
+
+bool MainWindow::switchVariant(const QString &name)
+{
+    if (!m_history || name == m_history->currentVariant())
+        return true;
+    if (m_dirty && !save())
+        return false;
+    QString error;
+    if (!m_history->switchVariant(name, &error)) {
+        QMessageBox::warning(this, tr("Variants"), tr("The variant could not be opened: %1").arg(error));
+        return false;
+    }
+    // Every file may be different now: open the project again at the same file.
+    const QString file = m_file;
+    if (!m_file.isEmpty())
+        m_watcher->removePath(m_file);
+    m_file.clear();
+    openProject(m_project.root(), file);
+    for (const History::Variant &v : m_history->variants())
+        if (v.current)
+            statusBar()->showMessage(tr("Now writing in the variant %1").arg(v.label), 5000);
+    return true;
+}
+
+QString MainWindow::currentText(const QString &relativePath) const
+{
+    const QString path = QFileInfo(QDir(m_project.root()).filePath(relativePath)).absoluteFilePath();
+    if (path == m_file)
+        return m_editor->toPlainText();
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+}
+
+void MainWindow::applyRestore(const QString &relativePath, qsizetype position, qsizetype length, const QString &text)
+{
+    const QString path = QFileInfo(QDir(m_project.root()).filePath(relativePath)).absoluteFilePath();
+    if (path == m_file) {
+        // In the editor, so Ctrl+Z takes it back again.
+        QTextCursor c(m_editor->document());
+        c.setPosition(int(position));
+        c.setPosition(int(position + length), QTextCursor::KeepAnchor);
+        c.insertText(text);
+        m_editor->setTextCursor(c);
+        save();
+    } else {
+        QString now = currentText(relativePath);
+        now.replace(position, length, text);
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QSaveFile f(path);
+        if (!f.open(QIODevice::WriteOnly)) {
+            QMessageBox::warning(this, tr("Version history"), tr("Cannot write %1").arg(relativePath));
+            return;
+        }
+        f.write(now.toUtf8());
+        f.commit();
+        m_indexTimer.start();
+        m_mapTimer.start();
+    }
+    statusBar()->showMessage(tr("Taken back from the version: %1").arg(relativePath), 5000);
+}
+
+QString MainWindow::currentRelativeFile() const
+{
+    return m_file.isEmpty() ? QString() : QDir(m_project.root()).relativeFilePath(m_file);
+}
+
+void MainWindow::showHistory()
+{
+    if (!m_history || !m_history->isOn())
+        return;
+    save();
+    HistoryDialog dialog(m_history.get(), currentRelativeFile(), [this](const QString &f) { return currentText(f); }, this);
+    connect(&dialog, &HistoryDialog::restoreRequested, this, &MainWindow::applyRestore);
+    dialog.exec();
 }

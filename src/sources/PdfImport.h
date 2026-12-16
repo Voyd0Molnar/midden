@@ -46,6 +46,13 @@ public:
     // ("pol+eng"); `missing` names the language pack that would be needed.
     static QString ocrLanguagesFor(const QString &textLanguage, QString *missing = nullptr);
 
+    // Text as a reader sees it, from what a PDF's fonts report: ligatures split ("ﬁ",
+    // "ǳ"), old-style figures and small capitals from the private use area (U+F730..,
+    // U+F761..) turned into ordinary ones, hyphenation marks (U+FFFE) dropped, and the
+    // letters some fonts misreport (Junicode in Wolne Lektury books: "j" as U+0C17)
+    // put right when nothing else on the page is in that script.
+    static QString cleanText(const QString &text);
+
     // Page (1-based, in the PDF) that contains character `offset` of the text.
     static int pageForOffset(const QString &text, qsizetype offset);
     static QStringList pages(const QString &text);

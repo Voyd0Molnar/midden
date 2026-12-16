@@ -15,6 +15,9 @@ find_package(md4c REQUIRED)
 # Snowball stemmers (BSD): word endings for search, Polish included.
 find_path(STEMMER_INCLUDE_DIR libstemmer.h REQUIRED)
 find_library(STEMMER_LIBRARY stemmer REQUIRED)
+# Version history: a plain local git repository, without the git program (GPL-2.0 with linking exception).
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBGIT2 REQUIRED IMPORTED_TARGET libgit2)
 
 include(cmake/MicroTeX.cmake)
 
@@ -53,6 +56,9 @@ add_library(midden_core STATIC
     src/search/SearchPanel.cpp src/search/SearchPanel.h
     src/ai/LocalModels.cpp src/ai/LocalModels.h
     src/ai/AskSources.cpp src/ai/AskSources.h
+    src/history/History.cpp src/history/History.h
+    src/history/Diff.cpp src/history/Diff.h
+    src/history/HistoryDialog.cpp src/history/HistoryDialog.h
     src/claims/ClaimMapView.cpp src/claims/ClaimMapView.h
     src/claims/ClaimsPanel.cpp src/claims/ClaimsPanel.h
     src/coding/CodePicker.cpp src/coding/CodePicker.h
@@ -68,14 +74,29 @@ target_include_directories(midden_core PUBLIC src)
 target_link_libraries(midden_core PUBLIC
     Qt6::Widgets Qt6::Pdf Qt6::PdfWidgets Qt6::Sql Qt6::Concurrent Qt6::Multimedia Qt6::Network
     KF6::SyntaxHighlighting md4c::md4c-html
-    microtex midden_vimode ${STEMMER_LIBRARY})
+    microtex midden_vimode ${STEMMER_LIBRARY} PkgConfig::LIBGIT2)
 target_include_directories(midden_core PRIVATE ${STEMMER_INCLUDE_DIR})
 add_dependencies(midden_core microtex_res)
 
-add_executable(midden src/main.cpp)
+set(MIDDEN_APP_ID io.github.re_v0.Midden)
+if (WIN32)
+    add_executable(midden WIN32 src/main.cpp packaging/windows/midden.rc)
+elseif (APPLE)
+    set(MIDDEN_ICNS ${PROJECT_SOURCE_DIR}/packaging/macos/midden.icns)
+    if (EXISTS ${MIDDEN_ICNS}) # made by packaging/macos/make-icns.sh
+        set_source_files_properties(${MIDDEN_ICNS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    else ()
+        unset(MIDDEN_ICNS)
+    endif ()
+    add_executable(midden MACOSX_BUNDLE src/main.cpp ${MIDDEN_ICNS})
+    configure_file(packaging/macos/Info.plist.in ${CMAKE_BINARY_DIR}/Info.plist @ONLY)
+    set_target_properties(midden PROPERTIES OUTPUT_NAME MIDDEN MACOSX_BUNDLE_INFO_PLIST ${CMAKE_BINARY_DIR}/Info.plist)
+else ()
+    add_executable(midden src/main.cpp)
+endif ()
 target_link_libraries(midden PRIVATE midden_core)
-qt_add_resources(midden midden_resources PREFIX "/" BASE resources FILES resources/themes.json)
-target_compile_definitions(midden PRIVATE MIDDEN_VERSION="${PROJECT_VERSION}")
+qt_add_resources(midden midden_resources PREFIX "/" BASE resources FILES resources/themes.json resources/icons/midden.svg)
+target_compile_definitions(midden PRIVATE MIDDEN_VERSION="${PROJECT_VERSION}" MIDDEN_APP_ID="${MIDDEN_APP_ID}")
 
 qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimode
     TS_FILES translations/midden_pl.ts translations/midden_en.ts translations/midden_ru.ts
@@ -84,10 +105,33 @@ qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimo
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
         add_test(NAME ${t} COMMAND ${t})
         set_tests_properties(${t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endforeach ()
+endif ()
+
+# Installation: the program, MicroTeX's fonts, and on Linux the desktop entry, icon
+# and AppStream data. On Windows and macOS Qt's deploy script copies the Qt libraries
+# and plugins next to the program (windeployqt / macdeployqt).
+include(GNUInstallDirs)
+if (APPLE)
+    install(TARGETS midden BUNDLE DESTINATION .)
+    install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION MIDDEN.app/Contents/Resources/microtex-res)
+elseif (WIN32)
+    install(TARGETS midden RUNTIME DESTINATION .)
+    install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION microtex-res)
+else ()
+    install(TARGETS midden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION ${CMAKE_INSTALL_DATADIR}/midden/microtex-res)
+    install(FILES packaging/linux/${MIDDEN_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES packaging/linux/${MIDDEN_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+    install(FILES resources/icons/midden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
+            RENAME ${MIDDEN_APP_ID}.svg)
+endif ()
+if (WIN32 OR APPLE)
+    qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR)
+    install(SCRIPT ${midden_deploy})
 endif ()

@@ -4,6 +4,10 @@
 #include "claims/ClaimsPanel.h"
 #include "editor/Editor.h"
 #include "search/SearchPanel.h"
+#include "history/History.h"
+#include "history/HistoryDialog.h"
+
+#include <QListWidget>
 
 #include <memory>
 #include "app/Themes.h"
@@ -12,6 +16,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QElapsedTimer>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QSettings>
@@ -25,6 +30,9 @@ int main(int argc, char *argv[])
     QApplication::setApplicationName(QStringLiteral("MIDDEN"));
     QApplication::setOrganizationName(QStringLiteral("midden"));
     QApplication::setApplicationVersion(QStringLiteral(MIDDEN_VERSION));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/midden.svg")));
+    // Wayland finds the icon and groups windows through the desktop entry's name.
+    QGuiApplication::setDesktopFileName(QStringLiteral(MIDDEN_APP_ID));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("MIDDEN — a writing environment for the humanities"));
@@ -51,7 +59,9 @@ int main(int argc, char *argv[])
                                  QStringLiteral("words"));
     QCommandLineOption askOpt(QStringLiteral("ask"), QStringLiteral("Show the Search tab with this question asked."),
                               QStringLiteral("question"));
-    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt, claimOpt, searchOpt, askOpt});
+    QCommandLineOption historyOpt(QStringLiteral("history"), QStringLiteral("With --screenshot: capture the version history window."));
+    parser.addOptions({fileOpt, shotOpt, sizeOpt, viOpt, themeOpt, langOpt, citationOpt, mapOpt, claimOpt, searchOpt, askOpt,
+                       historyOpt});
     parser.addPositionalArgument(QStringLiteral("project"), QStringLiteral("Project folder to open."));
     parser.process(app);
 
@@ -128,7 +138,8 @@ int main(int argc, char *argv[])
         elapsed->start();
         auto asked = std::make_shared<bool>(!parser.isSet(askOpt) && !parser.isSet(searchOpt));
         const bool ask = parser.isSet(askOpt);
-        QObject::connect(timer, &QTimer::timeout, &w, [&w, shot, timer, elapsed, asked, ask] {
+        const bool history = parser.isSet(historyOpt);
+        QObject::connect(timer, &QTimer::timeout, &w, [&w, shot, timer, elapsed, asked, ask, history] {
             if (!*asked && !w.isIndexing()) {
                 *asked = true;
                 if (ask)
@@ -142,7 +153,17 @@ int main(int argc, char *argv[])
                 return;
             timer->stop();
             delete elapsed;
-            w.grab().save(shot);
+            if (history && w.history() && w.history()->isOn()) {
+                auto *dialog = new HistoryDialog(w.history(), w.currentRelativeFile(),
+                                                 [&w](const QString &f) { return w.currentText(f); }, &w);
+                if (dialog->versionList()->count() > 1)
+                    dialog->versionList()->setCurrentRow(1);
+                dialog->show();
+                QApplication::processEvents();
+                dialog->grab().save(shot);
+            } else {
+                w.grab().save(shot);
+            }
             QApplication::quit();
         });
         QTimer::singleShot(800, &w, [timer] { timer->start(200); });

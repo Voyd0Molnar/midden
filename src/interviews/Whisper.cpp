@@ -12,8 +12,16 @@
 #include <QTemporaryDir>
 #include <QThread>
 
-#ifdef Q_OS_MACOS
+#if defined(Q_OS_MACOS) || defined(Q_OS_FREEBSD)
 #include <sys/sysctl.h>
+#endif
+#ifdef Q_OS_FREEBSD
+#include <sys/types.h>
+#include <unistd.h>
+#endif
+#ifdef Q_OS_WIN
+#define NOMINMAX
+#include <windows.h>
 #endif
 
 QString Whisper::Model::url() const
@@ -107,6 +115,21 @@ qint64 Whisper::availableMemoryMb()
     size_t len = sizeof(bytes);
     if (sysctlbyname("hw.memsize", &bytes, &len, nullptr, 0) == 0)
         return bytes / (1024 * 1024) * 6 / 10;
+#elif defined(Q_OS_FREEBSD)
+    // Free and inactive pages can both be given to a model.
+    auto pages = [](const char *name) {
+        u_int n = 0;
+        size_t len = sizeof(n);
+        return sysctlbyname(name, &n, &len, nullptr, 0) == 0 ? qint64(n) : qint64(-1);
+    };
+    const qint64 free = pages("vm.stats.vm.v_free_count"), inactive = pages("vm.stats.vm.v_inactive_count");
+    if (free >= 0 && inactive >= 0)
+        return (free + inactive) * qint64(getpagesize()) / (1024 * 1024);
+#elif defined(Q_OS_WIN)
+    MEMORYSTATUSEX status;
+    status.dwLength = sizeof(status);
+    if (GlobalMemoryStatusEx(&status))
+        return qint64(status.ullAvailPhys / (1024 * 1024));
 #endif
     return -1;
 }

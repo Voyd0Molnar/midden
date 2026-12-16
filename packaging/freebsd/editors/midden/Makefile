@@ -1,0 +1,37 @@
+# FreeBSD port of MIDDEN. Copy this folder to /usr/ports/editors/midden, then
+#   make makesum && make install clean
+# (makesum writes distinfo once a release tag exists on GitHub).
+
+PORTNAME=	midden
+DISTVERSION=	0.1.0
+CATEGORIES=	editors
+
+MAINTAINER=	ports@FreeBSD.org
+COMMENT=	Writing environment for the humanities
+WWW=		https://github.com/re-v0/midden
+
+LICENSE=	MPL20
+LICENSE_FILE=	${WRKSRC}/LICENSE
+
+LIB_DEPENDS=	libgit2.so:devel/libgit2 \
+		libmd4c.so:textproc/md4c \
+		libstemmer.so:textproc/snowball \
+		libtinyxml2.so:textproc/tinyxml2
+
+USES=		cmake compiler:c++20-lang kde:6 pkgconfig qt:6
+USE_GITHUB=	yes
+GH_ACCOUNT=	re-v0
+GH_TUPLE=	NanoMichael:MicroTeX:0e3707f6dafebb121d98b53c64364d16fefe481d:microtex/third_party/microtex
+USE_KDE=	syntaxhighlighting
+USE_QT=		base multimedia svg webengine tools:build
+
+CMAKE_OFF=	MIDDEN_BUILD_TESTS
+
+OPTIONS_DEFINE=		EXPORT OCR
+OPTIONS_DEFAULT=	EXPORT OCR
+EXPORT_DESC=		DOCX/ODT export with pandoc
+OCR_DESC=		Text from scanned PDFs with tesseract
+EXPORT_RUN_DEPENDS=	pandoc:textproc/hs-pandoc
+OCR_RUN_DEPENDS=	tesseract:graphics/tesseract
+
+.include <bsd.port.mk>

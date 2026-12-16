@@ -37,6 +37,8 @@ class QTreeView;
 class QAction;
 class QMenu;
 
+class History;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -45,6 +47,21 @@ public:
     ~MainWindow() override;
 
     bool openProject(const QString &root, const QString &file = QString());
+    // Version history (stage 6). Null without an open project.
+    History *history() const { return m_history.get(); }
+    // Turns the project's version history on or off.
+    bool setHistoryOn(bool on);
+    // Saves the text and a version when anything changed. Returns false on error.
+    bool saveVersion(const QString &message, bool automatic = false);
+    void autoVersion() { saveVersion({}, true); }
+    bool switchVariant(const QString &name);
+    // A file's text as it is now: the editor's when it is open.
+    QString currentText(const QString &relativePath) const;
+    // The open file relative to the project folder.
+    QString currentRelativeFile() const;
+    // Replaces part of a file as one undoable edit in the editor when it is open.
+    void applyRestore(const QString &relativePath, qsizetype position, qsizetype length, const QString &text);
+    void showHistory();
     bool openFile(const QString &path);
     bool save();
     void insertQuote(const QString &fragmentId);
@@ -199,4 +216,13 @@ private:
 
     QTimer m_previewTimer;
     QTimer m_autosaveTimer;
+
+    std::unique_ptr<History> m_history;
+    QTimer m_historyTimer;
+    QAction *m_historyAction = nullptr;
+    QList<QAction *> m_versionActions;
+    QMenu *m_variantsMenu = nullptr;
+    void buildVersionsMenu();
+    void updateVersionActions();
+    void fillVariantsMenu();
 };

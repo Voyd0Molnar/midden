@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.re_v0.Midden</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <name>MIDDEN</name>
+  <summary>Writing environment for the humanities</summary>
+  <summary xml:lang="pl">Środowisko pisania dla humanistyki</summary>
+  <description>
+    <p>
+      MIDDEN takes a humanities thesis from sources to a finished text without breaking
+      the chain of evidence: every quotation and every conclusion points at an exact place
+      in a book or in a recorded interview. It works on plain files in a folder, on this
+      computer only.
+    </p>
+    <ul>
+      <li>Markdown writing with a live preview, LaTeX blocks and an optional vi mode</li>
+      <li>PDF sources with page-exact citations and OCR of scans</li>
+      <li>Interviews transcribed on this computer, with codes and fragments</li>
+      <li>Conclusions backed by evidence, on a map of claims</li>
+      <li>Search with Polish word forms, search by meaning and asking the sources with local models that may only point at words that are in them</li>
+      <li>Version history with word-by-word comparison, marks and variants of a chapter</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/re-v0/midden</url>
+  <developer id="io.github.re_v0">
+    <name>MIDDEN contributors</name>
+  </developer>
+  <launchable type="desktop-id">io.github.re_v0.Midden.desktop</launchable>
+  <provides>
+    <binary>midden</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-16"/>
+  </releases>
+</component>
