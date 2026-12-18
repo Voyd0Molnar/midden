@@ -49,12 +49,20 @@ RemarksPanel::RemarksPanel(QWidget *parent)
     connect(m_showDone, &QCheckBox::toggled, this, &RemarksPanel::refresh);
     connect(m_list, &QListWidget::currentItemChanged, this, [this] { updateButtons(); });
     connect(m_list, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
-        emit openRequested(item->data(IdRole).toString());
+        if (item) // null when a tick just rebuilt the list under the click
+            emit openRequested(item->data(IdRole).toString());
     });
     connect(m_list, &QListWidget::itemChanged, this, [this](QListWidgetItem *item) {
-        if (m_filling || !m_data)
+        if (m_filling || !m_data || !item)
             return;
-        m_data->setRemarkDone(item->data(IdRole).toString(), item->checkState() == Qt::Checked);
+        const QString id = item->data(IdRole).toString();
+        const bool done = item->checkState() == Qt::Checked;
+        // Not now: the list is rebuilt on the change, and the view is still handling the
+        // click on this very item.
+        QMetaObject::invokeMethod(this, [this, id, done] {
+            if (m_data)
+                m_data->setRemarkDone(id, done);
+        }, Qt::QueuedConnection);
     });
     connect(m_list, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
         QListWidgetItem *item = m_list->itemAt(pos);
@@ -63,7 +71,7 @@ RemarksPanel::RemarksPanel(QWidget *parent)
         QMenu menu;
         const QString id = item->data(IdRole).toString();
         const QString kind = item->data(KindRole).toString();
-        if (kind != QLatin1String("comment"))
+        if (kind != QLatin1String("comment") && item->checkState() != Qt::Checked && !m_unplaced.contains(id))
             menu.addAction(tr("Apply"), this, [this, id] { emit applyRequested(id); });
         const QString document = item->data(DocumentRole).toString();
         menu.addAction(tr("Remove the remarks from %1").arg(document), this,
@@ -73,11 +81,12 @@ RemarksPanel::RemarksPanel(QWidget *parent)
     updateButtons();
 }
 
-void RemarksPanel::setData(ProjectData *data)
+void RemarksPanel::setData(ProjectData *projectData)
 {
     if (m_data)
         disconnect(m_data, nullptr, this, nullptr);
-    m_data = data;
+    m_data = projectData;
+    m_unplaced.clear();
     if (m_data)
         connect(m_data, &ProjectData::remarksChanged, this, &RemarksPanel::refresh);
     refresh();
@@ -144,7 +153,7 @@ void RemarksPanel::refresh()
     m_list->setVisible(!all.isEmpty());
     m_empty->setVisible(all.isEmpty());
     m_showDone->setVisible(!all.isEmpty());
-    m_showDone->setText(tr("Show done (%1 of %2 left)").arg(open).arg(all.size()));
+    m_showDone->setText(tr("Show done (%n of %1 left)", nullptr, open).arg(all.size()));
     updateButtons();
 }
 
@@ -153,5 +162,5 @@ void RemarksPanel::updateButtons()
     const QListWidgetItem *item = m_list->currentItem();
     m_apply->setVisible(m_list->count() > 0);
     m_apply->setEnabled(item && item->data(KindRole).toString() != QLatin1String("comment")
-                        && item->checkState() != Qt::Checked);
+                        && item->checkState() != Qt::Checked && !m_unplaced.contains(item->data(IdRole).toString()));
 }

@@ -24,9 +24,27 @@ struct Place {
 struct Chapter {
     QString file;
     QString text;
+    bool note = false; // a note in a subfolder of text/: searched only when the chapters fail
 };
 // The best place for the remark; the words around it decide between repeated anchors.
 Place locate(const ProjectData::Remark &remark, const QList<Chapter> &chapters);
+
+// The chapters folded once, for placing many remarks.
+class Index
+{
+public:
+    explicit Index(const QList<Chapter> &chapters);
+    Place locate(const ProjectData::Remark &remark) const;
+
+private:
+    struct Entry {
+        Chapter chapter;
+        QString folded; // letters and digits, lower case
+        QList<int> pos; // their positions in chapter.text
+    };
+    Place locateIn(const ProjectData::Remark &remark, bool notes) const;
+    QList<Entry> m_chapters;
+};
 // What applying an insertion or a deletion at `place` changes in the text (spaces kept
 // tidy). position < 0: nothing to apply (a comment, or no place).
 struct Edit {

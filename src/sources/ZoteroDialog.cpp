@@ -32,6 +32,8 @@ ZoteroDialog::ZoteroDialog(QWidget *parent)
     connect(&m_delay, &QTimer::timeout, this, [this] {
         const QString words = m_edit->text().trimmed();
         if (words.size() < 2) {
+            m_zotero->cancel(); // a late answer must not fill the list again
+            m_items.clear();
             m_list->clear();
             return;
         }

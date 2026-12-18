@@ -39,7 +39,7 @@ public:
     bool contains(const QString &key) const { return m_entries.contains(key); }
     Entry entry(const QString &key) const { return m_entries.value(key); }
     QStringList keys() const { return m_order; }
-    int size() const { return m_entries.size(); }
+    int size() const { return int(m_entries.size()); }
 
     static QString format(const Entry &e);
     // Appends an entry to the .bib file (created if missing).

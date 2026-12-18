@@ -212,6 +212,15 @@ void MainWindow::buildUi()
     m_remarksPanel = new RemarksPanel;
     m_rightTabs->addTab(m_remarksPanel, tr("Remarks"));
     connect(m_remarksPanel, &RemarksPanel::loadRequested, this, [this] { readRemarks(); });
+    // Where each remark is can change with every edit: looked up again when the list is shown
+    // and when the remarks change.
+    connect(m_rightTabs, &QTabWidget::currentChanged, this, [this] {
+        if (m_rightTabs->currentWidget() == m_remarksPanel)
+            locateRemarks();
+    });
+    connect(m_data, &ProjectData::remarksChanged, this, [this] {
+        QMetaObject::invokeMethod(this, &MainWindow::locateRemarks, Qt::QueuedConnection);
+    });
     connect(m_remarksPanel, &RemarksPanel::openRequested, this, &MainWindow::showRemark);
     connect(m_remarksPanel, &RemarksPanel::applyRequested, this, &MainWindow::applyRemark);
     connect(m_remarksPanel, &RemarksPanel::removeRequested, this, [this](const QString &document) {
@@ -939,6 +948,7 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     m_codesPanel->setProject(m_data);
     m_claimsPanel->setProject(m_data);
     m_remarksPanel->setData(m_data);
+    locateRemarks();
     {
         waitForIndex();
         m_searchPanel->setIndex(nullptr, nullptr);
@@ -1507,7 +1517,17 @@ void MainWindow::reloadBibliography()
     QString error;
     if (!m_bib.load(bibliographyPaths(), &error))
         statusBar()->showMessage(error, 6000);
-    for (const QString &path : bibliographyPaths())
+    // Another project's bibliographies and folder are not watched any more.
+    const QStringList current = bibliographyPaths();
+    for (const QString &watched : m_watcher->files()) {
+        const QString name = QFileInfo(watched).fileName();
+        if ((name == QLatin1String("bibliography.bib") || name == QLatin1String("zotero.bib")) && !current.contains(watched))
+            m_watcher->removePath(watched);
+    }
+    for (const QString &dir : m_watcher->directories())
+        if (!m_project.isOpen() || dir != m_project.root())
+            m_watcher->removePath(dir);
+    for (const QString &path : current)
         if (QFileInfo::exists(path) && !m_watcher->files().contains(path))
             m_watcher->addPath(path);
     if (m_project.isOpen() && !m_watcher->directories().contains(m_project.root()))
@@ -2655,18 +2675,28 @@ QList<Remarks::Chapter> MainWindow::chaptersForRemarks() const
     while (it.hasNext())
         files << root.relativeFilePath(it.next());
     files.sort();
+    // Files in folders under text/ are notes: the export leaves them out, so a remark goes
+    // there only when no chapter has its place.
     for (const QString &rel : std::as_const(files))
-        out << Remarks::Chapter{rel, currentText(rel)};
+        out << Remarks::Chapter{rel, currentText(rel), rel.count(u'/') > 1};
     return out;
 }
 
 void MainWindow::locateRemarks()
 {
-    const QList<Remarks::Chapter> chapters = chaptersForRemarks();
+    if (!m_data || !m_data->isOpen())
+        return;
+    const QList<ProjectData::Remark> remarks = m_data->remarks();
     QSet<QString> unplaced;
-    for (const ProjectData::Remark &r : m_data->remarks())
-        if (!r.done && !Remarks::locate(r, chapters).found())
-            unplaced << r.id;
+    bool open = false;
+    for (const ProjectData::Remark &r : remarks)
+        open = open || !r.done;
+    if (open) {
+        const Remarks::Index index(chaptersForRemarks());
+        for (const ProjectData::Remark &r : remarks)
+            if (!r.done && !index.locate(r).found())
+                unplaced << r.id;
+    }
     m_remarksPanel->setUnplaced(unplaced);
 }
 
@@ -2689,14 +2719,16 @@ bool MainWindow::readRemarks(const QString &docx)
                                  tr("%1 has no comments or tracked changes.").arg(QFileInfo(path).fileName()));
         return false;
     }
-    if (!m_data->addRemarks(list, QFileInfo(path).fileName(), &error)) {
+    const QString document = m_data->addRemarks(list, QFileInfo(path).fileName(), &error);
+    if (document.isEmpty() || !error.isEmpty()) {
         QMessageBox::warning(this, tr("Remarks"), error);
-        return false;
+        if (document.isEmpty())
+            return false;
     }
     m_previewAction->setChecked(true);
     m_rightTabs->setCurrentWidget(m_remarksPanel);
     locateRemarks();
-    statusBar()->showMessage(tr("%n remark(s) read from %1", nullptr, int(list.size())).arg(QFileInfo(path).fileName()),
+    statusBar()->showMessage(tr("%n remark(s) read from %1", nullptr, int(list.size())).arg(document),
                              8000);
     return true;
 }
@@ -2714,13 +2746,17 @@ bool MainWindow::showRemark(const QString &id)
     const ProjectData::Remark r = remarkById(m_data, id);
     if (r.id.isEmpty())
         return false;
-    const Remarks::Place place = Remarks::locate(r, chaptersForRemarks());
+    Remarks::Place place = Remarks::locate(r, chaptersForRemarks());
+    if (place.found() && openFile(QDir(m_project.root()).filePath(place.file))) {
+        // Again in the editor's own text: a file on disk may have \r\n line ends, which the
+        // editor counts as one character.
+        const QString rel = currentRelativeFile();
+        place = Remarks::locate(r, {{rel, m_editor->toPlainText(), rel.count(u'/') > 1}});
+    }
     if (!place.found()) {
         statusBar()->showMessage(tr("The place of this remark is not in the chapters any more."), 6000);
         return false;
     }
-    if (!openFile(QDir(m_project.root()).filePath(place.file)))
-        return false;
     QTextCursor c(m_editor->document());
     c.setPosition(place.start);
     c.setPosition(place.end, QTextCursor::KeepAnchor);
@@ -2732,9 +2768,11 @@ bool MainWindow::showRemark(const QString &id)
 bool MainWindow::applyRemark(const QString &id)
 {
     const ProjectData::Remark r = remarkById(m_data, id);
-    if (r.id.isEmpty() || r.kind == QLatin1String("comment") || !showRemark(id))
+    // Done already (applied once): applying again would change some other place.
+    if (r.id.isEmpty() || r.done || r.kind == QLatin1String("comment") || !showRemark(id))
         return false;
-    const Remarks::Place place = Remarks::locate(r, chaptersForRemarks());
+    const QString rel = currentRelativeFile();
+    const Remarks::Place place = Remarks::locate(r, {{rel, m_editor->toPlainText(), rel.count(u'/') > 1}});
     const Remarks::Edit edit = Remarks::editFor(m_editor->toPlainText(), r, place);
     if (edit.position < 0)
         return false;
@@ -2746,7 +2784,8 @@ bool MainWindow::applyRemark(const QString &id)
     c.setPosition(edit.position);
     c.setPosition(edit.position + int(edit.text.size()), QTextCursor::KeepAnchor);
     m_editor->setTextCursor(c);
-    save();
+    if (!save()) // the change stays in the editor (Ctrl+Z), but the remark is not done yet
+        return false;
     m_data->setRemarkDone(id, true);
     statusBar()->showMessage(r.kind == QLatin1String("insertion") ? tr("Inserted: %1").arg(r.body)
                                                                   : tr("Deleted: %1").arg(r.anchor),

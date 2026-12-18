@@ -6,6 +6,7 @@
 #include <QSet>
 #include <QDir>
 #include <QFile>
+#include <QHash>
 #include <QFileInfo>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -687,35 +688,64 @@ QList<ProjectData::Remark> ProjectData::remarks() const
     return out;
 }
 
-bool ProjectData::addRemarks(QList<Remark> &list, const QString &document, QString *error)
+namespace {
+QString remarkKey(const ProjectData::Remark &r)
 {
-    m_db.transaction();
-    // Reading the same document again replaces its remarks, keeping what was already done.
+    return r.kind + u'\x1f' + r.body + u'\x1f' + r.anchor + u'\x1f' + r.before;
+}
+} // namespace
+
+QString ProjectData::addRemarks(QList<Remark> &list, const QString &fileName, QString *error)
+{
+    // The same file read again (the same remarks) replaces its list, keeping what was done.
+    // Another file under the same name (a second reviewer's "praca.docx", the next round)
+    // is kept beside it as "praca.docx (2)".
+    QSet<QString> incoming;
+    for (const Remark &r : std::as_const(list))
+        incoming << remarkKey(r);
+    QHash<QString, QSet<QString>> byDocument;
     QSet<QString> done;
-    for (const Remark &r : remarks())
+    const QList<Remark> existing = remarks();
+    for (const Remark &r : existing)
+        byDocument[r.document] << remarkKey(r);
+    QString document = fileName;
+    for (int n = 2; byDocument.contains(document) && byDocument.value(document) != incoming; ++n)
+        document = QStringLiteral("%1 (%2)").arg(fileName).arg(n);
+    for (const Remark &r : existing)
         if (r.document == document && r.done)
-            done << r.kind + u'\x1f' + r.body + u'\x1f' + r.anchor + u'\x1f' + r.before;
-    if (!exec(QStringLiteral("DELETE FROM remarks WHERE document = ?"), {document}, error)) {
-        m_db.rollback();
-        return false;
+            done << remarkKey(r);
+
+    if (!m_db.transaction()) {
+        if (error)
+            *error = m_db.lastError().text();
+        return {};
     }
+    auto fail = [&] {
+        m_db.rollback();
+        return QString();
+    };
+    if (!exec(QStringLiteral("DELETE FROM remarks WHERE document = ?"), {document}, error))
+        return fail();
     int n = 0;
     for (Remark &r : list) {
         r.document = document;
         r.id = QStringLiteral("%1#%2").arg(document).arg(++n, 4, 10, QLatin1Char('0'));
-        r.done = r.done || done.contains(r.kind + u'\x1f' + r.body + u'\x1f' + r.anchor + u'\x1f' + r.before);
+        r.done = r.done || done.contains(remarkKey(r));
         if (!exec(QStringLiteral("INSERT INTO remarks(id, document, kind, author, date, body, anchor, before, after, done) "
                                  "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
                   {r.id, r.document, r.kind, r.author, r.date, r.body, r.anchor, r.before, r.after, r.done ? 1 : 0},
-                  error)) {
-            m_db.rollback();
-            return false;
-        }
+                  error))
+            return fail();
     }
-    if (!m_db.commit() || !writeDump(error))
-        return false;
+    if (!m_db.commit()) {
+        if (error)
+            *error = m_db.lastError().text();
+        return fail();
+    }
     emit remarksChanged();
-    return true;
+    if (!writeDump(error))
+        return {}; // read, but not saved in project.sql: the caller says so
+    return document;
 }
 
 bool ProjectData::setRemarkDone(const QString &id, bool done, QString *error)

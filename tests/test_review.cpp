@@ -27,6 +27,8 @@
 #include <QTemporaryDir>
 #include <QElapsedTimer>
 #include <QRandomGenerator>
+#include <QStyle>
+#include <QStyleOptionViewItem>
 #include <QTest>
 
 namespace {
@@ -320,7 +322,7 @@ private slots:
         // An institution as author, in Zotero's one-field form.
         const auto report = Zotero::toEntry(parse("{\"itemType\":\"report\",\"title\":\"Raport\",\"date\":\"2021-05-03\", \"institution\":\"GUS\",\"creators\":[{\"creatorType\":\"author\",\"name\":\"Główny Urząd Statystyczny\"}]}"), {});
         QCOMPARE(report.type, QStringLiteral("report"));
-        QCOMPARE(report.field(QStringLiteral("author")), QStringLiteral("Główny Urząd Statystyczny"));
+        QCOMPARE(report.field(QStringLiteral("author")), QStringLiteral("{Główny Urząd Statystyczny}")); // one name, braced
         QCOMPARE(report.field(QStringLiteral("institution")), QStringLiteral("GUS"));
         QCOMPARE(report.key, QStringLiteral("statystyczny2021"));
         // A chapter in an edited book, with a translator.
@@ -507,9 +509,8 @@ private slots:
                                               "Filozof pyta, co to znaczy. Potem pyta jeszcze raz.\n"));
         QCOMPARE(a.at(2).text, QString::fromUtf8(kDecoy)); // the decoy untouched
         // Applied once, a deletion is not found again (nothing deleted twice).
-        QVERIFY(!Remarks::locate(forward.at(0), a).found()
-                || Remarks::editFor(a.at(0).text, forward.at(0), Remarks::locate(forward.at(0), a)).length == 0
-                || spanOf(a, Remarks::locate(forward.at(0), a)) != QStringLiteral("nie *zawsze*"));
+        // Applied, a deletion's words are gone from the chapters (the decoy aside).
+        QVERIFY(!Remarks::locate(forward.at(0), {a.at(0), a.at(1)}).found());
     }
 
     void remarksInFootnotesAndOddText()
@@ -632,10 +633,10 @@ private slots:
             r.anchor = QStringLiteral("zdanie z ' apostrofem");
             QList<ProjectData::Remark> list{r, r};
             list[1].kind = QStringLiteral("insertion");
-            QVERIFY(data.addRemarks(list, QStringLiteral("recenzja 1.docx"), &error));
+            QCOMPARE(data.addRemarks(list, QStringLiteral("recenzja 1.docx"), &error), QStringLiteral("recenzja 1.docx"));
             QVERIFY(data.setRemarkDone(list.at(0).id, true));
             QList<ProjectData::Remark> other{r};
-            QVERIFY(data.addRemarks(other, QStringLiteral("recenzja 2.docx"), &error));
+            QCOMPARE(data.addRemarks(other, QStringLiteral("recenzja 2.docx"), &error), QStringLiteral("recenzja 2.docx"));
         }
         ProjectData data;
         QVERIFY(data.open(root));
@@ -657,7 +658,8 @@ private slots:
         // A long work (about 120 000 characters) and 150 remarks: placing them all is quick.
         QString text;
         QList<ProjectData::Remark> remarks;
-        auto *rng = QRandomGenerator::global();
+        QRandomGenerator seeded(17);
+        auto *rng = &seeded;
         const QStringList words{QStringLiteral("teren"), QStringLiteral("rozmowa"), QStringLiteral("notatka"), QStringLiteral("gęsty"),
                                 QStringLiteral("opis"), QStringLiteral("fakt"), QStringLiteral("sens"), QStringLiteral("pytanie")};
         while (text.size() < 120000)
@@ -678,7 +680,212 @@ private slots:
         for (const auto &r : remarks)
             found += Remarks::locate(r, chapters).found();
         QCOMPARE(found, 150);
-        QVERIFY2(t.elapsed() < 8000, qPrintable(QStringLiteral("%1 ms").arg(t.elapsed())));
+#if defined(__SANITIZE_ADDRESS__)
+        QVERIFY2(t.elapsed() < 60000, qPrintable(QStringLiteral("%1 ms").arg(t.elapsed())));
+#else
+        QVERIFY2(t.elapsed() < 4000, qPrintable(QStringLiteral("%1 ms").arg(t.elapsed())));
+#endif
+    }
+
+    // --- found by the pedantic scan --------------------------------------------------
+
+    void tickingWithTheMouse()
+    {
+        if (Tools::pandoc().isEmpty())
+            QSKIP("pandoc is not installed");
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("Praca"));
+        QString error, first;
+        QVERIFY(Project::create(root, &error, &first));
+        {
+            QFile f(first);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(kChapter);
+        }
+        MainWindow w;
+        w.resize(1400, 900);
+        QVERIFY(w.openProject(root, first));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(w.readRemarks(makeDocx(dir.path(), QString::fromUtf8(kReviewed))));
+        QListWidget *list = w.remarksPanel()->list();
+        QTRY_COMPARE(list->count(), 3);
+        // A real click on the check box of each row in turn: the list is rebuilt by the change,
+        // under the very click that made it (this crashed).
+        for (int left = 3; left > 0; --left) {
+            QListWidgetItem *item = list->item(0);
+            const QRect rect = list->visualItemRect(item);
+            QStyleOptionViewItem opt;
+            opt.initFrom(list);
+            opt.rect = rect;
+            opt.features = QStyleOptionViewItem::HasCheckIndicator | QStyleOptionViewItem::HasDisplay;
+            const QRect box = list->style()->subElementRect(QStyle::SE_ItemViewItemCheckIndicator, &opt, list);
+            QTest::mouseClick(list->viewport(), Qt::LeftButton, {}, box.center());
+            QTRY_COMPARE(list->count(), left - 1); // done, and hidden
+        }
+        // Done remarks are not applied again.
+        w.remarksPanel()->showDoneBox()->setChecked(true);
+        QVERIFY(!w.applyRemark(list->item(0)->data(Qt::UserRole).toString()));
+        QCOMPARE(w.editor()->toPlainText(), QString::fromUtf8(kChapter));
+    }
+
+    void zoteroSuccessMentioningNotEnabled()
+    {
+        FakeZotero server;
+        qputenv("MIDDEN_ZOTERO_URL", server.url().toUtf8());
+        QJsonObject data = zoteroBook();
+        data.insert(QStringLiteral("title"), QStringLiteral("Why the feature was not enabled"));
+        server.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("key"), QStringLiteral("K")}, {QStringLiteral("data"), data}}}).toJson();
+        Zotero z;
+        QSignalSpy found(&z, &Zotero::found), failed(&z, &Zotero::failed);
+        z.search(QStringLiteral("enabled"));
+        QVERIFY(found.wait(5000));
+        QCOMPARE(failed.size(), 0);
+        // Cancelled: no answer at all.
+        z.search(QStringLiteral("again"));
+        z.cancel();
+        QTest::qWait(500);
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(failed.size(), 0);
+        qunsetenv("MIDDEN_ZOTERO_URL");
+    }
+
+    void specialCharactersReachTheExport()
+    {
+        if (Tools::pandoc().isEmpty())
+            QSKIP("pandoc is not installed");
+        QTemporaryDir dir;
+        const QString bib = dir.filePath(QStringLiteral("bibliography.bib"));
+        const QJsonObject who = QJsonDocument::fromJson(
+            "{\"itemType\":\"report\",\"title\":\"50% of the time & more: #1 in $ and_under\",\"date\":\"2020\","
+            "\"url\":\"https://example.org/a_b%20c#x\",\"creators\":[{\"creatorType\":\"author\",\"name\":\"World Health Organization and Partners\"}]}").object();
+        const Bibliography::Entry e = Zotero::toEntry(who, {});
+        QVERIFY(Bibliography::append(bib, e));
+        // Read back in MIDDEN: the title as typed, the url untouched.
+        Bibliography b;
+        QVERIFY(b.load(bib));
+        QCOMPARE(b.entry(e.key).field(QStringLiteral("title")), QStringLiteral("50% of the time & more: #1 in $ and_under"));
+        QCOMPARE(b.entry(e.key).field(QStringLiteral("url")), QStringLiteral("https://example.org/a_b%20c#x"));
+        // And as pandoc formats it in an export.
+        const QString md = dir.filePath(QStringLiteral("t.md"));
+        {
+            QFile f(md);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QStringLiteral("Tekst [@%1].\n").arg(e.key).toUtf8());
+        }
+        QProcess p;
+        p.start(Tools::pandoc(), {md, QStringLiteral("--citeproc"), QStringLiteral("--bibliography=") + bib, QStringLiteral("-t"), QStringLiteral("plain")});
+        QVERIFY(p.waitForFinished(60000));
+        const QString out = QString::fromUtf8(p.readAllStandardOutput()).simplified();
+        // (The citation style sets titles in title case.)
+        QVERIFY2(out.contains(QStringLiteral("50% of the time & more: #1 in $ and_under"), Qt::CaseInsensitive), qPrintable(out));
+        QVERIFY2(out.contains(QStringLiteral("World Health Organization and Partners")), qPrintable(out));
+        QVERIFY2(!out.contains(QStringLiteral("Organization, World")), qPrintable(out));
+    }
+
+    void keysNeverRunOut()
+    {
+        QStringList taken{QStringLiteral("nowak2020")};
+        for (char c = 'a'; c <= 'z'; ++c)
+            taken << QStringLiteral("nowak2020") + QLatin1Char(c);
+        const QString key = Bibliography::suggestKey(QStringLiteral("Nowak, Jan"), QStringLiteral("2020"), taken);
+        QVERIFY(!taken.contains(key));
+        taken << key;
+        QVERIFY(!taken.contains(Bibliography::suggestKey(QStringLiteral("Nowak, Jan"), QStringLiteral("2020"), taken)));
+    }
+
+    void eachChapterGoesDownTheLengthsOnItsOwn()
+    {
+        // The right chapter's long context changed (a neighbouring remark applied); a decoy that
+        // sorts first matches only a short piece. The right chapter must still win.
+        ProjectData::Remark ins;
+        ins.kind = QStringLiteral("insertion");
+        ins.body = QStringLiteral("naprawdę");
+        ins.before = QStringLiteral("To zdanie było bardzo długie i rozbudowane, a teraz rozmówca mówi");
+        ins.after = QStringLiteral("o terenie i o sobie samym w trzeciej osobie");
+        const QString right = QStringLiteral("Teraz krótko, a teraz rozmówca mówi o terenie i o sobie samym w trzeciej osobie.");
+        const QString decoy = QStringLiteral("Ktoś mówi o terenie wiele.");
+        const QList<Remarks::Chapter> chapters{{QStringLiteral("text/01-a.md"), decoy}, {QStringLiteral("text/02-b.md"), right}};
+        const Remarks::Place p = Remarks::locate(ins, chapters);
+        QCOMPARE(p.file, QStringLiteral("text/02-b.md"));
+        QCOMPARE(p.start, int(right.indexOf(QStringLiteral(" o terenie"))));
+    }
+
+    void chaptersBeforeNotes()
+    {
+        ProjectData::Remark r;
+        r.kind = QStringLiteral("deletion");
+        r.anchor = QStringLiteral("bardzo");
+        r.before = QStringLiteral("Teren był");
+        r.after = QStringLiteral("trudny do opisania.");
+        // The note quotes the passage with more context, but the export (and so the review) is
+        // of the chapters.
+        const QList<Remarks::Chapter> both{
+            {QStringLiteral("text/notatki/cytaty.md"), QStringLiteral("Teren był bardzo trudny do opisania. Teren był bardzo"), true},
+            {QStringLiteral("text/02-teren.md"), QStringLiteral("Teren był bardzo trudny."), false}};
+        QCOMPARE(Remarks::locate(r, both).file, QStringLiteral("text/02-teren.md"));
+        // Only in a note: found there.
+        const QList<Remarks::Chapter> noteOnly{both.at(0), {QStringLiteral("text/01.md"), QStringLiteral("Inny tekst."), false}};
+        QCOMPARE(Remarks::locate(r, noteOnly).file, QStringLiteral("text/notatki/cytaty.md"));
+    }
+
+    void anotherFileUnderTheSameName()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("P"));
+        QString error, first;
+        QVERIFY(Project::create(root, &error, &first));
+        ProjectData data;
+        QVERIFY(data.open(root));
+        ProjectData::Remark a;
+        a.kind = QStringLiteral("comment");
+        a.body = QStringLiteral("Uwaga pierwszego recenzenta");
+        ProjectData::Remark b = a;
+        b.body = QStringLiteral("Uwaga drugiego recenzenta");
+        QList<ProjectData::Remark> one{a}, two{b}, oneAgain{a};
+        QCOMPARE(data.addRemarks(one, QStringLiteral("praca.docx")), QStringLiteral("praca.docx"));
+        QVERIFY(data.setRemarkDone(one.at(0).id, true));
+        // A different file of the same name: kept beside, nothing lost.
+        QCOMPARE(data.addRemarks(two, QStringLiteral("praca.docx")), QStringLiteral("praca.docx (2)"));
+        QCOMPARE(data.remarks().size(), 2);
+        // The first file read again: its list replaced, what was done kept.
+        QCOMPARE(data.addRemarks(oneAgain, QStringLiteral("praca.docx")), QStringLiteral("praca.docx"));
+        QCOMPARE(data.remarks().size(), 2);
+        QVERIFY(oneAgain.at(0).done);
+    }
+
+    void manyShortAnchorsStayFast()
+    {
+        // Short anchors ("i", "w") in a long work: whole words only, and the chapters folded once.
+        QRandomGenerator rng(20261218);
+        const QStringList words{QStringLiteral("i"), QStringLiteral("w"), QStringLiteral("teren"), QStringLiteral("rozmowa"),
+                                QStringLiteral("notatka"), QStringLiteral("opis"), QStringLiteral("pytanie"), QStringLiteral("sens")};
+        QString text;
+        while (text.size() < 300000)
+            text += words.at(rng.bounded(int(words.size()))) + (rng.bounded(12) == 0 ? QStringLiteral(".\n\n") : QStringLiteral(" "));
+        QList<ProjectData::Remark> remarks;
+        for (int i = 0; i < 100; ++i) {
+            const qsizetype at = text.indexOf(QStringLiteral(" i "), rng.bounded(200, int(text.size()) - 300)) + 1;
+            ProjectData::Remark r;
+            r.kind = QStringLiteral("deletion");
+            r.anchor = QStringLiteral("i");
+            r.before = text.mid(at - 80, 80);
+            r.after = text.mid(at + 1, 80);
+            remarks << r;
+        }
+        QElapsedTimer t;
+        t.start();
+        const Remarks::Index index({{QStringLiteral("text/a.md"), text}});
+        int found = 0;
+        for (const auto &r : remarks)
+            found += index.locate(r).found();
+#if defined(__SANITIZE_ADDRESS__)
+        const int limit = 60000;
+#else
+        const int limit = 6000;
+#endif
+        QCOMPARE(found, 100);
+        QVERIFY2(t.elapsed() < limit, qPrintable(QStringLiteral("%1 ms").arg(t.elapsed())));
     }
 
     void tickingOffAndApplying()
@@ -716,7 +923,7 @@ private slots:
                                 "Druga wola jest dobra też tutaj.\n"));
         QCOMPARE(panel->list()->count(), 1); // the two applied ones are done and hidden
         panel->list()->item(0)->setCheckState(Qt::Checked);
-        QCOMPARE(panel->list()->count(), 0);
+        QTRY_COMPARE(panel->list()->count(), 0); // the tick is stored right after the click is handled
 
         // Reading the same document again keeps what was done.
         QVERIFY(w.readRemarks(docx));

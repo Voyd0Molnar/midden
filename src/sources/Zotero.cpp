@@ -22,15 +22,19 @@ QString personName(const QJsonObject &c)
 {
     const QString last = c.value(QStringLiteral("lastName")).toString();
     const QString first = c.value(QStringLiteral("firstName")).toString();
-    if (last.isEmpty())
-        return c.value(QStringLiteral("name")).toString(); // an institution, in one field
+    if (last.isEmpty()) {
+        // An institution, in one field: braced, so that BibTeX takes "X and Y" or "X, Y" as one name.
+        const QString name = c.value(QStringLiteral("name")).toString().trimmed();
+        return name.isEmpty() ? name : u'{' + name + u'}';
+    }
     return first.isEmpty() ? last : last + QStringLiteral(", ") + first;
 }
 
 QStringList people(const QJsonObject &data, const QString &role)
 {
     QStringList out;
-    for (const QJsonValue &v : data.value(QStringLiteral("creators")).toArray()) {
+    const QJsonArray creators = data.value(QStringLiteral("creators")).toArray();
+    for (const auto &v : creators) {
         const QJsonObject c = v.toObject();
         if (c.value(QStringLiteral("creatorType")).toString() == role) {
             const QString n = personName(c);
@@ -43,7 +47,7 @@ QStringList people(const QJsonObject &data, const QString &role)
 
 QString citationKey(const QJsonObject &data)
 {
-    const QString own = data.value(QStringLiteral("citationKey")).toString().trimmed();
+    QString own = data.value(QStringLiteral("citationKey")).toString().trimmed();
     if (!own.isEmpty())
         return own;
     // Better BibTeX keeps a pinned key in Extra as "Citation Key: …".
@@ -60,9 +64,10 @@ QString Zotero::Item::label() const
     QStringList names = people(data, QStringLiteral("author"));
     if (names.isEmpty())
         names = people(data, QStringLiteral("editor"));
-    QString who = names.isEmpty() ? QString() : names.first().section(u',', 0, 0);
+    auto surname = [](const QString &n) { return n.startsWith(u'{') ? n.mid(1, n.size() - 2) : n.section(u',', 0, 0); };
+    QString who = names.isEmpty() ? QString() : surname(names.first());
     if (names.size() == 2)
-        who += QStringLiteral(" & ") + names.at(1).section(u',', 0, 0);
+        who += QStringLiteral(" & ") + surname(names.at(1));
     else if (names.size() > 2)
         who += QStringLiteral(" et al.");
     const QString year = yearOf(data);
@@ -86,13 +91,19 @@ QString Zotero::baseUrl()
     return env.isEmpty() ? QStringLiteral("http://127.0.0.1:23119") : env;
 }
 
-void Zotero::search(const QString &words)
+void Zotero::cancel()
 {
     if (m_reply) {
         m_reply->disconnect(this);
         m_reply->abort();
         m_reply->deleteLater();
+        m_reply = nullptr;
     }
+}
+
+void Zotero::search(const QString &words)
+{
+    cancel();
     QUrl url(baseUrl() + QStringLiteral("/api/users/0/items/top"));
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("q"), words);
@@ -117,7 +128,7 @@ void Zotero::search(const QString &words)
             emit failed(tr("Zotero is not running. Start Zotero 7 and try again."));
             return;
         }
-        if (status == 403 || body.contains("not enabled")) {
+        if (status == 403 || (status != 200 && body.contains("not enabled"))) {
             emit failed(tr("Zotero does not let other programs read the library yet. In Zotero: Settings → "
                            "Advanced → tick \"Allow other applications on this computer to communicate with Zotero\"."));
             return;
@@ -132,7 +143,8 @@ void Zotero::search(const QString &words)
             return;
         }
         QList<Item> items;
-        for (const QJsonValue &v : doc.array()) {
+        const QJsonArray array = doc.array();
+        for (const auto &v : array) {
             const QJsonObject o = v.toObject();
             const QJsonObject data = o.value(QStringLiteral("data")).toObject();
             const QString type = data.value(QStringLiteral("itemType")).toString();

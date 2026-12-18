@@ -18,7 +18,7 @@ class RemarksPanel : public QWidget
     Q_OBJECT
 public:
     explicit RemarksPanel(QWidget *parent = nullptr);
-    void setData(ProjectData *data);
+    void setData(ProjectData *projectData);
     // Remarks whose place was not found get a note; set by the window after locating them.
     void setUnplaced(const QSet<QString> &ids);
     void refresh();

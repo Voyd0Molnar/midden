@@ -30,6 +30,7 @@ public:
 
     // Results come as found() or failed(); a newer search drops the older one's answer.
     void search(const QString &words);
+    void cancel(); // drops the search under way, if any
 
     // A BibTeX entry for the item. The key is Zotero's citation key when it has one
     // (Better BibTeX or Zotero's own field), else author+year made unique against `taken`.

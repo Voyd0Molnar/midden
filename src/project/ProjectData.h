@@ -140,7 +140,10 @@ public:
 
     // Remarks
     QList<Remark> remarks() const;
-    bool addRemarks(QList<Remark> &list, const QString &document, QString *error = nullptr);
+    // Stores the remarks read from a file; returns the document name they were filed under
+    // (the file name, or "name (2)" beside an earlier, different file of that name), or an
+    // empty string on failure.
+    QString addRemarks(QList<Remark> &list, const QString &fileName, QString *error = nullptr);
     bool setRemarkDone(const QString &id, bool done, QString *error = nullptr);
     bool removeRemarks(const QString &document, QString *error = nullptr);
 

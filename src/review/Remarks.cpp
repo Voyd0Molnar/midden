@@ -22,7 +22,8 @@ struct Walker {
 
     static QString attrValue(const QJsonArray &attr, const QString &name)
     {
-        for (const QJsonValue &kv : attr.at(2).toArray())
+        const QJsonArray pairs = attr.at(2).toArray();
+        for (const auto &kv : pairs)
             if (kv.toArray().at(0).toString() == name)
                 return kv.toArray().at(1).toString();
         return {};
@@ -40,7 +41,8 @@ struct Walker {
     void walk(const QJsonValue &v, bool inNote)
     {
         if (v.isArray()) {
-            for (const QJsonValue &x : v.toArray())
+            const QJsonArray items = v.toArray();
+            for (const auto &x : items)
                 walk(x, inNote);
             return;
         }
@@ -66,8 +68,7 @@ struct Walker {
             Walker inner;
             inner.walk(c, true);
             inner.finish();
-            for (ProjectData::Remark r : inner.remarks)
-                remarks << r;
+            remarks << inner.remarks;
         } else if (t == QLatin1String("Span")) {
             span(c.toArray(), inNote);
         } else if (t == QLatin1String("Para") || t == QLatin1String("Plain") || t == QLatin1String("Header")) {
@@ -174,7 +175,7 @@ void balanceMarks(const QString &text, int &s, int &e)
         --s, ++e;
 }
 
-int commonSuffix(const QString &a, const QString &b)
+int commonSuffix(QStringView a, QStringView b)
 {
     int n = 0;
     while (n < a.size() && n < b.size() && a.at(a.size() - 1 - n) == b.at(b.size() - 1 - n))
@@ -182,7 +183,7 @@ int commonSuffix(const QString &a, const QString &b)
     return n;
 }
 
-int commonPrefix(const QString &a, const QString &b)
+int commonPrefix(QStringView a, QStringView b)
 {
     int n = 0;
     while (n < a.size() && n < b.size() && a.at(n) == b.at(n))
@@ -211,8 +212,15 @@ QList<ProjectData::Remark> readDocx(const QString &path, QString *error)
         return {};
     }
     QProcess p;
-    p.start(pandoc, {QStringLiteral("--track-changes=all"), QStringLiteral("--from=docx"), QStringLiteral("--to=json"), path});
-    if (!p.waitForFinished(60000) || p.exitCode() != 0) {
+    // An absolute path: a file name starting with "-" is never read as an option.
+    p.start(pandoc, {QStringLiteral("--track-changes=all"), QStringLiteral("--from=docx"), QStringLiteral("--to=json"),
+                     QFileInfo(path).absoluteFilePath()});
+    const bool finished = p.waitForFinished(60000);
+    if (!finished) {
+        p.kill();
+        p.waitForFinished(3000);
+    }
+    if (!finished || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
         if (error)
             *error = QCoreApplication::translate("Remarks", "pandoc could not read %1: %2")
                          .arg(QFileInfo(path).fileName(), QString::fromUtf8(p.readAllStandardError()).trimmed());
@@ -228,66 +236,105 @@ QList<ProjectData::Remark> readDocx(const QString &path, QString *error)
     return fromPandocJson(doc);
 }
 
-Place locate(const ProjectData::Remark &remark, const QList<Chapter> &chapters)
+Index::Index(const QList<Chapter> &chapters)
+{
+    for (const Chapter &ch : chapters) {
+        Folded f = fold(ch.text);
+        m_chapters << Entry{ch, std::move(f.text), std::move(f.pos)};
+    }
+}
+
+Place Index::locate(const ProjectData::Remark &remark) const
+{
+    // The chapters first; notes only when the chapters have no such place (the reviewed
+    // document is an export of the chapters).
+    Place p = locateIn(remark, false);
+    return p.found() ? p : locateIn(remark, true);
+}
+
+Place Index::locateIn(const ProjectData::Remark &remark, bool notes) const
 {
     const QString anchor = fold(remark.anchor).text;
     const QString before = fold(remark.before).text;
     const QString after = fold(remark.after).text;
     Place best;
     int bestScore = -1;
-    for (const Chapter &ch : chapters) {
-        const Folded f = fold(ch.text);
-        auto consider = [&](int at, int len) { // a candidate span in folded text
-            const int score = commonSuffix(f.text.left(at), before) + commonPrefix(f.text.mid(at + len), after);
+    const Entry *bestEntry = nullptr;
+    for (const Entry &e : m_chapters) {
+        if (e.chapter.note != notes)
+            continue;
+        const QStringView folded(e.folded);
+        const QString &text = e.chapter.text;
+        int chapterScore = -1;
+        auto consider = [&](qsizetype at, qsizetype len) { // a candidate span in folded text
+            const int score = commonSuffix(folded.left(at), before) + commonPrefix(folded.mid(at + len), after);
+            chapterScore = qMax(chapterScore, score);
             if (score <= bestScore)
                 return;
             bestScore = score;
-            best.file = ch.file;
+            bestEntry = &e;
+            best.file = e.chapter.file;
             if (len > 0) {
-                best.start = f.pos.at(at);
-                best.end = f.pos.at(at + len - 1) + 1;
+                best.start = e.pos.at(at);
+                best.end = e.pos.at(at + len - 1) + 1;
             } else {
                 // Between two words: right after the last letter before.
-                best.start = best.end = at > 0 ? f.pos.at(at - 1) + 1 : (f.pos.isEmpty() ? 0 : f.pos.at(0));
+                best.start = best.end = at > 0 ? e.pos.at(at - 1) + 1 : (e.pos.isEmpty() ? 0 : e.pos.at(0));
             }
         };
         if (!anchor.isEmpty()) {
-            for (int at = int(f.text.indexOf(anchor)); at >= 0; at = int(f.text.indexOf(anchor, at + 1)))
-                consider(at, int(anchor.size()));
+            // Whole words first: a deletion of "i" is the word "i", not every letter i; a part
+            // of a word (a typo's letter) only when no whole word matches.
+            auto wholeWords = [&](qsizetype at) {
+                const int s = e.pos.at(at), en = e.pos.at(at + anchor.size() - 1) + 1;
+                return (s == 0 || !text.at(s - 1).isLetterOrNumber()) && (en >= text.size() || !text.at(en).isLetterOrNumber());
+            };
+            QList<qsizetype> hits;
+            for (qsizetype at = folded.indexOf(anchor); at >= 0; at = folded.indexOf(anchor, at + 1))
+                hits << at;
+            bool any = false;
+            for (const qsizetype at : std::as_const(hits))
+                if (wholeWords(at)) {
+                    consider(at, anchor.size());
+                    any = true;
+                }
+            if (!any)
+                for (const qsizetype at : std::as_const(hits))
+                    consider(at, anchor.size());
             continue;
         }
         // An insertion, or a comment on no words: the place between the words around it.
-        // Shorter pieces of the context when the longer ones changed (another remark applied).
+        // Shorter pieces of the context when the longer ones changed (another remark applied);
+        // each chapter goes down the lengths on its own.
         for (const int len : {40, 24, 12}) {
             const QString b = before.right(len), a = after.left(len);
-            if (!b.isEmpty() && !a.isEmpty())
-                for (int at = int(f.text.indexOf(b + a)); at >= 0; at = int(f.text.indexOf(b + a, at + 1)))
-                    consider(at + int(b.size()), 0);
-            if (bestScore >= 0)
+            if (!b.isEmpty() && !a.isEmpty()) {
+                const QString joined = b + a;
+                for (qsizetype at = folded.indexOf(joined); at >= 0; at = folded.indexOf(joined, at + 1))
+                    consider(at + b.size(), 0);
+            }
+            if (chapterScore >= 0)
                 break;
         }
-        if (bestScore < 0)
+        if (chapterScore < 0)
             for (const int len : {40, 24, 12}) {
                 const QString b = before.right(len), a = after.left(len);
                 if (!b.isEmpty())
-                    for (int at = int(f.text.indexOf(b)); at >= 0; at = int(f.text.indexOf(b, at + 1)))
-                        consider(at + int(b.size()), 0);
+                    for (qsizetype at = folded.indexOf(b); at >= 0; at = folded.indexOf(b, at + 1))
+                        consider(at + b.size(), 0);
                 if (!a.isEmpty())
-                    for (int at = int(f.text.indexOf(a)); at >= 0; at = int(f.text.indexOf(a, at + 1)))
+                    for (qsizetype at = folded.indexOf(a); at >= 0; at = folded.indexOf(a, at + 1))
                         consider(at, 0);
-                if (bestScore >= 0)
+                if (chapterScore >= 0)
                     break;
             }
     }
+    if (!bestEntry)
+        return {};
+    const QString &text = bestEntry->chapter.text;
     // Between words: after the punctuation that closed the words before (an insertion after
     // "znaczy." goes after the full stop), stepping over closing emphasis marks.
-    if (best.found() && anchor.isEmpty()) {
-        const QString text = [&] {
-            for (const Chapter &ch : chapters)
-                if (ch.file == best.file)
-                    return ch.text;
-            return QString();
-        }();
+    if (anchor.isEmpty()) {
         const QString raw = remark.before.trimmed();
         qsizetype from = raw.size();
         while (from > 0 && !raw.at(from - 1).isLetterOrNumber())
@@ -304,15 +351,8 @@ Place locate(const ProjectData::Remark &remark, const QList<Chapter> &chapters)
                 break;
         }
         best.start = best.end = k;
-    }
-    // Punctuation at the ends of the anchor (", wtrącenie,") is part of it: folding left it out.
-    if (best.found() && best.end > best.start) {
-        const QString text = [&] {
-            for (const Chapter &ch : chapters)
-                if (ch.file == best.file)
-                    return ch.text;
-            return QString();
-        }();
+    } else {
+        // Punctuation at the ends of the anchor (", wtrącenie,") is part of it: folding left it out.
         const QString raw = remark.anchor.trimmed();
         qsizetype lead = 0, trail = raw.size();
         while (lead < raw.size() && !raw.at(lead).isLetterOrNumber())
@@ -330,25 +370,30 @@ Place locate(const ProjectData::Remark &remark, const QList<Chapter> &chapters)
                 break;
             s = k;
         }
-        int e = best.end;
+        int en = best.end;
         for (qsizetype i = trail; i < raw.size(); ++i) {
             if (raw.at(i).isSpace())
                 continue;
-            int k = e;
+            int k = en;
             while (k < text.size() && text.at(k) == u' ')
                 ++k;
             if (k >= text.size() || text.at(k) != raw.at(i))
                 break;
-            e = k + 1;
+            en = k + 1;
         }
-        balanceMarks(text, s, e);
+        balanceMarks(text, s, en);
         best.start = s;
-        best.end = e;
+        best.end = en;
+        // A short anchor with no matching context anywhere is too uncertain to point at.
+        if (anchor.size() < 4 && bestScore < 4)
+            return {};
     }
-    // A short anchor with no matching context anywhere is too uncertain to point at.
-    if (best.found() && !anchor.isEmpty() && anchor.size() < 4 && bestScore < 4)
-        return {};
     return best;
+}
+
+Place locate(const ProjectData::Remark &remark, const QList<Chapter> &chapters)
+{
+    return Index(chapters).locate(remark);
 }
 
 Edit editFor(const QString &text, const ProjectData::Remark &remark, const Place &place)
@@ -376,7 +421,7 @@ Edit editFor(const QString &text, const ProjectData::Remark &remark, const Place
         if (at < text.size() && text.at(at).isLetterOrNumber() && !words.isEmpty() && words.back().isLetterOrNumber())
             words.append(u' ');
         edit.position = at;
-        edit.text = words;
+        edit.text = std::move(words);
     }
     return edit;
 }

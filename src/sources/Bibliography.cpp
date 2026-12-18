@@ -19,6 +19,8 @@ QString clean(QString s)
         {QStringLiteral("\\\"o"), QStringLiteral("ö")}, {QStringLiteral("\\\"u"), QStringLiteral("ü")},
         {QStringLiteral("\\\"a"), QStringLiteral("ä")}, {QStringLiteral("\\&"), QStringLiteral("&")},
         {QStringLiteral("--"), QStringLiteral("–")},
+        {QStringLiteral("\\%"), QStringLiteral("%")}, {QStringLiteral("\\#"), QStringLiteral("#")},
+        {QStringLiteral("\\$"), QStringLiteral("$")}, {QStringLiteral("\\_"), QStringLiteral("_")},
     };
     for (const auto &[from, to] : accents)
         s.replace(from, to);
@@ -41,6 +43,25 @@ QString escapeValue(const QString &s)
     QString out = s;
     out.remove(u'{');
     out.remove(u'}');
+    return out;
+}
+
+// LaTeX's special characters, which BibTeX readers (pandoc's too) would take as commands:
+// "50% of" would end at the % as a comment. Not in fields read verbatim (url, doi).
+QString escapeSpecials(const QString &field, const QString &s)
+{
+    static const QStringList verbatim{QStringLiteral("url"), QStringLiteral("doi"), QStringLiteral("file"),
+                                      QStringLiteral("eprint"), QStringLiteral("urldate")};
+    if (verbatim.contains(field))
+        return s;
+    QString out;
+    out.reserve(s.size());
+    for (qsizetype i = 0; i < s.size(); ++i) {
+        const QChar c = s.at(i);
+        if ((c == u'%' || c == u'&' || c == u'#' || c == u'$' || c == u'_') && (i == 0 || s.at(i - 1) != u'\\'))
+            out += u'\\';
+        out += c;
+    }
     return out;
 }
 
@@ -247,7 +268,7 @@ QString Bibliography::format(const Entry &e)
     for (auto it = e.fields.constBegin(); it != e.fields.constEnd(); ++it) {
         if (it.value().isEmpty())
             continue;
-        out += QStringLiteral("  %1 = {%2},\n").arg(it.key(), escapeValue(it.value()));
+        out += QStringLiteral("  %1 = {%2},\n").arg(it.key(), escapeValue(escapeSpecials(it.key(), it.value())));
     }
     out += QStringLiteral("}\n");
     return out;
@@ -282,5 +303,7 @@ QString Bibliography::suggestKey(const QString &author, const QString &year, con
     QString key = base;
     for (char suffix = 'a'; taken.contains(key) && suffix <= 'z'; ++suffix)
         key = base + QLatin1Char(suffix);
+    for (int n = 2; taken.contains(key); ++n) // past "z": numbers
+        key = base + QStringLiteral("z%1").arg(n);
     return key;
 }
