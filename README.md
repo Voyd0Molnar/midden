@@ -22,8 +22,20 @@ Stage 2 — text sources:
   are read with Tesseract when it is installed
 - *Project → Import a source* takes ODT, DOCX, RTF and plain text as well: LibreOffice prints
   them to PDF first, and from there they are sources like any other
-- citations in pandoc syntax, `[@key, s. 45]`, with keys from `bibliography.bib`
-  (Zotero: point Better BibTeX's auto-export there); unknown keys are underlined
+- citations in pandoc syntax, `[@key, s. 45]`, with keys from `bibliography.bib` and
+  `zotero.bib`; unknown keys are underlined
+- Zotero: *Project → Cite from Zotero* (Ctrl+Shift+B) searches the library through Zotero 7's
+  local API (Settings → Advanced → "Allow other applications on this computer to communicate
+  with Zotero"), puts `[@key]` at the cursor and copies the entry into `bibliography.bib`
+  once. With Better BibTeX, point its auto-export at `zotero.bib` in the project — not at
+  `bibliography.bib`, which MIDDEN writes to; an entry in `bibliography.bib` wins over one
+  with the same key in `zotero.bib`
+- remarks from a reviewed copy: export to Word, send it, and when it comes back with comments
+  or tracked changes, *File → Read remarks from a reviewed DOCX…* (needs pandoc) turns each
+  one into an item to tick off in the *Remarks* tab. Clicking one selects its place in the
+  chapter (found by the words around it, whatever the citations look like in Word); a
+  suggested insertion or deletion is applied with *Apply*, undoable with Ctrl+Z. Reading the
+  same file again keeps what was already done
 - Ctrl+click a citation (or click it in the preview) to open the printed page in the
   Source panel with the quoted words highlighted; the page shift between PDF and print is
   set on import

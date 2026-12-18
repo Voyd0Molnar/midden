@@ -89,23 +89,38 @@ QString Bibliography::Entry::shortLabel(const QString &andWord, const QString &e
 
 bool Bibliography::load(const QString &path, QString *error)
 {
+    return load(QStringList{path}, error);
+}
+
+bool Bibliography::load(const QStringList &paths, QString *error)
+{
     clear();
-    m_path = path;
-    QFile f(path);
-    if (!f.exists())
-        return true; // no bibliography yet is fine
-    if (!f.open(QIODevice::ReadOnly)) {
-        if (error)
-            *error = tr("Cannot read %1").arg(path);
-        return false;
+    m_path = paths.value(0);
+    bool ok = true;
+    // Read from the last file to the first, so an entry in an earlier file wins.
+    for (auto it = paths.crbegin(); it != paths.crend(); ++it) {
+        QFile f(*it);
+        if (!f.exists())
+            continue; // no bibliography yet is fine
+        if (!f.open(QIODevice::ReadOnly)) {
+            if (error)
+                *error = tr("Cannot read %1").arg(*it);
+            ok = false;
+            continue;
+        }
+        add(QString::fromUtf8(f.readAll()));
     }
-    parse(QString::fromUtf8(f.readAll()));
-    return true;
+    return ok;
 }
 
 void Bibliography::parse(const QString &text)
 {
     clear();
+    add(text);
+}
+
+void Bibliography::add(const QString &text)
+{
     qsizetype i = 0;
     const qsizetype n = text.size();
     while (i < n) {
@@ -201,6 +216,29 @@ void Bibliography::parse(const QString &text)
             m_order << e.key;
         m_entries.insert(e.key, e);
     }
+}
+
+QString Bibliography::findKey(const QString &title, const QString &year) const
+{
+    auto norm = [](const QString &t) {
+        QString out;
+        for (const QChar c : t)
+            if (c.isLetterOrNumber())
+                out += c.toLower();
+        return out;
+    };
+    const QString wanted = norm(title);
+    if (wanted.isEmpty())
+        return {};
+    for (const QString &key : m_order) {
+        const Entry &e = m_entries[key];
+        QString y = e.field(QStringLiteral("year"));
+        if (y.isEmpty())
+            y = e.field(QStringLiteral("date")).left(4);
+        if (norm(e.field(QStringLiteral("title"))) == wanted && (year.isEmpty() || y.isEmpty() || y == year))
+            return key;
+    }
+    return {};
 }
 
 QString Bibliography::format(const Entry &e)

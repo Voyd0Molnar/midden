@@ -804,6 +804,97 @@ T13 = {
 }
 T.update(T13)
 
+T14 = {
+'Remarks': dict(pl='Uwagi', ru='Замечания', da='Bemærkninger', zh_CN='批注', ja='指摘'),
+'Remove all remarks read from %1?': dict(pl='Usunąć wszystkie uwagi wczytane z %1?', ru='Удалить все замечания, прочитанные из %1?',
+    da='Fjern alle bemærkninger læst fra %1?', zh_CN='删除从 %1 读取的全部批注？', ja='%1 から読み込んだ指摘をすべて削除しますか？'),
+'Read &remarks from a reviewed DOCX…': dict(pl='Wczytaj &uwagi z poprawionego DOCX…', ru='Прочитать &замечания из проверенного DOCX…',
+    da='Læs &bemærkninger fra en gennemset DOCX…', zh_CN='从审阅过的 DOCX 读取批注(&R)…', ja='添削済み DOCX から指摘を読み込む(&R)…'),
+'Cite from &Zotero…': dict(pl='Cytuj z &Zotero…', ru='Цитировать из &Zotero…', da='Citér fra &Zotero…', zh_CN='从 Zotero 引用(&Z)…', ja='Zotero から引用(&Z)…'),
+'Cite from Zotero': dict(pl='Cytuj z Zotero', ru='Цитировать из Zotero', da='Citér fra Zotero', zh_CN='从 Zotero 引用', ja='Zotero から引用'),
+'@%1 added to bibliography.bib': dict(pl='Dodano @%1 do bibliography.bib', ru='@%1 добавлен в bibliography.bib', da='@%1 er føjet til bibliography.bib',
+    zh_CN='已将 @%1 加入 bibliography.bib', ja='@%1 を bibliography.bib に追加しました'),
+'<b>@%1</b> is not in the bibliography (bibliography.bib, zotero.bib)': dict(pl='<b>@%1</b> nie ma w bibliografii (bibliography.bib, zotero.bib)',
+    ru='<b>@%1</b> нет в библиографии (bibliography.bib, zotero.bib)', da='<b>@%1</b> findes ikke i litteraturlisten (bibliography.bib, zotero.bib)',
+    zh_CN='参考文献中没有 <b>@%1</b>（bibliography.bib、zotero.bib）', ja='<b>@%1</b> は文献リスト（bibliography.bib、zotero.bib）にありません'),
+'Read remarks from a reviewed DOCX': dict(pl='Wczytaj uwagi z poprawionego DOCX', ru='Прочитать замечания из проверенного DOCX',
+    da='Læs bemærkninger fra en gennemset DOCX', zh_CN='从审阅过的 DOCX 读取批注', ja='添削済み DOCX から指摘を読み込む'),
+'Word documents (*.docx)': dict(pl='Dokumenty Worda (*.docx)', ru='Документы Word (*.docx)', da='Word-dokumenter (*.docx)', zh_CN='Word 文档 (*.docx)', ja='Word 文書 (*.docx)'),
+'%1 has no comments or tracked changes.': dict(pl='%1 nie zawiera komentarzy ani śledzonych zmian.', ru='В %1 нет комментариев и исправлений.',
+    da='%1 har ingen kommentarer eller registrerede ændringer.', zh_CN='%1 中没有批注或修订。', ja='%1 にはコメントも変更履歴もありません。'),
+'%n remark(s) read from %1': dict(pl=['Wczytano %n uwagę z %1', 'Wczytano %n uwagi z %1', 'Wczytano %n uwag z %1'],
+    ru=['Прочитано %n замечание из %1', 'Прочитано %n замечания из %1', 'Прочитано %n замечаний из %1'],
+    da=['%n bemærkning læst fra %1', '%n bemærkninger læst fra %1'], zh_CN=['已从 %1 读取 %n 条批注'], ja=['%1 から %n 件の指摘を読み込みました']),
+'The place of this remark is not in the chapters any more.': dict(pl='Miejsca tej uwagi nie ma już w rozdziałach.', ru='Места этого замечания больше нет в главах.',
+    da='Stedet for denne bemærkning findes ikke længere i kapitlerne.', zh_CN='此批注对应的位置已不在各章中。', ja='この指摘の箇所はもう章の中にありません。'),
+'Inserted: %1': dict(pl='Wstawiono: %1', ru='Вставлено: %1', da='Indsat: %1', zh_CN='已插入：%1', ja='挿入しました：%1'),
+'Deleted: %1': dict(pl='Usunięto: %1', ru='Удалено: %1', da='Slettet: %1', zh_CN='已删除：%1', ja='削除しました：%1'),
+'Reading remarks from a DOCX needs pandoc, which is not installed.': dict(pl='Wczytywanie uwag z DOCX wymaga programu pandoc, który nie jest zainstalowany.',
+    ru='Для чтения замечаний из DOCX нужен pandoc, но он не установлен.', da='Læsning af bemærkninger fra DOCX kræver pandoc, som ikke er installeret.',
+    zh_CN='从 DOCX 读取批注需要 pandoc，但尚未安装。', ja='DOCX から指摘を読み込むには pandoc が必要ですが、インストールされていません。'),
+'pandoc could not read %1: %2': dict(pl='pandoc nie zdołał odczytać %1: %2', ru='pandoc не смог прочитать %1: %2', da='pandoc kunne ikke læse %1: %2',
+    zh_CN='pandoc 无法读取 %1：%2', ja='pandoc は %1 を読み込めませんでした：%2'),
+'Read remarks from DOCX…': dict(pl='Wczytaj uwagi z DOCX…', ru='Прочитать замечания из DOCX…', da='Læs bemærkninger fra DOCX…', zh_CN='从 DOCX 读取批注…', ja='DOCX から指摘を読み込む…'),
+'Apply': dict(pl='Zastosuj', ru='Применить', da='Anvend', zh_CN='应用', ja='適用'),
+'Show done': dict(pl='Pokaż załatwione', ru='Показать выполненные', da='Vis færdige', zh_CN='显示已处理', ja='対応済みを表示'),
+'Make the suggested insertion or deletion in the chapter': dict(pl='Wprowadź do rozdziału proponowane wstawienie lub usunięcie',
+    ru='Внести в главу предложенную вставку или удаление', da='Foretag den foreslåede indsættelse eller sletning i kapitlet',
+    zh_CN='在章节中执行建议的插入或删除', ja='提案された挿入または削除を章に反映する'),
+'Export the work to Word, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.': dict(
+    pl='Wyeksportuj pracę do Worda i wyślij ją. Gdy wróci z komentarzami albo śledzonymi zmianami, wczytaj ją tutaj: każda uwaga stanie się punktem do odhaczenia, obok swojego miejsca w rozdziale.',
+    ru='Экспортируйте работу в Word и отправьте её. Когда она вернётся с комментариями или исправлениями, прочитайте её здесь: каждое замечание станет пунктом для отметки рядом со своим местом в главе.',
+    da='Eksportér værket til Word, og send det. Når det kommer tilbage med kommentarer eller registrerede ændringer, så læs det her: hver bemærkning bliver et punkt at krydse af ved sit sted i kapitlet.',
+    zh_CN='将作品导出为 Word 并发送。带批注或修订返回后，在这里读取：每条批注都会成为一个待勾选的事项，并对应到章节中的位置。',
+    ja='作品を Word に書き出して送ってください。コメントや変更履歴付きで戻ってきたらここで読み込みます。指摘はそれぞれ章の該当箇所と並ぶチェック項目になります。'),
+'Remove the remarks from %1': dict(pl='Usuń uwagi z %1', ru='Удалить замечания из %1', da='Fjern bemærkningerne fra %1', zh_CN='删除来自 %1 的批注', ja='%1 の指摘を削除'),
+'%1: %2': dict(pl='%1: %2', ru='%1: %2', da='%1: %2', zh_CN='%1：%2', ja='%1：%2'),
+'Comment': dict(pl='Komentarz', ru='Комментарий', da='Kommentar', zh_CN='批注', ja='コメント'),
+'Insert: %1': dict(pl='Wstaw: %1', ru='Вставить: %1', da='Indsæt: %1', zh_CN='插入：%1', ja='挿入：%1'),
+'Delete: %1': dict(pl='Usuń: %1', ru='Удалить: %1', da='Slet: %1', zh_CN='删除：%1', ja='削除：%1'),
+'(not found in the chapters)': dict(pl='(nie znaleziono w rozdziałach)', ru='(не найдено в главах)', da='(ikke fundet i kapitlerne)', zh_CN='（未在各章中找到）', ja='（章の中に見つかりません）'),
+'Show done (%1 of %2 left)': dict(pl='Pokaż załatwione (zostało %1 z %2)', ru='Показать выполненные (осталось %1 из %2)',
+    da='Vis færdige (%1 af %2 tilbage)', zh_CN='显示已处理（剩余 %1 / %2）', ja='対応済みを表示（残り %1 / %2）'),
+'Zotero is not running. Start Zotero 7 and try again.': dict(pl='Zotero nie jest uruchomione. Uruchom Zotero 7 i spróbuj ponownie.',
+    ru='Zotero не запущен. Запустите Zotero 7 и попробуйте снова.', da='Zotero kører ikke. Start Zotero 7, og prøv igen.',
+    zh_CN='Zotero 未运行。请启动 Zotero 7 后重试。', ja='Zotero が起動していません。Zotero 7 を起動してもう一度お試しください。'),
+'Zotero does not let other programs read the library yet. In Zotero: Settings → Advanced → tick "Allow other applications on this computer to communicate with Zotero".': dict(
+    pl='Zotero nie pozwala jeszcze innym programom czytać biblioteki. W Zotero: Ustawienia → Zaawansowane → zaznacz „Pozwól innym aplikacjom na tym komputerze komunikować się z Zotero”.',
+    ru='Zotero пока не разрешает другим программам читать библиотеку. В Zotero: Настройки → Дополнительно → отметьте «Разрешить другим приложениям на этом компьютере обмениваться данными с Zotero».',
+    da='Zotero lader endnu ikke andre programmer læse biblioteket. I Zotero: Indstillinger → Avanceret → markér "Tillad andre programmer på denne computer at kommunikere med Zotero".',
+    zh_CN='Zotero 尚未允许其他程序读取文库。在 Zotero 中：设置 → 高级 → 勾选“允许此计算机上的其他应用程序与 Zotero 通信”。',
+    ja='Zotero はまだ他のプログラムにライブラリの読み取りを許可していません。Zotero で：設定 → 詳細 →「このコンピュータ上の他のアプリケーションが Zotero と通信することを許可する」にチェックを入れてください。'),
+'This Zotero has no local API. MIDDEN needs Zotero 7 or newer.': dict(pl='Ta wersja Zotero nie ma lokalnego API. MIDDEN potrzebuje Zotero 7 lub nowszego.',
+    ru='В этой версии Zotero нет локального API. MIDDEN нужен Zotero 7 или новее.', da='Denne Zotero har ingen lokal API. MIDDEN kræver Zotero 7 eller nyere.',
+    zh_CN='此版本的 Zotero 没有本地 API。MIDDEN 需要 Zotero 7 或更高版本。', ja='この Zotero にはローカル API がありません。MIDDEN には Zotero 7 以降が必要です。'),
+'Zotero answered with an error (%1).': dict(pl='Zotero odpowiedziało błędem (%1).', ru='Zotero ответил ошибкой (%1).', da='Zotero svarede med en fejl (%1).',
+    zh_CN='Zotero 返回了错误（%1）。', ja='Zotero がエラーを返しました（%1）。'),
+'Author, title or year…': dict(pl='Autor, tytuł albo rok…', ru='Автор, название или год…', da='Forfatter, titel eller år…', zh_CN='作者、标题或年份…', ja='著者、タイトル、または年…'),
+'Type to search your Zotero library. Enter puts the citation at the cursor and copies the entry into bibliography.bib.': dict(
+    pl='Pisz, aby szukać w bibliotece Zotero. Enter wstawia cytowanie w miejscu kursora i kopiuje opis do bibliography.bib.',
+    ru='Начните вводить, чтобы искать в библиотеке Zotero. Enter вставляет ссылку у курсора и копирует запись в bibliography.bib.',
+    da='Skriv for at søge i dit Zotero-bibliotek. Enter indsætter henvisningen ved markøren og kopierer posten til bibliography.bib.',
+    zh_CN='输入以搜索你的 Zotero 文库。按 Enter 在光标处插入引用，并将条目复制到 bibliography.bib。',
+    ja='入力すると Zotero ライブラリを検索します。Enter でカーソル位置に引用を挿入し、書誌情報を bibliography.bib にコピーします。'),
+'Searching…': dict(pl='Szukam…', ru='Поиск…', da='Søger…', zh_CN='正在搜索…', ja='検索中…'),
+'Nothing found in Zotero.': dict(pl='Nic nie znaleziono w Zotero.', ru='В Zotero ничего не найдено.', da='Intet fundet i Zotero.', zh_CN='在 Zotero 中未找到任何内容。', ja='Zotero に見つかりませんでした。'),
+'%n item(s)': dict(pl=['%n pozycja', '%n pozycje', '%n pozycji'], ru=['%n запись', '%n записи', '%n записей'], da=['%n post', '%n poster'], zh_CN=['%n 项'], ja=['%n 件']),
+}
+# The first-steps help: the sentence about Zotero changed.
+_old_help = [k for k in T8 if k.startswith('<h3>First steps</h3>')][0]
+_new_help = _old_help.replace('Their entries go into bibliography.bib, which Zotero can keep up to date.',
+    'Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.')
+_help_swap = dict(
+    pl=('Ich opisy trafiają do bibliography.bib, który Zotero może aktualizować za Ciebie.', 'Ich opisy trafiają do bibliography.bib. Projekt → Cytuj z Zotero (Ctrl+Shift+B) bierze książkę albo artykuł z Twojej biblioteki Zotero.'),
+    ru=('Их описания попадают в bibliography.bib, который Zotero может обновлять сам.', 'Их описания попадают в bibliography.bib. Проект → Цитировать из Zotero (Ctrl+Shift+B) берёт книгу или статью из вашей библиотеки Zotero.'),
+    da=('Deres poster står i bibliography.bib, som Zotero kan holde opdateret.', 'Deres poster står i bibliography.bib. Projekt → Citér fra Zotero (Ctrl+Shift+B) henter en bog eller en artikel fra dit Zotero-bibliotek.'),
+    zh_CN=('条目写入 bibliography.bib，Zotero 可以自动更新它。', '条目写入 bibliography.bib。项目 → 从 Zotero 引用（Ctrl+Shift+B）可从你的 Zotero 文库中取用图书或文章。'),
+    ja=('書誌情報は bibliography.bib に入り、Zotero で自動更新できます。', '書誌情報は bibliography.bib に入ります。プロジェクト → Zotero から引用（Ctrl+Shift+B）で Zotero ライブラリの本や論文を使えます。'),
+)
+T14[_new_help] = {lang: T8[_old_help][lang].replace(*swap) for lang, swap in _help_swap.items()}
+for _lang, (_a, _b) in _help_swap.items():
+    assert _a in T8[_old_help][_lang], _lang
+T.update(T14)
+
 root = os.path.join(os.path.dirname(__file__), '..', 'translations')
 langs = ['pl', 'en', 'ru', 'da', 'zh_CN', 'ja']
 missing = []

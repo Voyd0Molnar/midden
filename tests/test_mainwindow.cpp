@@ -159,7 +159,7 @@ private slots:
         if (Tools::pandoc().isEmpty())
             QSKIP("pandoc not installed");
         Exporter::Options o;
-        o.bibliography = dir.filePath(QStringLiteral("bibliography.bib"));
+        o.bibliographies = {dir.filePath(QStringLiteral("bibliography.bib"))};
         o.language = w.textLanguage();
         QFile src(first);
         QVERIFY(src.open(QIODevice::ReadOnly));
@@ -386,7 +386,7 @@ private slots:
         int commands = 0;
         for (QAction *a : menu->actions())
             commands += a->isSeparator() ? 0 : 1;
-        QCOMPARE(commands, 5);
+        QCOMPARE(commands, 6); // with reading remarks from the reviewed DOCX
         QVERIFY(!bar->tile(StagesBar::Export)->isCheckable());
 
         // View → Stages of the work hides the row.

@@ -44,6 +44,8 @@ add_library(midden_core STATIC
     src/sources/SourceView.cpp src/sources/SourceView.h
     src/sources/SourcesPanel.cpp src/sources/SourcesPanel.h
     src/sources/ImportDialog.cpp src/sources/ImportDialog.h
+    src/sources/Zotero.cpp src/sources/Zotero.h
+    src/sources/ZoteroDialog.cpp src/sources/ZoteroDialog.h
     src/map/LinkGraph.cpp src/map/LinkGraph.h
     src/map/MapView.cpp src/map/MapView.h
     src/map/MapPanel.cpp src/map/MapPanel.h
@@ -73,6 +75,8 @@ add_library(midden_core STATIC
     src/preview/LatexBlocks.cpp src/preview/LatexBlocks.h
     src/preview/PreviewPanel.cpp src/preview/PreviewPanel.h
     src/export/Exporter.cpp src/export/Exporter.h
+    src/review/Remarks.cpp src/review/Remarks.h
+    src/review/RemarksPanel.cpp src/review/RemarksPanel.h
     src/Tools.cpp src/Tools.h)
 target_include_directories(midden_core PUBLIC src)
 target_link_libraries(midden_core PUBLIC
@@ -109,9 +113,10 @@ qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimo
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history test_review)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
+        target_compile_definitions(${t} PRIVATE MIDDEN_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
         add_test(NAME ${t} COMMAND ${t})
         set_tests_properties(${t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endforeach ()

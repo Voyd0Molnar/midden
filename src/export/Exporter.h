@@ -21,7 +21,7 @@ public:
         QStringList warnings;
     };
     struct Options {
-        QString bibliography; // .bib file; citations are formatted when it exists
+        QStringList bibliographies; // .bib files; citations are formatted when one exists
         QString csl;          // citation style; pandoc's default (Chicago author-date) otherwise
         QString language;     // text language, "pl", "en", ...
         QHash<QString, QString> interviews; // interview key -> name shown in citations

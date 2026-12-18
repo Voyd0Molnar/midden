@@ -61,6 +61,21 @@ public:
         QString note;
         QString created;
     };
+    // A comment or a tracked change read from a reviewed copy of the work (a DOCX back from
+    // a supervisor or an editor). anchor: the commented or deleted words; before/after: the
+    // words around it, to find the place in the chapters again.
+    struct Remark {
+        QString id;
+        QString document; // the DOCX's file name
+        QString kind;     // comment, insertion, deletion
+        QString author;
+        QString date;
+        QString body;     // the comment's text or the inserted words
+        QString anchor;
+        QString before;
+        QString after;
+        bool done = false;
+    };
     enum class Relation { Supports, Contradicts, Premise, Specifies };
     struct ClaimRelation {
         QString from; // "from supports / contradicts / is a premise of / specifies to"
@@ -123,6 +138,12 @@ public:
     bool setRelation(const ClaimRelation &r, QString *error = nullptr);
     bool removeRelation(const QString &from, const QString &to, QString *error = nullptr);
 
+    // Remarks
+    QList<Remark> remarks() const;
+    bool addRemarks(QList<Remark> &list, const QString &document, QString *error = nullptr);
+    bool setRemarkDone(const QString &id, bool done, QString *error = nullptr);
+    bool removeRemarks(const QString &document, QString *error = nullptr);
+
     QString setting(const QString &key, const QString &fallback = QString()) const;
     bool setSetting(const QString &key, const QString &value, QString *error = nullptr);
 
@@ -135,6 +156,7 @@ signals:
     void fragmentsChanged(const QString &sourceKey);
     void codesChanged();
     void claimsChanged();
+    void remarksChanged();
 
 private:
     bool createSchema(QString *error);

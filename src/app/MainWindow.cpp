@@ -16,6 +16,9 @@
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
 #include "sources/SourcesPanel.h"
+#include "sources/Zotero.h"
+#include "review/RemarksPanel.h"
+#include "sources/ZoteroDialog.h"
 #include "ai/LocalModels.h"
 #include "claims/ClaimMapView.h"
 #include "search/SearchIndex.h"
@@ -36,6 +39,7 @@
 #include "map/MapPanel.h"
 #include "map/MapView.h"
 
+#include <QDirIterator>
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
@@ -204,6 +208,17 @@ void MainWindow::buildUi()
     m_rightTabs->addTab(m_claimsPanel, tr("Conclusions"));
     // The map of notes sits on the right, to glance at while writing.
     m_rightTabs->addTab(m_map, tr("Map"));
+    // Remarks from a reviewed copy sit beside the text they are about.
+    m_remarksPanel = new RemarksPanel;
+    m_rightTabs->addTab(m_remarksPanel, tr("Remarks"));
+    connect(m_remarksPanel, &RemarksPanel::loadRequested, this, [this] { readRemarks(); });
+    connect(m_remarksPanel, &RemarksPanel::openRequested, this, &MainWindow::showRemark);
+    connect(m_remarksPanel, &RemarksPanel::applyRequested, this, &MainWindow::applyRemark);
+    connect(m_remarksPanel, &RemarksPanel::removeRequested, this, [this](const QString &document) {
+        if (QMessageBox::question(this, tr("Remarks"), tr("Remove all remarks read from %1?").arg(document))
+            == QMessageBox::Yes)
+            m_data->removeRemarks(document);
+    });
 
     m_leftCard = new Card(m_leftTabs);
     m_rightCard = new Card(m_rightTabs);
@@ -358,6 +373,17 @@ void MainWindow::buildUi()
 
     m_watcher = new QFileSystemWatcher(this);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &MainWindow::fileChangedOnDisk);
+    // The project folder too: zotero.bib may appear after the project is open (Better BibTeX's
+    // first export), or come back after an export that replaces the file.
+    connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString &dir) {
+        if (!m_project.isOpen() || QFileInfo(dir).absoluteFilePath() != QFileInfo(m_project.root()).absoluteFilePath())
+            return;
+        for (const QString &path : bibliographyPaths())
+            if (QFileInfo::exists(path) && !m_watcher->files().contains(path)) {
+                reloadBibliography();
+                return;
+            }
+    });
 
     m_progress = new QProgressBar;
     m_progress->setMaximumWidth(180);
@@ -572,6 +598,7 @@ void MainWindow::buildMenus()
     workDocx->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
     QAction *workOdt = file->addAction(tr("Export the whole work to OpenDocu&ment (ODT)…"), this,
                                        [this] { exportWork(QStringLiteral("odt")); });
+    QAction *remarks = file->addAction(tr("Read &remarks from a reviewed DOCX…"), this, [this] { readRemarks(); });
     QAction *showExports = file->addAction(tr("Show &exports folder"), this, [this] {
         QDir().mkpath(m_project.exportDir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(m_project.exportDir()));
@@ -579,12 +606,13 @@ void MainWindow::buildMenus()
     file->addSeparator();
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
     quit->setMenuRole(QAction::QuitRole);
-    m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, showExports};
+    m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, remarks, showExports};
     auto *exportMenu = new QMenu(this);
     exportMenu->addActions({workDocx, workOdt});
     exportMenu->addSeparator();
     exportMenu->addActions({docx, odt});
     exportMenu->addSeparator();
+    exportMenu->addAction(remarks);
     exportMenu->addAction(showExports);
     m_stagesBar->setExportMenu(exportMenu);
 
@@ -910,6 +938,7 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     m_sources->setProject(m_data, &m_bib);
     m_codesPanel->setProject(m_data);
     m_claimsPanel->setProject(m_data);
+    m_remarksPanel->setData(m_data);
     {
         waitForIndex();
         m_searchPanel->setIndex(nullptr, nullptr);
@@ -1132,7 +1161,7 @@ void MainWindow::documentChanged()
 
 void MainWindow::fileChangedOnDisk(const QString &path)
 {
-    if (path == bibliographyPath()) {
+    if (bibliographyPaths().contains(path)) {
         m_watcher->addPath(path);
         reloadBibliography();
         return;
@@ -1254,7 +1283,7 @@ void MainWindow::exportWork(const QString &format)
 Exporter::Options MainWindow::exportOptions() const
 {
     Exporter::Options options;
-    options.bibliography = bibliographyPath();
+    options.bibliographies = bibliographyPaths();
     options.csl = m_project.root() + QStringLiteral("/style.csl");
     options.language = textLanguage();
     for (const ProjectData::Source &s : m_data->sources())
@@ -1365,6 +1394,13 @@ QString MainWindow::bibliographyPath() const
     return m_project.isOpen() ? m_project.root() + QStringLiteral("/bibliography.bib") : QString();
 }
 
+QStringList MainWindow::bibliographyPaths() const
+{
+    if (!m_project.isOpen())
+        return {};
+    return {bibliographyPath(), m_project.root() + QStringLiteral("/zotero.bib")};
+}
+
 QString MainWindow::textLanguage() const
 {
     return m_data && m_data->isOpen() ? m_data->setting(QStringLiteral("language"), QStringLiteral("en"))
@@ -1400,12 +1436,55 @@ void MainWindow::buildProjectMenu(QMenu *menu)
         if (!QFileInfo::exists(bibliographyPath())) {
             QFile f(bibliographyPath());
             if (f.open(QIODevice::WriteOnly))
-                f.write("% Bibliography for MIDDEN. Zotero: point Better BibTeX's auto-export here.\n");
+                f.write("% Bibliography for MIDDEN: entries added in MIDDEN go here.\n"
+                        "% Zotero with Better BibTeX: point its auto-export at zotero.bib next to this file\n"
+                        "% (not at this one, or entries added in MIDDEN would be overwritten).\n");
         }
         QDesktopServices::openUrl(QUrl::fromLocalFile(bibliographyPath()));
     });
+    QAction *zotero = menu->addAction(tr("Cite from &Zotero…"), this, &MainWindow::citeFromZotero);
+    zotero->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_B));
     QAction *style = menu->addAction(tr("Citation &style (CSL)…"), this, &MainWindow::chooseCitationStyle);
-    m_projectActions << import << m_languageMenu->menuAction() << bib << style;
+    m_projectActions << import << m_languageMenu->menuAction() << bib << zotero << style;
+}
+
+void MainWindow::citeFromZotero()
+{
+    if (m_file.isEmpty())
+        return;
+    ZoteroDialog dialog(this);
+    const QString selected = m_editor->textCursor().selectedText().trimmed();
+    if (!selected.isEmpty() && selected.size() < 80)
+        dialog.setQuery(selected);
+    if (dialog.exec() != QDialog::Accepted || !dialog.hasChoice())
+        return;
+    citeZoteroItem(dialog.chosen());
+}
+
+QString MainWindow::citeZoteroItem(const QJsonObject &data)
+{
+    if (m_file.isEmpty())
+        return {};
+    // The same work may already be there: under Zotero's own key (zotero.bib) or added earlier.
+    const Bibliography::Entry natural = Zotero::toEntry(data, {});
+    const QString title = natural.field(QStringLiteral("title"));
+    QString key = m_bib.findKey(title, natural.field(QStringLiteral("year")));
+    if (m_bib.contains(natural.key) && m_bib.findKey(title, QString()) == natural.key)
+        key = natural.key;
+    const Bibliography::Entry entry = Zotero::toEntry(data, m_bib.keys());
+    if (key.isEmpty()) {
+        QString error;
+        if (!Bibliography::append(bibliographyPath(), entry, &error)) {
+            QMessageBox::warning(this, tr("Cite from Zotero"), error);
+            return {};
+        }
+        key = entry.key;
+        reloadBibliography();
+        statusBar()->showMessage(tr("@%1 added to bibliography.bib").arg(key), 6000);
+    }
+    m_editor->insertAtCursor(QStringLiteral("[@%1]").arg(key));
+    m_editor->setFocus();
+    return key;
 }
 
 void MainWindow::chooseCitationStyle()
@@ -1425,12 +1504,14 @@ void MainWindow::chooseCitationStyle()
 
 void MainWindow::reloadBibliography()
 {
-    const QString path = bibliographyPath();
     QString error;
-    if (!m_bib.load(path, &error))
+    if (!m_bib.load(bibliographyPaths(), &error))
         statusBar()->showMessage(error, 6000);
-    if (QFileInfo::exists(path) && !m_watcher->files().contains(path))
-        m_watcher->addPath(path);
+    for (const QString &path : bibliographyPaths())
+        if (QFileInfo::exists(path) && !m_watcher->files().contains(path))
+            m_watcher->addPath(path);
+    if (m_project.isOpen() && !m_watcher->directories().contains(m_project.root()))
+        m_watcher->addPath(m_project.root());
     m_sources->refresh();
     updateCitationContext();
 }
@@ -1492,7 +1573,7 @@ QString MainWindow::citationTooltip(const Citations::Item &item) const
         if (!publisher.isEmpty())
             html += QStringLiteral("<br/>") + publisher.toHtmlEscaped();
     } else {
-        html = tr("<b>@%1</b> is not in bibliography.bib").arg(item.key.toHtmlEscaped());
+        html = tr("<b>@%1</b> is not in the bibliography (bibliography.bib, zotero.bib)").arg(item.key.toHtmlEscaped());
     }
     if (m_data->hasSource(item.key)) {
         const int fragments = int(m_data->fragments(item.key).size());
@@ -1774,7 +1855,7 @@ StagesBar::Stage MainWindow::stageShown() const
         return StagesBar::Conclusions;
     if (right == m_sourceView)
         return left == m_codesPanel ? StagesBar::Coding : StagesBar::Sources;
-    if (right == m_preview)
+    if (right == m_preview || right == m_remarksPanel)
         return StagesBar::Writing;
     return StagesBar::None;
 }
@@ -2562,6 +2643,117 @@ bool MainWindow::switchVariant(const QString &name)
     return true;
 }
 
+// --- remarks from a reviewed DOCX ---------------------------------------------
+
+QList<Remarks::Chapter> MainWindow::chaptersForRemarks() const
+{
+    QList<Remarks::Chapter> out;
+    const QDir root(m_project.root());
+    QDirIterator it(m_project.textDir(), {QStringLiteral("*.md"), QStringLiteral("*.txt")}, QDir::Files,
+                    QDirIterator::Subdirectories);
+    QStringList files;
+    while (it.hasNext())
+        files << root.relativeFilePath(it.next());
+    files.sort();
+    for (const QString &rel : std::as_const(files))
+        out << Remarks::Chapter{rel, currentText(rel)};
+    return out;
+}
+
+void MainWindow::locateRemarks()
+{
+    const QList<Remarks::Chapter> chapters = chaptersForRemarks();
+    QSet<QString> unplaced;
+    for (const ProjectData::Remark &r : m_data->remarks())
+        if (!r.done && !Remarks::locate(r, chapters).found())
+            unplaced << r.id;
+    m_remarksPanel->setUnplaced(unplaced);
+}
+
+bool MainWindow::readRemarks(const QString &docx)
+{
+    QString path = docx;
+    if (path.isEmpty())
+        path = QFileDialog::getOpenFileName(this, tr("Read remarks from a reviewed DOCX"), m_project.exportDir(),
+                                            tr("Word documents (*.docx)"));
+    if (path.isEmpty())
+        return false;
+    QString error;
+    QList<ProjectData::Remark> list = Remarks::readDocx(path, &error);
+    if (!error.isEmpty()) {
+        QMessageBox::warning(this, tr("Remarks"), error);
+        return false;
+    }
+    if (list.isEmpty()) {
+        QMessageBox::information(this, tr("Remarks"),
+                                 tr("%1 has no comments or tracked changes.").arg(QFileInfo(path).fileName()));
+        return false;
+    }
+    if (!m_data->addRemarks(list, QFileInfo(path).fileName(), &error)) {
+        QMessageBox::warning(this, tr("Remarks"), error);
+        return false;
+    }
+    m_previewAction->setChecked(true);
+    m_rightTabs->setCurrentWidget(m_remarksPanel);
+    locateRemarks();
+    statusBar()->showMessage(tr("%n remark(s) read from %1", nullptr, int(list.size())).arg(QFileInfo(path).fileName()),
+                             8000);
+    return true;
+}
+
+static ProjectData::Remark remarkById(ProjectData *data, const QString &id)
+{
+    for (const ProjectData::Remark &r : data->remarks())
+        if (r.id == id)
+            return r;
+    return {};
+}
+
+bool MainWindow::showRemark(const QString &id)
+{
+    const ProjectData::Remark r = remarkById(m_data, id);
+    if (r.id.isEmpty())
+        return false;
+    const Remarks::Place place = Remarks::locate(r, chaptersForRemarks());
+    if (!place.found()) {
+        statusBar()->showMessage(tr("The place of this remark is not in the chapters any more."), 6000);
+        return false;
+    }
+    if (!openFile(QDir(m_project.root()).filePath(place.file)))
+        return false;
+    QTextCursor c(m_editor->document());
+    c.setPosition(place.start);
+    c.setPosition(place.end, QTextCursor::KeepAnchor);
+    m_editor->setTextCursor(c);
+    m_editor->centerCursor();
+    return true;
+}
+
+bool MainWindow::applyRemark(const QString &id)
+{
+    const ProjectData::Remark r = remarkById(m_data, id);
+    if (r.id.isEmpty() || r.kind == QLatin1String("comment") || !showRemark(id))
+        return false;
+    const Remarks::Place place = Remarks::locate(r, chaptersForRemarks());
+    const Remarks::Edit edit = Remarks::editFor(m_editor->toPlainText(), r, place);
+    if (edit.position < 0)
+        return false;
+    // In the editor, so Ctrl+Z takes it back.
+    QTextCursor c(m_editor->document());
+    c.setPosition(edit.position);
+    c.setPosition(edit.position + edit.length, QTextCursor::KeepAnchor);
+    c.insertText(edit.text);
+    c.setPosition(edit.position);
+    c.setPosition(edit.position + int(edit.text.size()), QTextCursor::KeepAnchor);
+    m_editor->setTextCursor(c);
+    save();
+    m_data->setRemarkDone(id, true);
+    statusBar()->showMessage(r.kind == QLatin1String("insertion") ? tr("Inserted: %1").arg(r.body)
+                                                                  : tr("Deleted: %1").arg(r.anchor),
+                             6000);
+    return true;
+}
+
 QString MainWindow::currentText(const QString &relativePath) const
 {
     const QString path = QFileInfo(QDir(m_project.root()).filePath(relativePath)).absoluteFilePath();
@@ -2894,7 +3086,8 @@ void MainWindow::showFirstSteps()
         "<li><b>Write</b> in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will "
         "look.</li>"
         "<li><b>Add sources:</b> Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview "
-        "(Ctrl+Shift+R). Their entries go into bibliography.bib, which Zotero can keep up to date.</li>"
+        "(Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) "
+        "takes a book or an article from your Zotero library.</li>"
         "<li><b>Mark fragments:</b> select words in a source and press Ctrl+K to code them or Ctrl+L to make them "
         "evidence for a conclusion.</li>"
         "<li><b>Cite:</b> [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L "

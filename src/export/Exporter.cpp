@@ -131,8 +131,15 @@ QStringList Exporter::pandocArguments(const QString &input, const QString &outpu
                         QStringLiteral("--resource-path=") + resources};
     if (!options.language.isEmpty())
         args << QStringLiteral("--metadata=lang:") + bcp47(options.language);
-    if (markdown && hasCitations && !options.bibliography.isEmpty() && QFileInfo::exists(options.bibliography)) {
-        args << QStringLiteral("--citeproc") << QStringLiteral("--bibliography=") + options.bibliography;
+    QStringList bibliographies;
+    for (const QString &b : options.bibliographies)
+        if (!b.isEmpty() && QFileInfo::exists(b))
+            bibliographies << b;
+    if (markdown && hasCitations && !bibliographies.isEmpty()) {
+        args << QStringLiteral("--citeproc");
+        // pandoc lets a later file win; MIDDEN's own bibliography.bib comes first and should win.
+        for (auto it = bibliographies.crbegin(); it != bibliographies.crend(); ++it)
+            args << QStringLiteral("--bibliography=") + *it;
         if (!options.csl.isEmpty() && QFileInfo::exists(options.csl))
             args << QStringLiteral("--csl=") + options.csl;
     }

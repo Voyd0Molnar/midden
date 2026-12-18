@@ -8,12 +8,14 @@
 #include "sources/Bibliography.h"
 #include "sources/Citations.h"
 #include "interviews/Transcript.h"
+#include "review/Remarks.h"
 
 #include <atomic>
 #include <memory>
 
 #include "StagesBar.h"
 
+#include <QJsonObject>
 #include <QMainWindow>
 #include <QTimer>
 
@@ -28,6 +30,7 @@ class PlayerBar;
 class CodesPanel;
 class ClaimsPanel;
 class SearchPanel;
+class RemarksPanel;
 class SearchIndex;
 class LocalModels;
 class QProgressBar;
@@ -53,6 +56,15 @@ public:
     ~MainWindow() override;
 
     bool openProject(const QString &root, const QString &file = QString());
+    // Puts [@key] for a Zotero item at the cursor, adding its entry to bibliography.bib
+    // unless the work is already in the bibliography. Returns the key.
+    QString citeZoteroItem(const QJsonObject &zoteroData);
+    bool isCitationKnown(const QString &key) const { return m_bib.contains(key); } // in either .bib file
+    // Remarks from a reviewed DOCX: read (a file dialog when no path), show the place, apply.
+    bool readRemarks(const QString &docx = QString());
+    bool showRemark(const QString &id);
+    bool applyRemark(const QString &id);
+    RemarksPanel *remarksPanel() const { return m_remarksPanel; }
     // At start: the project open last time, if it is still there.
     bool openLastProject();
     // Project folders opened lately, newest first, only those that still exist.
@@ -165,7 +177,11 @@ private:
     void reloadBibliography();
     void updateCitationContext();
     void chooseCitationStyle();
+    void citeFromZotero();
     QString bibliographyPath() const;
+    QStringList bibliographyPaths() const; // bibliography.bib, then zotero.bib
+    QList<Remarks::Chapter> chaptersForRemarks() const;
+    void locateRemarks();
     void buildLanguageMenu(QMenu *menu);
     void restoreSettings();
     void newProject();
@@ -215,6 +231,7 @@ private:
     PlayerBar *m_player = nullptr;
     ClaimsPanel *m_claimsPanel = nullptr;
     SearchPanel *m_searchPanel = nullptr;
+    RemarksPanel *m_remarksPanel = nullptr;
     std::unique_ptr<SearchIndex> m_search;
     LocalModels *m_models = nullptr;
     QTimer m_indexTimer;

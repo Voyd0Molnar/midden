@@ -8,7 +8,8 @@
 #include <QStringList>
 
 // A small BibTeX reader and writer: enough for keys, authors, titles and years.
-// Zotero users point Better BibTeX's auto-export at <project>/bibliography.bib.
+// A project reads bibliography.bib (MIDDEN's own entries) and zotero.bib (Better BibTeX's
+// auto-export, never written by MIDDEN); an entry in bibliography.bib wins.
 class Bibliography
 {
     Q_DECLARE_TR_FUNCTIONS(Bibliography)
@@ -26,10 +27,15 @@ public:
     };
 
     bool load(const QString &path, QString *error = nullptr);
+    // Several files; an entry in an earlier file wins over one with the same key later.
+    bool load(const QStringList &paths, QString *error = nullptr);
     void parse(const QString &text);
+    void add(const QString &text); // parses more entries in, replacing ones with the same key
     void clear() { m_entries.clear(); m_order.clear(); }
 
-    QString path() const { return m_path; }
+    QString path() const { return m_path; } // the first file
+    // The key of an entry with this title and year, if there is one (for not adding it twice).
+    QString findKey(const QString &title, const QString &year) const;
     bool contains(const QString &key) const { return m_entries.contains(key); }
     Entry entry(const QString &key) const { return m_entries.value(key); }
     QStringList keys() const { return m_order; }

@@ -45,6 +45,9 @@ constexpr Table kTables[] = {
      "CREATE TABLE claim_evidence(claim TEXT, fragment TEXT, PRIMARY KEY(claim, fragment))"},
     {"claim_relations", "source, target, kind",
      "CREATE TABLE claim_relations(source TEXT, target TEXT, kind TEXT, PRIMARY KEY(source, target))"},
+    {"remarks", "id, document, kind, author, date, body, anchor, before, after, done",
+     "CREATE TABLE remarks(id TEXT PRIMARY KEY, document TEXT, kind TEXT, author TEXT, date TEXT, body TEXT, "
+     "anchor TEXT, before TEXT, after TEXT, done INTEGER DEFAULT 0)"},
 };
 
 QString newFragmentId()
@@ -185,7 +188,7 @@ bool ProjectData::loadDump(const QString &path, QString *error)
     }
     // Only plain inserts into our own tables are replayed; anything else is ignored.
     static const QRegularExpression insert(
-        QStringLiteral("^INSERT INTO (settings|sources|fragments|codes|codings|claims|claim_evidence|claim_relations)\\([a-z_, ]+\\) VALUES\\(.*\\);$"));
+        QStringLiteral("^INSERT INTO (settings|sources|fragments|codes|codings|claims|claim_evidence|claim_relations|remarks)\\([a-z_, ]+\\) VALUES\\(.*\\);$"));
     m_db.transaction();
     QTextStream in(&f);
     in.setEncoding(QStringConverter::Utf8);
@@ -666,6 +669,68 @@ bool ProjectData::removeClaim(const QString &id, QString *error)
         || !exec(QStringLiteral("DELETE FROM claims WHERE id = ?"), {id}, error) || !writeDump(error))
         return false;
     emit claimsChanged();
+    return true;
+}
+
+// --- remarks from a reviewed document ------------------------------------------
+
+QList<ProjectData::Remark> ProjectData::remarks() const
+{
+    QList<Remark> out;
+    QSqlQuery q(m_db);
+    q.exec(QStringLiteral("SELECT id, document, kind, author, date, body, anchor, before, after, done FROM remarks "
+                          "ORDER BY document, id"));
+    while (q.next())
+        out << Remark{q.value(0).toString(), q.value(1).toString(), q.value(2).toString(), q.value(3).toString(),
+                      q.value(4).toString(), q.value(5).toString(), q.value(6).toString(), q.value(7).toString(),
+                      q.value(8).toString(), q.value(9).toInt() != 0};
+    return out;
+}
+
+bool ProjectData::addRemarks(QList<Remark> &list, const QString &document, QString *error)
+{
+    m_db.transaction();
+    // Reading the same document again replaces its remarks, keeping what was already done.
+    QSet<QString> done;
+    for (const Remark &r : remarks())
+        if (r.document == document && r.done)
+            done << r.kind + u'\x1f' + r.body + u'\x1f' + r.anchor + u'\x1f' + r.before;
+    if (!exec(QStringLiteral("DELETE FROM remarks WHERE document = ?"), {document}, error)) {
+        m_db.rollback();
+        return false;
+    }
+    int n = 0;
+    for (Remark &r : list) {
+        r.document = document;
+        r.id = QStringLiteral("%1#%2").arg(document).arg(++n, 4, 10, QLatin1Char('0'));
+        r.done = r.done || done.contains(r.kind + u'\x1f' + r.body + u'\x1f' + r.anchor + u'\x1f' + r.before);
+        if (!exec(QStringLiteral("INSERT INTO remarks(id, document, kind, author, date, body, anchor, before, after, done) "
+                                 "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"),
+                  {r.id, r.document, r.kind, r.author, r.date, r.body, r.anchor, r.before, r.after, r.done ? 1 : 0},
+                  error)) {
+            m_db.rollback();
+            return false;
+        }
+    }
+    if (!m_db.commit() || !writeDump(error))
+        return false;
+    emit remarksChanged();
+    return true;
+}
+
+bool ProjectData::setRemarkDone(const QString &id, bool done, QString *error)
+{
+    if (!exec(QStringLiteral("UPDATE remarks SET done = ? WHERE id = ?"), {done ? 1 : 0, id}, error) || !writeDump(error))
+        return false;
+    emit remarksChanged();
+    return true;
+}
+
+bool ProjectData::removeRemarks(const QString &document, QString *error)
+{
+    if (!exec(QStringLiteral("DELETE FROM remarks WHERE document = ?"), {document}, error) || !writeDump(error))
+        return false;
+    emit remarksChanged();
     return true;
 }
 
