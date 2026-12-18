@@ -99,8 +99,11 @@ QString Whisper::ffmpeg()
 
 qint64 Whisper::availableMemoryMb()
 {
-    if (!qEnvironmentVariableIsEmpty("MIDDEN_MEMORY_MB"))
-        return qEnvironmentVariableIntegerValue("MIDDEN_MEMORY_MB").value_or(-1);
+    if (!qEnvironmentVariableIsEmpty("MIDDEN_MEMORY_MB")) {
+        bool ok = false;
+        const int mb = qEnvironmentVariableIntValue("MIDDEN_MEMORY_MB", &ok);
+        return ok ? mb : -1;
+    }
 #ifdef Q_OS_LINUX
     QFile f(QStringLiteral("/proc/meminfo"));
     if (f.open(QIODevice::ReadOnly)) {

@@ -20,6 +20,9 @@ struct Token {
 
 // "pl" -> "polish"; empty when Snowball has no stemmer for the language.
 QString snowballName(const QString &language);
+// False when the system's Snowball has no stemmer for the language (Polish came in
+// Snowball 3.1): queries in inflected languages then match the beginnings of words.
+bool canStem(const QString &language);
 QList<Token> tokens(const QString &text, const QString &language);
 // The stems joined by spaces, for the full-text index.
 QString stemLine(const QString &text, const QString &language);

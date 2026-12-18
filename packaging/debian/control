@@ -1,0 +1,37 @@
+Source: midden
+Section: editors
+Priority: optional
+Maintainer: re-v0 <re-v0@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               ninja-build,
+               pkgconf,
+               qt6-base-dev,
+               qt6-multimedia-dev,
+               qt6-pdf-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-l10n-tools,
+               qt6-qpa-plugins,
+               libkf6syntaxhighlighting-dev,
+               libgit2-dev,
+               libmd4c-dev,
+               libstemmer-dev,
+               libtinyxml2-dev,
+               desktop-file-utils,
+               appstream,
+               fonts-dejavu-core <!nocheck>
+Standards-Version: 4.7.2
+Homepage: https://github.com/re-v0/midden
+Rules-Requires-Root: no
+
+Package: midden
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libqt6sql6-sqlite, qt6-svg-plugins
+Recommends: pandoc
+Suggests: libreoffice-writer, tesseract-ocr, tesseract-ocr-pol, ffmpeg, texlive-latex-base
+Description: writing environment for the humanities
+ MIDDEN is a local-first writing environment for the humanities. Texts are
+ Markdown files in a plain folder kept in git; sources, PDFs, interview
+ recordings with their transcripts, codes and conclusions live beside them.
+ Citations come from a BibTeX file, exports to DOCX and ODT go through pandoc.

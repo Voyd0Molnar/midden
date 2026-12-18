@@ -252,8 +252,14 @@ Query parseQuery(const QString &text, const QString &language)
             Query::Term t;
             QString s = k.stem;
             // Polish endings sometimes reach into the stem ("fabryce" / "fabryki"): match a little less.
-            if (inflected && s.size() >= 6)
+            // Without a stemmer for the language, the beginning of the word stands in for its stem.
+            if (inflected && !canStem(language)) {
+                // "siła" -> "sil", "pracą" -> "prac", "fabryce" -> "fabr"
+                const qsizetype n = s.size();
+                s.chop(n <= 3 ? 0 : n <= 5 ? 1 : n == 6 ? 2 : 3);
+            } else if (inflected && s.size() >= 6) {
                 s.chop(1);
+            }
             t.stems << s;
             q.terms << t;
         }
@@ -285,6 +291,11 @@ bool Query::matches(const QString &stem) const
             if (t.prefix ? stem.startsWith(s) : stem == s)
                 return true;
     return false;
+}
+
+bool canStem(const QString &language)
+{
+    return stemmerFor(language) != nullptr;
 }
 
 } // namespace Words

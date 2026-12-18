@@ -33,6 +33,10 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.1.0" date="2026-12-16"/>
+    <release version="0.1.0" date="2026-12-16">
+      <description>
+        <p>First release: Markdown texts with a live preview and math, sources and citations from BibTeX, PDFs and interviews with transcripts, codes, conclusions and their map, versions kept in git, and export to DOCX and ODT, for one chapter or the whole work.</p>
+      </description>
+    </release>
   </releases>
 </component>
