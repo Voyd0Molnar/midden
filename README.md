@@ -154,6 +154,10 @@ makes the source tarball of a release with MicroTeX inside (GitHub's own archive
 submodules out).
 
 - Arch Linux: `packaging/arch/PKGBUILD` (for the AUR); `makepkg -si` builds and installs it
+- Arch Linux, to pass on before a release is published: `tools/make-arch-bundle.sh [outdir]
+  [project…]` makes `midden-<version>-arch.tar.gz` with a PKGBUILD that builds from the tarball
+  inside it, instructions in Polish and the example projects (plus any project folders given).
+  The receiver unpacks it, `cd`s into it and runs `makepkg -si`
 - Fedora: `packaging/fedora/midden.spec` (for Copr); `rpmbuild -ba midden.spec`
 - Debian 13 and Ubuntu 26.04: copy `packaging/debian` into the source tree as `debian/`, then
   `dpkg-buildpackage -us -uc -b`. Older releases lack Qt 6.5 or KF6.
@@ -163,6 +167,13 @@ submodules out).
   The same workflow builds and tests MIDDEN on FreeBSD.
 - AppImage: `packaging/appimage/build-appimage.sh` (needs linuxdeploy and its Qt plugin)
 - Windows: a build with MSVC or MinGW makes `midden.exe` with its icon; `cmake --install` deploys Qt
+
+## Examples
+
+`examples/Kant-przyklad` is a small project to learn MIDDEN on: the first section of Kant's
+*Fundamental Principles of the Metaphysic of Morals* in T. K. Abbott's translation (1873, public
+domain, from Project Gutenberg), with codes, conclusions and a short analysis in Polish. Copy it
+somewhere and open it with *File → Open project…*.
 
 ## Themes
 

@@ -1,0 +1,43 @@
+MIDDEN @VERSION@ — instalacja na Arch Linux (i pochodnych: EndeavourOS, CachyOS, Manjaro)
+
+1. Rozpakuj archiwum i wejdź do katalogu:
+     tar -xzf midden-@VERSION@-arch.tar.gz
+     cd midden-@VERSION@
+
+2. Zbuduj i zainstaluj (pacman sam doinstaluje potrzebne biblioteki,
+   zapyta o hasło sudo):
+     makepkg -si
+
+   Budowanie trwa kilka minut, razem z testami programu.
+   Bez testów (szybciej):
+     makepkg -si --nocheck
+
+   Jeśli nie masz narzędzi do budowania:
+     sudo pacman -S --needed base-devel
+
+3. Uruchom: MIDDEN jest w menu programów albo z terminala:
+     midden
+
+Programy dodatkowe (nieobowiązkowe, każdy włącza jedną funkcję):
+     sudo pacman -S pandoc-cli          # eksport do DOCX i ODT
+     sudo pacman -S libreoffice-fresh   # źródła w ODT, DOCX, RTF, TXT
+     sudo pacman -S tesseract tesseract-data-pol   # skany PDF bez warstwy tekstu
+     sudo pacman -S ffmpeg              # wywiady w dowolnym formacie
+     sudo pacman -S tectonic            # wzory LaTeX w podglądzie i eksporcie
+
+Przykładowe projekty (katalog przyklady/):
+     Kant-przyklad       — mały przykład do nauki: Kant, „Fundamental Principles
+                           of the Metaphysic of Morals”, pierwszy rozdział
+                           (przekład Abbotta, domena publiczna), kody, wnioski
+                           i krótka analiza po polsku. Zacznij od tego.
+     inne katalogi       — projekty dołączone przez autora paczki.
+
+   Najlepiej skopiuj je do siebie, np.:
+     mkdir -p ~/Dokumenty/MIDDEN
+     cp -r przyklady/* ~/Dokumenty/MIDDEN/
+   i otwórz w MIDDEN: Plik → Otwórz projekt… → wybierz katalog projektu.
+   Kafle nad panelami (Źródła › Kodowanie › Wnioski › Mapa › Pisanie › Eksport)
+   prowadzą przez kolejne etapy pracy.
+
+Odinstalowanie:
+     sudo pacman -R midden

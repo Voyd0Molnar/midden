@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MPL-2.0
+# Arch Linux package of MIDDEN (for the AUR). Build it here with
+#   makepkg -si
+pkgname=midden
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Writing environment for the humanities: sources, interviews, codes and conclusions beside your text'
+arch=('x86_64' 'aarch64')
+url='https://github.com/re-v0/midden'
+license=('MPL-2.0' 'MIT')
+depends=('qt6-base' 'qt6-multimedia' 'qt6-webengine' 'qt6-svg' 'syntax-highlighting'
+         'libgit2' 'md4c' 'libstemmer' 'tinyxml2' 'hicolor-icon-theme')
+makedepends=('git' 'cmake' 'ninja' 'qt6-tools')
+checkdepends=('ttf-dejavu') # the tests write PDFs in DejaVu Serif
+optdepends=('pandoc-cli: export to DOCX and ODT'
+            'tectonic: LaTeX blocks in the preview and in exports'
+            'texlive-latex: LaTeX blocks through pdflatex instead of tectonic'
+            'libreoffice-fresh: ODT, DOCX and plain-text sources (printed to PDF)'
+            'tesseract: text from scanned PDFs'
+            'tesseract-data-pol: Polish text from scanned PDFs'
+            'ffmpeg: interviews recorded in any format'
+            'whisper.cpp: transcription of interviews (AUR)'
+            'llama.cpp: searching by meaning and asking the sources (AUR)')
+# Local build from the release tarball (tools/make-release-tarball.sh), MicroTeX included.
+source=("midden-${pkgver}.tar.gz")
+sha256sums=('@SHA256@')
+
+build() {
+  cmake -S midden-${pkgver} -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DMIDDEN_BUILD_TESTS=ON
+  cmake --build build
+}
+
+check() {
+  QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 midden-${pkgver}/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  # MicroTeX (MIT) is built into the program
+  install -Dm644 midden-${pkgver}/third_party/microtex/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MicroTeX"
+}
