@@ -338,6 +338,11 @@ private slots:
         const QString text = QString::fromUtf8(f.readAll());
         QVERIFY2(text.contains(QStringLiteral("Zażółć gęślą jaźń.")), qPrintable(text));
         QVERIFY(text.contains(QStringLiteral("Śmierć to wyrównanie.")));
+        // Set in a book face, not LibreOffice's monospace default for plain text.
+        QFile pdf(printed.pdf);
+        QVERIFY(pdf.open(QIODevice::ReadOnly));
+        const QByteArray bytes = pdf.readAll();
+        QVERIFY(!bytes.contains("Mono"));
     }
     void importScanWithOcr()
     {

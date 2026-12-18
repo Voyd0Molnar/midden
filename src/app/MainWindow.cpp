@@ -937,7 +937,15 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     for (QAction *a : m_projectActions)
         a->setEnabled(true);
 
+    // A relative path may name the file from the current folder, the project or its text folder.
     QString target = file;
+    if (!target.isEmpty() && QFileInfo(target).isRelative() && !QFileInfo::exists(target)) {
+        for (const QString &base : {m_project.root(), m_project.textDir()})
+            if (QFileInfo::exists(QDir(base).filePath(target))) {
+                target = QDir(base).filePath(target);
+                break;
+            }
+    }
     if (target.isEmpty() || !QFileInfo::exists(target)) {
         const QDir text(m_project.textDir());
         const QStringList files = text.entryList({QStringLiteral("*.md"), QStringLiteral("*.txt")}, QDir::Files,

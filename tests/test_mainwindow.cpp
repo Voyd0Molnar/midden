@@ -237,6 +237,16 @@ private slots:
         MainWindow w;
         QVERIFY(w.openProject(root, root + QStringLiteral("/text/draft.md")));
         QCOMPARE(MainWindow::recentProjects(), QStringList{QFileInfo(root).absoluteFilePath()});
+        {
+            QFile f(root + QStringLiteral("/text/drugi.md"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("Drugi.\n");
+        }
+        // --file may name the text from the project folder or from text/.
+        QVERIFY(w.openProject(root, QStringLiteral("text/drugi.md")));
+        QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/drugi.md"));
+        QVERIFY(w.openProject(root, QStringLiteral("draft.md")));
+        QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/draft.md"));
 
         FindBar *bar = w.findBar();
         bar->showReplace();

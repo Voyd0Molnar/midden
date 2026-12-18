@@ -10,6 +10,6 @@ Druga myśl rozdziału oddziela wartość woli od jej skutków. Nawet gdyby dobr
 
 ## Po co nam rozum
 
-Kant pyta, po co natura dała nam rozum, skoro do szczęścia lepiej prowadziłby instynkt: „Nature would not only have taken on herself the choice of the ends, but also of the means, and with wise foresight would have entrusted both to instinct.” [@kant1785, s. 2] Ludzie, którzy najwięcej rozumują o szczęściu, popadają w „a certain degree of misology, that is, hatred of reason” [@kant1785, s. 2] Wniosek Kanta jest odwrotny do intuicji. Rozum nie jest narzędziem szczęścia. Jego celem jest wytworzenie woli dobrej samej w sobie. [[w/rozum-nie-sluzy-szczesciu-jego-celem|rozum nie służy szczęściu]]
+Kant pyta, po co natura dała nam rozum, skoro do szczęścia lepiej prowadziłby instynkt: „Nature would not only have taken on herself the choice of the ends, but also of the means, and with wise foresight would have entrusted both to instinct.” [@kant1785, s. 1] Ludzie, którzy najwięcej rozumują o szczęściu, popadają w „a certain degree of misology, that is, hatred of reason” [@kant1785, s. 1] Wniosek Kanta jest odwrotny do intuicji. Rozum nie jest narzędziem szczęścia. Jego celem jest wytworzenie woli dobrej samej w sobie. [[w/rozum-nie-sluzy-szczesciu-jego-celem|rozum nie służy szczęściu]]
 
 Rozumowanie jest teleologiczne: zakłada, że każdy organ ma swój cel. Współczesny czytelnik, wychowany na teorii ewolucji, może tę przesłankę odrzucić. Teza o dobrej woli jednak się bez niej obchodzi.

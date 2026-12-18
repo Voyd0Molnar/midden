@@ -40,7 +40,9 @@ DocumentConvert::Result DocumentConvert::toPdf(const QString &input, const QStri
                         QStringLiteral("-env:UserInstallation=") + QUrl::fromLocalFile(profile).toString()};
     const QString suffix = QFileInfo(input).suffix().toLower();
     if (suffix == QLatin1String("txt") || suffix == QLatin1String("md"))
-        args << QStringLiteral("--infilter=Text (encoded):UTF8,LF,,,"); // read plain text as UTF-8
+        // Plain text as UTF-8, set in a book face rather than the monospace default (LibreOffice
+        // substitutes a font it lacks).
+        args << QStringLiteral("--infilter=Text (encoded):UTF8,LF,Liberation Serif,,");
     args << QStringLiteral("--convert-to") << QStringLiteral("pdf") << QStringLiteral("--outdir") << outDir << input;
 
     QProcess p;

@@ -423,7 +423,9 @@ void MapView::paintEvent(QPaintEvent *)
         const qreal r = radius(i) * qBound(0.6, m_scale, 1.8);
         const QString label = fm.elidedText(node.label, Qt::ElideRight, qMin(150, width() / 2));
         const qreal w = fm.horizontalAdvance(label);
-        const QRectF box(c.x() - w / 2, c.y() + r + 3, w, fm.height());
+        // A label near an edge slides inwards rather than being cut by it.
+        const qreal left = qBound(4.0, c.x() - w / 2, qMax(4.0, width() - 4 - w));
+        const QRectF box(left, c.y() + r + 3, w, fm.height());
         bool overlaps = false;
         for (const QRectF &t : taken)
             overlaps = overlaps || t.intersects(box.adjusted(-2, 0, 2, 0));
