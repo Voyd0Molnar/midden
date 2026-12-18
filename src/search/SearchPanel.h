@@ -87,4 +87,5 @@ private:
     bool m_embedding = false;
     int m_generation = 0; // a newer search makes older replies moot
     QString m_statusText;
+    QString m_indexingShown; // the status set while indexing, to clear it afterwards
 };

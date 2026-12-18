@@ -17,9 +17,11 @@ Stage 1 (this release):
 
 Stage 2 — text sources:
 
-- *Project → Import PDF source*: the PDF is copied to `sources/<key>.pdf` and its text
+- *Project → Import a source*: a PDF is copied is copied to `sources/<key>.pdf` and its text
   goes to `sources/<key>.txt` (pages separated by form feeds); pages without a text layer
   are read with Tesseract when it is installed
+- *Project → Import a source* takes ODT, DOCX, RTF and plain text as well: LibreOffice prints
+  them to PDF first, and from there they are sources like any other
 - citations in pandoc syntax, `[@key, s. 45]`, with keys from `bibliography.bib`
   (Zotero: point Better BibTeX's auto-export there); unknown keys are underlined
 - Ctrl+click a citation (or click it in the preview) to open the printed page in the
@@ -122,7 +124,8 @@ For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is
 ## Building
 
 Requirements: Qt ≥ 6.5 (Widgets, Pdf, PdfWidgets, Sql with SQLite, Concurrent, Multimedia, Network, LinguistTools), KF6 SyntaxHighlighting,
-md4c, tinyxml2, the Snowball stemmers (`libstemmer`), libgit2, CMake, Ninja.
+md4c, tinyxml2, the Snowball stemmers (`libstemmer`; 3.1 or newer has the Polish one, with older
+ones Polish searches match the beginnings of words), libgit2, CMake, Ninja.
 
 ```bash
 git submodule update --init
@@ -136,6 +139,8 @@ Optional programs, found at run time:
 - `pandoc` — DOCX/ODT export
 - `tectonic` (preferred) or `pdflatex` — LaTeX blocks in the preview and in exports
   (tectonic downloads its packages on first use, which can take a few minutes)
+- LibreOffice (`soffice`) — sources in ODT, DOCX, RTF or plain text: they are printed to PDF
+  on import, so citations get the pages of a real printout
 - `tesseract` with language data (e.g. `tesseract-data-pol`) — OCR of scanned PDFs
 - `whisper-cli` from whisper.cpp — transcription of interviews; `ffmpeg` — reading recordings
   in any format (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
@@ -144,16 +149,20 @@ Optional programs, found at run time:
 
 ## Packages
 
-`packaging/` holds the recipes; none is published yet:
+`packaging/` holds the recipes; none is published yet. `tools/make-release-tarball.sh`
+makes the source tarball of a release with MicroTeX inside (GitHub's own archives leave
+submodules out).
 
-- `cmake --install build` puts the program, its desktop entry, icon and AppStream data in
-  place (Linux); on Windows and macOS Qt's deploy script copies the Qt libraries beside it
-- Flatpak: `flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.re_v0.Midden.yml`
-- AppImage: `packaging/appimage/build-appimage.sh` (needs linuxdeploy and its Qt plugin)
-- macOS: `packaging/macos/make-icns.sh`, then a build makes `MIDDEN.app`;
-  `packaging/macos/sign-and-notarize.sh` signs it and has it notarized (Apple developer account)
-- Windows: a build with MSVC or MinGW makes `midden.exe` with its icon; `cmake --install` deploys Qt
+- Arch Linux: `packaging/arch/PKGBUILD` (for the AUR); `makepkg -si` builds and installs it
+- Fedora: `packaging/fedora/midden.spec` (for Copr); `rpmbuild -ba midden.spec`
+- Debian 13 and Ubuntu 26.04: copy `packaging/debian` into the source tree as `debian/`, then
+  `dpkg-buildpackage -us -uc -b`. Older releases lack Qt 6.5 or KF6.
 - FreeBSD: a port in `packaging/freebsd/editors/midden`
+- macOS: `.github/workflows/release.yml` builds an unsigned `MIDDEN.dmg` on a version tag;
+  `packaging/macos/sign-and-notarize.sh` signs it and has it notarized (Apple developer account).
+  The same workflow builds and tests MIDDEN on FreeBSD.
+- AppImage: `packaging/appimage/build-appimage.sh` (needs linuxdeploy and its Qt plugin)
+- Windows: a build with MSVC or MinGW makes `midden.exe` with its icon; `cmake --install` deploys Qt
 
 ## Themes
 
@@ -169,6 +178,13 @@ brightText, highlight, highlightedText, link, linkVisited, placeholderText, tool
 toolTipText, light, midlight, dark, mid, shadow.
 
 ## Getting around
+
+The row of tiles above the panels follows the work: *Sources › Coding › Conclusions › Map ›
+Writing › Export*. A tile arranges the side panels for that stage (the source next to the codes,
+the conclusions next to the sources, the preview next to the text), and *Export* opens the export
+commands. The tile of the stage the panels show is marked; *View → Stages of the work* (Ctrl+Shift+T)
+hides the row, *View → Menu bar* (Ctrl+Shift+M) the menu bar; both shortcuts work with the menu bar
+hidden, and a right click on the tiles has both switches.
 
 *Help → First steps* is a short guide and *Help → Keyboard shortcuts* (Ctrl+/) lists every
 command with its keys. *Edit* has find and replace in the open text (Ctrl+F; replace is Ctrl+H or Ctrl+R, as the desktop has it; Enter

@@ -189,10 +189,17 @@ void SearchPanel::setIndex(SearchIndex *index, LocalModels *models)
 void SearchPanel::setIndexing(bool busy, const QString &text)
 {
     m_indexing = busy;
-    if (busy)
+    if (busy) {
         showStatus(text.isEmpty() ? tr("Indexing the project…") : text);
-    else if (!text.isEmpty())
+        m_indexingShown = m_statusText;
+    } else if (!text.isEmpty()) {
         showStatus(text);
+    } else if (!m_indexingShown.isEmpty() && m_statusText == m_indexingShown) {
+        // Done: the "indexing" note goes, whatever else the panel shows stays.
+        showStatus(QString());
+    }
+    if (!busy)
+        m_indexingShown.clear();
 }
 
 void SearchPanel::indexChanged()

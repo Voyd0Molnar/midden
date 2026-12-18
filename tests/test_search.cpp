@@ -18,6 +18,8 @@
 #include <QJsonObject>
 #include <QPainter>
 #include <QPdfWriter>
+#include <QScopeGuard>
+#include <QLocale>
 #include <QPlainTextEdit>
 #include <QRegularExpression>
 #include <QSettings>
@@ -167,8 +169,14 @@ private slots:
     {
         const QString pl = QStringLiteral("pl");
         auto stemOf = [&](const QString &w) { return Words::tokens(w, pl).value(0).stem; };
-        QCOMPARE(stemOf(QStringLiteral("robotnicami")), stemOf(QStringLiteral("robotnice")));
-        QCOMPARE(stemOf(QStringLiteral("pracy")), stemOf(QStringLiteral("pracą")));
+        if (Words::canStem(pl)) {
+            QCOMPARE(stemOf(QStringLiteral("robotnicami")), stemOf(QStringLiteral("robotnice")));
+            QCOMPARE(stemOf(QStringLiteral("pracy")), stemOf(QStringLiteral("pracą")));
+        } else {
+            qWarning("This Snowball has no Polish stemmer (it came in 3.1): queries match word beginnings");
+            QCOMPARE(stemOf(QStringLiteral("robotnicami")), QStringLiteral("robotnicami"));
+        }
+        QVERIFY(Words::canStem(QStringLiteral("en")));
         QCOMPARE(Words::fold(QStringLiteral("Łódź")), QStringLiteral("lodz"));
         QCOMPARE(Words::snowballName(QStringLiteral("zh_CN")), QString());
         QCOMPARE(Words::snowballName(QStringLiteral("da")), QStringLiteral("danish"));
@@ -413,6 +421,11 @@ private slots:
         QVERIFY2(Project::create(dir.path(), &error, &first), qPrintable(error));
         writeFile(dir.filePath("sources/ksiazka.txt"), kBook);
         writePdf(dir.filePath("sources/ksiazka.pdf"), kBook);
+        // The project takes the system's language when it opens; the texts here are Polish
+        // whatever the machine running the tests (build machines run in English or C).
+        const QLocale before;
+        QLocale::setDefault(QLocale(QLocale::Polish, QLocale::Poland));
+        const auto restore = qScopeGuard([&] { QLocale::setDefault(before); });
         MainWindow w;
         w.resize(1400, 900);
         QVERIFY(w.openProject(dir.path(), first));
@@ -432,6 +445,12 @@ private slots:
         SearchPanel *panel = w.searchPanel();
         w.showSearch();
         QVERIFY(panel->isVisible());
+        // With nothing typed, the note about indexing goes away once it is done.
+        const QString statusBefore = panel->statusText();
+        w.updateSearchIndex();
+        QVERIFY(!panel->statusText().isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isIndexing(), 8000);
+        QVERIFY2(panel->statusText() == statusBefore, qPrintable(panel->statusText() + QStringLiteral(" / ") + statusBefore));
         QSignalSpy searched(panel, &SearchPanel::searched);
         panel->setQuery(QStringLiteral("zwolnienie"));
         panel->search();

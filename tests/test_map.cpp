@@ -44,6 +44,24 @@ private slots:
     {
         QCOMPARE(Links::replaceWikiLinks(QStringLiteral("A [[x|igrek]] i [[b#c]], ![[obraz]] `[[kod]]`")),
                  QStringLiteral("A igrek i b, obraz `[[kod]]`"));
+
+        // With the notes' titles, a link without its own text shows the title.
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath(QStringLiteral("notatki"));
+        auto write = [&](const QString &rel, const QByteArray &text) {
+            QFile f(dir.filePath(rel));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(text);
+        };
+        write(QStringLiteral("02-traktat.md"), "# Traktat: Null, entropia ##\n\nTekst.\n");
+        write(QStringLiteral("notatki/binarne.md"), "Wstęp bez nagłówka.\n\n## Ciągi binarne\n");
+        write(QStringLiteral("bez.md"), "Nic.\n");
+        write(QStringLiteral("zwykly.txt"), "# nie nagłówek\n");
+        const QHash<QString, QString> titles = LinkGraph::noteTitles(dir.path());
+        QCOMPARE(Links::replaceWikiLinks(QStringLiteral("Zob. [[02-traktat]], [[notatki/binarne]], [[binarne|tu]], "
+                                                        "[[bez]], [[zwykly]] i [[02-traktat#Bóg]]."),
+                                         titles),
+                 QStringLiteral("Zob. Traktat: Null, entropia, Ciągi binarne, tu, bez, zwykly i Traktat: Null, entropia."));
     }
     void findsMarkdownLinks()
     {

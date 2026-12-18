@@ -17,7 +17,9 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QAbstractTextDocumentLayout>
 #include <QTextBlock>
+#include <QTimer>
 #include <QToolTip>
 
 // Markdown highlighting plus citations: known keys in the link colour,
@@ -98,6 +100,9 @@ Editor::Editor(QWidget *parent)
     , m_vi(new ViMode(this, this))
 {
     setFrameShape(QFrame::NoFrame);
+    // A text loaded into a narrower editor than the last one may keep the old width.
+    connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged, this,
+            [this] { QTimer::singleShot(0, this, &Editor::fixStaleLayout); });
     setBackgroundRole(QPalette::Base); // the centring margins share the page colour
     setAutoFillBackground(true);
     setLineWrapMode(QPlainTextEdit::WidgetWidth);
@@ -443,12 +448,38 @@ void Editor::changeEvent(QEvent *event)
         updateMargins();
 }
 
+void Editor::fixStaleLayout()
+{
+    // Text set while the editor was wider keeps that width in the layout (Qt only ever
+    // grows it), so it would scroll sideways under the right margin. Lay it out again.
+    if (lineWrapMode() != WidgetWidth || m_relayingOut)
+        return;
+    if (document()->documentLayout()->documentSize().width() <= viewport()->width() + 1)
+        return;
+    // Once per width: a word wider than a narrow editor stays wide whatever we do.
+    if (m_relaidWidth == viewport()->width() && m_relaidBlocks == document()->blockCount())
+        return;
+    m_relaidWidth = viewport()->width();
+    m_relaidBlocks = document()->blockCount();
+    m_relayingOut = true;
+    setLineWrapMode(NoWrap);
+    setLineWrapMode(WidgetWidth);
+    m_relayingOut = false;
+}
+
+void Editor::showEvent(QShowEvent *event)
+{
+    QPlainTextEdit::showEvent(event);
+    fixStaleLayout();
+}
+
 void Editor::updateMargins()
 {
     const int column = fontMetrics().averageCharWidth() * m_columnChars;
     const int side = qMax(24, (width() - column) / 2);
     if (viewportMargins().left() != side)
         setViewportMargins(side, 16, side, 16);
+    fixStaleLayout();
     if (!m_stripeArea)
         return;
     const QRect cr = contentsRect();

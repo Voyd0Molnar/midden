@@ -15,13 +15,15 @@ struct WikiLink {
     QString target;      // note name or relative path, without #heading
     QString heading;
     QString label;       // text after '|', or the target
+    bool labelled = false; // the link has its own text after '|'
 };
 
 // Skips fenced code blocks and inline code spans.
 QList<WikiLink> wikiLinks(const QString &text);
 bool wikiLinkAt(const QString &text, qsizetype pos, WikiLink *link);
-// For exports: [[a|b]] -> b, [[a#h]] -> a, outside code.
-QString replaceWikiLinks(const QString &markdown);
+// For exports: [[a|b]] -> b, [[a#h]] -> a, outside code. With `titles` (from
+// LinkGraph::noteTitles), a link without its own text shows the note's title.
+QString replaceWikiLinks(const QString &markdown, const QHash<QString, QString> &titles = {});
 // Targets of [label](file.md) links that point at local texts (not URLs).
 QStringList markdownLinkTargets(const QString &text);
 } // namespace Links
@@ -66,6 +68,8 @@ public:
     static QString resolve(const QString &textDir, const QString &target);
     // Lower-cased names and relative paths (without extension) that resolve.
     static QSet<QString> noteNames(const QString &textDir);
+    // The first heading of each note, by every name a [[link]] can use for it (as noteNames).
+    static QHash<QString, QString> noteTitles(const QString &textDir);
 
 private:
     int addNode(const Node &n);

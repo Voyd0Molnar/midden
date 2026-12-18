@@ -285,6 +285,11 @@ QToolButton { background: transparent; border: none; border-radius: 7px; padding
 QToolButton:hover { background: @HOVER; }
 QToolButton:checked { background: @SOFT; color: @TEXT; }
 QToolButton:pressed { background: @SOFT; }
+QToolButton#stageTile { color: @MUTEDW; padding: 4px 14px; border-radius: 9px; }
+QToolButton#stageTile:hover { background: @HOVER; color: @WTEXT; }
+QToolButton#stageTile:checked { background: @SOFT; color: @WTEXT; font-weight: 600; }
+QToolButton#stageTile::menu-indicator { image: none; width: 0; }
+QLabel#stageArrow { color: @MUTEDW; padding: 0 2px; }
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QDateEdit {
     background: @BASE; color: @TEXT; border: 1px solid @BORDER; border-radius: 7px; padding: 4px 8px;
     selection-background-color: @HL; selection-color: @HLTEXT; min-height: 18px; }

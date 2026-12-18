@@ -757,6 +757,53 @@ T12 = {
 }
 T.update(T12)
 
+T13 = {
+'LibreOffice is not installed. MIDDEN uses it to print %1 to PDF; install it, or save the file as PDF yourself.': dict(
+    pl='LibreOffice nie jest zainstalowany. MIDDEN drukuje nim %1 do PDF; zainstaluj go albo zapisz plik jako PDF samodzielnie.',
+    ru='LibreOffice не установлен. MIDDEN печатает с его помощью %1 в PDF; установите его или сохраните файл в PDF самостоятельно.',
+    da='LibreOffice er ikke installeret. MIDDEN bruger det til at udskrive %1 som PDF; installer det, eller gem selv filen som PDF.',
+    zh_CN='未安装 LibreOffice。MIDDEN 用它将 %1 打印为 PDF；请安装它，或自行将文件另存为 PDF。',
+    ja='LibreOffice がインストールされていません。MIDDEN は %1 を PDF に印刷するのに使います。インストールするか、ファイルを自分で PDF として保存してください。'),
+'Cannot create the folder %1': dict(pl='Nie można utworzyć folderu %1', ru='Не удалось создать папку %1', da='Kan ikke oprette mappen %1', zh_CN='无法创建文件夹 %1', ja='フォルダー %1 を作成できません'),
+'Could not start %1': dict(pl='Nie można uruchomić %1', ru='Не удалось запустить %1', da='Kunne ikke starte %1', zh_CN='无法启动 %1', ja='%1 を起動できません'),
+'LibreOffice took too long to print %1 to PDF': dict(pl='LibreOffice zbyt długo drukował %1 do PDF', ru='LibreOffice слишком долго печатал %1 в PDF',
+    da='LibreOffice var for længe om at udskrive %1 som PDF', zh_CN='LibreOffice 将 %1 打印为 PDF 用时过长', ja='LibreOffice による %1 の PDF 印刷に時間がかかりすぎました'),
+'LibreOffice could not print %1 to PDF: %2': dict(pl='LibreOffice nie zdołał wydrukować %1 do PDF: %2', ru='LibreOffice не смог напечатать %1 в PDF: %2',
+    da='LibreOffice kunne ikke udskrive %1 som PDF: %2', zh_CN='LibreOffice 无法将 %1 打印为 PDF：%2', ja='LibreOffice は %1 を PDF に印刷できませんでした：%2'),
+'&Stages of the work': dict(pl='&Etapy pracy', ru='&Этапы работы', da='&Arbejdets faser', zh_CN='工作阶段(&S)', ja='作業の段階(&S)'),
+'&Import a source (PDF, ODT, DOCX)…': dict(pl='&Importuj źródło (PDF, ODT, DOCX)…', ru='&Импортировать источник (PDF, ODT, DOCX)…',
+    da='&Importér en kilde (PDF, ODT, DOCX)…', zh_CN='导入来源(&I)（PDF、ODT、DOCX）…', ja='資料を取り込む(&I)（PDF、ODT、DOCX）…'),
+'Import a source': dict(pl='Import źródła', ru='Импорт источника', da='Importér en kilde', zh_CN='导入来源', ja='資料の取り込み'),
+'PDFs and texts (%1)': dict(pl='PDF-y i teksty (%1)', ru='PDF и тексты (%1)', da='PDF’er og tekster (%1)', zh_CN='PDF 和文本 (%1)', ja='PDF とテキスト (%1)'),
+'Printing %1 to PDF…': dict(pl='Drukowanie %1 do PDF…', ru='Печать %1 в PDF…', da='Udskriver %1 som PDF…', zh_CN='正在将 %1 打印为 PDF…', ja='%1 を PDF に印刷中…'),
+'Import a source…': dict(pl='Importuj źródło…', ru='Импортировать источник…', da='Importér en kilde…', zh_CN='导入来源…', ja='資料を取り込む…'),
+'A PDF, or a text in ODT, DOCX, RTF or plain text (printed to PDF with LibreOffice)': dict(
+    pl='PDF albo tekst w ODT, DOCX, RTF lub zwykły tekst (drukowany do PDF przez LibreOffice)',
+    ru='PDF или текст в ODT, DOCX, RTF либо простой текст (печатается в PDF через LibreOffice)',
+    da='En PDF eller en tekst i ODT, DOCX, RTF eller ren tekst (udskrives som PDF med LibreOffice)',
+    zh_CN='PDF，或 ODT、DOCX、RTF、纯文本格式的文本（用 LibreOffice 打印为 PDF）',
+    ja='PDF、または ODT・DOCX・RTF・プレーンテキストの文書（LibreOffice で PDF に印刷）'),
+'Coding': dict(pl='Kodowanie', ru='Кодирование', da='Kodning', zh_CN='编码', ja='コーディング'),
+'Writing': dict(pl='Pisanie', ru='Письмо', da='Skrivning', zh_CN='写作', ja='執筆'),
+'Export': dict(pl='Eksport', ru='Экспорт', da='Eksport', zh_CN='导出', ja='書き出し'),
+'Read the sources: books, texts and interviews': dict(pl='Czytaj źródła: książki, teksty i wywiady', ru='Читайте источники: книги, тексты и интервью',
+    da='Læs kilderne: bøger, tekster og interviews', zh_CN='阅读来源：书籍、文本和访谈', ja='資料を読む：本、テキスト、インタビュー'),
+'Mark fragments and give them codes': dict(pl='Zaznaczaj fragmenty i nadawaj im kody', ru='Отмечайте фрагменты и присваивайте им коды',
+    da='Markér fragmenter og giv dem koder', zh_CN='标记片段并为其编码', ja='断片に印を付けてコードを与える'),
+'Draw conclusions from the fragments': dict(pl='Wyciągaj wnioski z fragmentów', ru='Делайте выводы из фрагментов',
+    da='Drag konklusioner af fragmenterne', zh_CN='从片段中得出结论', ja='断片から結論を導く'),
+'See how notes, sources and conclusions link up': dict(pl='Zobacz, jak łączą się notatki, źródła i wnioski', ru='Посмотрите, как связаны заметки, источники и выводы',
+    da='Se hvordan noter, kilder og konklusioner hænger sammen', zh_CN='查看笔记、来源和结论之间的联系', ja='ノート・資料・結論のつながりを見る'),
+'Write, with the preview beside the text': dict(pl='Pisz, z podglądem obok tekstu', ru='Пишите, с предпросмотром рядом с текстом',
+    da='Skriv med forhåndsvisningen ved siden af teksten', zh_CN='写作，预览在文本旁边', ja='プレビューを横に置いて書く'),
+'Export the text or the whole work': dict(pl='Eksportuj tekst albo całą pracę', ru='Экспортируйте текст или всю работу',
+    da='Eksportér teksten eller hele værket', zh_CN='导出文本或整部作品', ja='テキストまたは作品全体を書き出す'),
+'&Menu bar': dict(pl='Pasek &menu', ru='&Строка меню', da='&Menulinje', zh_CN='菜单栏(&M)', ja='メニューバー(&M)'),
+'Menu bar hidden: %1 shows it again': dict(pl='Pasek menu ukryty: %1 pokazuje go z powrotem', ru='Строка меню скрыта: %1 снова её покажет',
+    da='Menulinjen er skjult: %1 viser den igen', zh_CN='菜单栏已隐藏：按 %1 重新显示', ja='メニューバーを隠しました：%1 で再表示します'),
+}
+T.update(T13)
+
 root = os.path.join(os.path.dirname(__file__), '..', 'translations')
 langs = ['pl', 'en', 'ru', 'da', 'zh_CN', 'ja']
 missing = []

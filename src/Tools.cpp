@@ -27,12 +27,14 @@ QString findExecutable(const QString &name)
         programs + QStringLiteral("/Pandoc"), local + QStringLiteral("/Pandoc"),
         programs + QStringLiteral("/Tesseract-OCR"), programs + QStringLiteral("/ffmpeg/bin"),
         programs + QStringLiteral("/llama.cpp"), programs + QStringLiteral("/whisper.cpp"),
+        programs + QStringLiteral("/LibreOffice/program"),
         local + QStringLiteral("/Programs/MiKTeX/miktex/bin/x64"), programs + QStringLiteral("/MiKTeX/miktex/bin/x64"),
         home + QStringLiteral("/.cargo/bin"), home + QStringLiteral("/scoop/shims")};
 #else
     const QStringList extra = {
         QStringLiteral("/opt/homebrew/bin"), QStringLiteral("/usr/local/bin"),
-        QStringLiteral("/Library/TeX/texbin"), home + QStringLiteral("/.cargo/bin"),
+        QStringLiteral("/Library/TeX/texbin"), QStringLiteral("/Applications/LibreOffice.app/Contents/MacOS"),
+        home + QStringLiteral("/.cargo/bin"),
         home + QStringLiteral("/.local/bin"), QStringLiteral("/usr/bin")};
 #endif
     return QStandardPaths::findExecutable(name, extra);
@@ -41,6 +43,12 @@ QString findExecutable(const QString &name)
 QString pandoc() { return findExecutable(QStringLiteral("pandoc")); }
 QString tectonic() { return findExecutable(QStringLiteral("tectonic")); }
 QString pdflatex() { return findExecutable(QStringLiteral("pdflatex")); }
+
+QString soffice()
+{
+    const QString office = findExecutable(QStringLiteral("soffice"));
+    return office.isEmpty() ? findExecutable(QStringLiteral("libreoffice")) : office;
+}
 
 QString microtexResources()
 {

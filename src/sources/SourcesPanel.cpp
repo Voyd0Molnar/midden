@@ -19,7 +19,8 @@ enum Role { KeyRole = Qt::UserRole + 1, FragmentRole };
 SourcesPanel::SourcesPanel(QWidget *parent)
     : QWidget(parent)
 {
-    auto *import = new QPushButton(tr("Import PDF…"));
+    auto *import = new QPushButton(tr("Import a source…"));
+    import->setToolTip(tr("A PDF, or a text in ODT, DOCX, RTF or plain text (printed to PDF with LibreOffice)"));
     connect(import, &QPushButton::clicked, this, &SourcesPanel::importRequested);
     auto *interview = new QPushButton(tr("Add interview…"));
     interview->setToolTip(tr("A recorded interview: transcribe it, correct it with the recording, code it"));

@@ -12,6 +12,8 @@
 #include <atomic>
 #include <memory>
 
+#include "StagesBar.h"
+
 #include <QMainWindow>
 #include <QTimer>
 
@@ -95,6 +97,11 @@ public:
     MapPanel *map() const { return m_map; }
     // Shows the map tab and lays the graph out at once (screenshots, tests).
     void showMap(bool settle = false);
+    // Arranges the side panels for a stage of the work (the tiles above the panels).
+    void goToStage(StagesBar::Stage stage);
+    // The stage the side panels show now, or None.
+    StagesBar::Stage stageShown() const;
+    StagesBar *stagesBar() const { return m_stagesBar; }
     // Follows a [[target]]: opens the note, creating it in text/ if needed.
     bool openNote(const QString &target);
     void rebuildMap();
@@ -194,6 +201,9 @@ private:
     Bibliography m_bib;
     QTabWidget *m_leftTabs = nullptr;
     QTabWidget *m_rightTabs = nullptr;
+    StagesBar *m_stagesBar = nullptr;
+    QAction *m_stagesAction = nullptr;
+    QAction *m_menuBarAction = nullptr;
     SourcesPanel *m_sources = nullptr;
     SourceView *m_sourceView = nullptr;
     QProgressBar *m_progress = nullptr;

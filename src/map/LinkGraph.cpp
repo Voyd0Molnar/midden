@@ -2,6 +2,7 @@
 #include "LinkGraph.h"
 
 #include "claims/Claims.h"
+#include "project/Project.h"
 
 #include "sources/Citations.h"
 
@@ -124,7 +125,8 @@ QList<WikiLink> wikiLinks(const QString &text)
         l.label = m.captured(3).trimmed();
         if (l.target.isEmpty())
             continue; // [[#heading]] points inside the same note
-        if (l.label.isEmpty())
+        l.labelled = !l.label.isEmpty();
+        if (!l.labelled)
             l.label = l.target;
         out << l;
     }
@@ -143,7 +145,7 @@ bool wikiLinkAt(const QString &text, qsizetype pos, WikiLink *link)
     return false;
 }
 
-QString replaceWikiLinks(const QString &markdown)
+QString replaceWikiLinks(const QString &markdown, const QHash<QString, QString> &titles)
 {
     const QList<WikiLink> links = wikiLinks(markdown);
     QString out = markdown;
@@ -153,7 +155,14 @@ QString replaceWikiLinks(const QString &markdown)
         qsizetype start = l.start;
         if (start > 0 && out.at(start - 1) == u'!')
             --start;
-        out.replace(start, l.end - start, l.label);
+        QString text = l.label;
+        if (!l.labelled) {
+            // A reader of the document sees "the chapter on X", not a file name.
+            const QString title = lookup(titles, l.target);
+            if (!title.isEmpty())
+                text = title;
+        }
+        out.replace(start, l.end - start, text);
     }
     return out;
 }
@@ -195,6 +204,28 @@ QSet<QString> LinkGraph::noteNames(const QString &textDir)
 {
     const QHash<QString, QString> idx = nameIndex(textDir, textFiles(textDir));
     return QSet<QString>(idx.keyBegin(), idx.keyEnd());
+}
+
+QHash<QString, QString> LinkGraph::noteTitles(const QString &textDir)
+{
+    const QStringList files = textFiles(textDir);
+    const QHash<QString, QString> idx = nameIndex(textDir, files);
+    QHash<QString, QString> titleOf; // absolute path -> title
+    static const QRegularExpression heading(QStringLiteral("^#{1,6}[ \\t]+(.+?)[ \\t#]*$"),
+                                            QRegularExpression::MultilineOption);
+    for (const QString &path : files) {
+        if (Project::isPlainText(path))
+            continue;
+        const QString text = readText(path, {});
+        const auto m = heading.match(text);
+        if (m.hasMatch())
+            titleOf.insert(path, m.captured(1).trimmed());
+    }
+    QHash<QString, QString> out;
+    for (auto it = idx.cbegin(); it != idx.cend(); ++it)
+        if (titleOf.contains(it.value()))
+            out.insert(it.key(), titleOf.value(it.value()));
+    return out;
 }
 
 int LinkGraph::addNode(const Node &n)

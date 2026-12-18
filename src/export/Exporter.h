@@ -31,6 +31,8 @@ public:
         bool claimNotes = false;
         QString claimSee;
         QHash<QString, QStringList> claimEvidence;
+        // [[note]] links without their own text show the note's title (LinkGraph::noteTitles).
+        QHash<QString, QString> noteTitles;
     };
     struct Block {
         qsizetype start = 0;

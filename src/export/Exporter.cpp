@@ -210,7 +210,7 @@ Exporter::Result Exporter::run(const QString &sourceFile, const QString &text, c
 
     if (!Project::isPlainText(sourceFile)) {
         markdown = Claims::forExport(markdown, options.claimNotes, options.claimEvidence, options.claimSee);
-        markdown = Links::replaceWikiLinks(markdown);
+        markdown = Links::replaceWikiLinks(markdown, options.noteTitles);
         markdown = resolveInterviewCitations(markdown, options.interviews);
     }
     markdown = applyPseudonyms(markdown, options.pseudonyms);

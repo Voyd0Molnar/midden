@@ -66,8 +66,15 @@ QString Bibliography::Entry::shortLabel(const QString &andWord, const QString &e
 {
     const QStringList names = authorSurnames();
     QString who;
-    if (names.isEmpty())
-        who = field(QStringLiteral("title")).section(u' ', 0, 2);
+    if (names.isEmpty()) {
+        // The short title, the way citation styles make it: the part before a colon,
+        // and no more than five words of it.
+        const QString title = field(QStringLiteral("title")).section(u':', 0, 0).simplified();
+        const QStringList words = title.split(u' ', Qt::SkipEmptyParts);
+        who = words.size() > 5 ? QStringList(words.mid(0, 5)).join(u' ') + QStringLiteral("…") : title;
+        if (who.isEmpty())
+            who = key;
+    }
     else if (names.size() == 1)
         who = names.first();
     else if (names.size() == 2)

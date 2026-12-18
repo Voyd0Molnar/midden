@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "app/MainWindow.h"
+#include "app/StagesBar.h"
+#include "coding/CodesPanel.h"
+#include "claims/ClaimsPanel.h"
 #include "editor/Editor.h"
 #include "editor/FindBar.h"
 #include "export/Exporter.h"
@@ -25,6 +28,11 @@
 #include <QTest>
 #include <QLineEdit>
 #include <QSettings>
+#include <QMenu>
+#include <QMenuBar>
+#include <QScrollBar>
+#include <QTabWidget>
+#include <QToolButton>
 #include <QSplitter>
 #include <QTextCursor>
 
@@ -271,6 +279,171 @@ private slots:
         w.close();
         QVERIFY(QDir(root).removeRecursively());
         QVERIFY(MainWindow::recentProjects().isEmpty());
+    }
+
+    // A text opened before the window is shown wraps in the editor, not under its right edge.
+    void wrapsWithoutSideScroll()
+    {
+        QTemporaryDir dir;
+        QString first;
+        QVERIFY(Project::create(dir.path(), nullptr, &first));
+        {
+            QFile f(first);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QString text = QStringLiteral("# Tytuł\n\n");
+            for (int i = 0; i < 12; ++i)
+                text += QStringLiteral("Centralną figurą traktatu jest Null: nie byt, lecz brak przeszkody dla istnienia "
+                                       "bytu, który pozwala zaistnieć [[w/null-to-bog-teologii-apofatycznej-nie]] i dalej "
+                                       "[@exemplum, s. 1] oraz jeszcze dłuższy ciąg słów w akapicie numer %1.\n\n")
+                            .arg(i);
+            f.write(text.toUtf8());
+        }
+        MainWindow w;
+        w.resize(1680, 1050);
+        QVERIFY(w.openProject(dir.path(), first));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QTest::qWait(300);
+        QScrollBar *side = w.editor()->horizontalScrollBar();
+        QVERIFY2(side->maximum() == 0, qPrintable(QString::number(side->maximum())));
+        // And again after the window shrinks.
+        w.resize(1100, 800);
+        QTest::qWait(300);
+        QVERIFY2(side->maximum() == 0, qPrintable(QString::number(side->maximum())));
+        // And for a second text opened in the shown window.
+        w.resize(1680, 1050);
+        QTest::qWait(300);
+        const QString second = dir.filePath(QStringLiteral("text/drugi.md"));
+        QVERIFY(QFile::copy(first, second));
+        QVERIFY(w.openFile(second));
+        QTest::qWait(300);
+        QVERIFY2(side->maximum() == 0, qPrintable(QString::number(side->maximum())));
+    }
+
+    // The tiles above the panels: one click arranges the panels for a stage of the work.
+    void stagesOfTheWork()
+    {
+        QTemporaryDir dir;
+        QString first;
+        QVERIFY(Project::create(dir.path(), nullptr, &first));
+        MainWindow w;
+        w.resize(1400, 900);
+        QVERIFY(w.openProject(dir.path(), first));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        StagesBar *bar = w.stagesBar();
+        QVERIFY(bar->isVisible());
+        QCOMPARE(bar->current(), StagesBar::Writing);
+
+        auto tabs = [&w](bool left) {
+            const QList<QTabWidget *> all = w.findChildren<QTabWidget *>();
+            // The left panel holds the file tree, the right one the preview.
+            for (QTabWidget *t : all)
+                if ((left && t->indexOf(w.codes()) >= 0) || (!left && t->indexOf(w.preview()) >= 0))
+                    return t;
+            return static_cast<QTabWidget *>(nullptr);
+        };
+        QTabWidget *left = tabs(true), *right = tabs(false);
+        QVERIFY(left && right);
+
+        bar->tile(StagesBar::Coding)->click();
+        QCOMPARE(left->currentWidget(), static_cast<QWidget *>(w.codes()));
+        QCOMPARE(right->currentWidget(), static_cast<QWidget *>(w.sourceView()));
+        QCOMPARE(bar->current(), StagesBar::Coding);
+        bar->tile(StagesBar::Conclusions)->click();
+        QCOMPARE(right->currentWidget(), static_cast<QWidget *>(w.claims()));
+        bar->tile(StagesBar::Map)->click();
+        QCOMPARE(right->currentWidget(), static_cast<QWidget *>(w.map()));
+        QCOMPARE(bar->current(), StagesBar::Map);
+        bar->tile(StagesBar::Sources)->click();
+        QCOMPARE(right->currentWidget(), static_cast<QWidget *>(w.sourceView()));
+        QCOMPARE(bar->current(), StagesBar::Sources);
+
+        // Choosing a tab by hand marks the stage it belongs to.
+        right->setCurrentWidget(w.preview());
+        QCOMPARE(bar->current(), StagesBar::Writing);
+        right->setCurrentWidget(w.claims());
+        QCOMPARE(bar->current(), StagesBar::Conclusions);
+
+        // A hidden side panel comes back with its stage.
+        w.findChild<QSplitter *>()->widget(2)->setVisible(false);
+        bar->tile(StagesBar::Writing)->click();
+        QVERIFY(w.findChild<QSplitter *>()->widget(2)->isVisible());
+
+        // Export is a menu of the export commands, not a stage.
+        QMenu *menu = bar->tile(StagesBar::Export)->menu();
+        QVERIFY(menu);
+        int commands = 0;
+        for (QAction *a : menu->actions())
+            commands += a->isSeparator() ? 0 : 1;
+        QCOMPARE(commands, 5);
+        QVERIFY(!bar->tile(StagesBar::Export)->isCheckable());
+
+        // View → Stages of the work hides the row.
+        QAction *toggle = nullptr;
+        for (QAction *a : w.findChildren<QAction *>())
+            if (a->text() == QStringLiteral("&Stages of the work"))
+                toggle = a;
+        QVERIFY(toggle);
+        toggle->setChecked(false);
+        QVERIFY(!bar->isVisible());
+        toggle->setChecked(true);
+        QVERIFY(bar->isVisible());
+
+        // The menu bar hides too, and its shortcut still works without it.
+        QAction *menuToggle = nullptr;
+        for (QAction *a : w.findChildren<QAction *>())
+            if (a->text() == QStringLiteral("&Menu bar"))
+                menuToggle = a;
+        QVERIFY(menuToggle);
+        QVERIFY(w.actions().contains(menuToggle));
+        QVERIFY(w.actions().contains(toggle));
+        menuToggle->setChecked(false);
+        QVERIFY(!w.menuBar()->isVisible());
+        QVERIFY(bar->actions().contains(menuToggle)); // right click on the tiles brings it back
+        menuToggle->setChecked(true);
+        QVERIFY(w.menuBar()->isVisible());
+    }
+
+    // The note map sits in the middle of its panel, whole.
+    void mapIsCentred()
+    {
+        QTemporaryDir dir;
+        QString first;
+        QVERIFY(Project::create(dir.path(), nullptr, &first));
+        const QStringList names = {QStringLiteral("01-wstep"), QStringLiteral("02-traktat"), QStringLiteral("03-sceny"),
+                                   QStringLiteral("04-jezyk"), QStringLiteral("binarne"), QStringLiteral("postacie")};
+        for (const QString &n : names) {
+            QFile f(dir.filePath(QStringLiteral("text/%1.md").arg(n)));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QString t = QStringLiteral("# %1\n\n").arg(n);
+            for (const QString &m : names)
+                if (m != n && (qHash(n + m) % 2))
+                    t += QStringLiteral("[[%1]] ").arg(m);
+            f.write(t.toUtf8());
+        }
+        MainWindow w;
+        w.resize(1680, 1050);
+        QVERIFY(w.openProject(dir.path(), dir.filePath(QStringLiteral("text/02-traktat.md"))));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QTest::qWait(300);
+        w.openFile(dir.filePath(QStringLiteral("text/03-sceny.md")));
+        w.showMap(true);
+        QTest::qWait(1500);
+        MapView *view = w.map()->view();
+        QRectF box;
+        for (const LinkGraph::Node &n : view->graph().nodes) {
+            const QPointF p = view->screenPosition(n.id);
+            box = box.isNull() ? QRectF(p, QSizeF(1, 1)) : box.united(QRectF(p, QSizeF(1, 1)));
+        }
+        const QRectF area = view->rect();
+        QVERIFY2(area.contains(box), qPrintable(QStringLiteral("%1,%2 %3x%4 in %5x%6").arg(box.x()).arg(box.y())
+                                                    .arg(box.width()).arg(box.height()).arg(area.width()).arg(area.height())));
+        const QPointF off = box.center() - area.center();
+        QVERIFY2(qAbs(off.x()) < area.width() * 0.1 && qAbs(off.y()) < area.height() * 0.1,
+                 qPrintable(QStringLiteral("off by %1,%2 (box %3x%4 in %5x%6)").arg(off.x()).arg(off.y())
+                                .arg(box.width()).arg(box.height()).arg(area.width()).arg(area.height())));
     }
 };
 

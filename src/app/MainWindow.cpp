@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "MainWindow.h"
 
+#include "StagesBar.h"
 #include "Themes.h"
 #include "Tools.h"
 #include "ViMode.h"
@@ -10,6 +11,7 @@
 #include "preview/LatexBlocks.h"
 #include "preview/PreviewPanel.h"
 #include "project/ProjectData.h"
+#include "sources/DocumentConvert.h"
 #include "sources/ImportDialog.h"
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
@@ -44,7 +46,9 @@
 #include <QFileInfo>
 #include <QFileSystemModel>
 #include <QFileSystemWatcher>
+#include <QEventLoop>
 #include <QFutureWatcher>
+#include <QTemporaryDir>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QLabel>
@@ -310,6 +314,15 @@ void MainWindow::buildUi()
     auto *workspace = new QWidget;
     auto *wsl = new QVBoxLayout(workspace);
     wsl->setContentsMargins(8, 2, 8, 0);
+    wsl->setSpacing(0);
+    // The way through the work, one tile per stage, above the panels.
+    m_stagesBar = new StagesBar;
+    connect(m_stagesBar, &StagesBar::stageChosen, this, &MainWindow::goToStage);
+    auto markStage = [this] { m_stagesBar->setCurrent(stageShown()); };
+    connect(m_leftTabs, &QTabWidget::currentChanged, this, markStage);
+    connect(m_rightTabs, &QTabWidget::currentChanged, this, markStage);
+    markStage();
+    wsl->addWidget(m_stagesBar);
     wsl->addWidget(m_splitter);
     m_stack->addWidget(workspace);
     setCentralWidget(m_stack);
@@ -567,6 +580,13 @@ void MainWindow::buildMenus()
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
     quit->setMenuRole(QAction::QuitRole);
     m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, showExports};
+    auto *exportMenu = new QMenu(this);
+    exportMenu->addActions({workDocx, workOdt});
+    exportMenu->addSeparator();
+    exportMenu->addActions({docx, odt});
+    exportMenu->addSeparator();
+    exportMenu->addAction(showExports);
+    m_stagesBar->setExportMenu(exportMenu);
 
     buildEditMenu();
 
@@ -700,6 +720,29 @@ void MainWindow::buildMenus()
     connect(m_previewAction, &QAction::toggled, m_rightCard, &QWidget::setVisible);
     QAction *claimsView = view->addAction(tr("&Conclusions map"), this, [this] { showClaim(m_claimsPanel->selected()); });
     claimsView->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_3));
+    view->addSeparator();
+    m_stagesAction = view->addAction(tr("&Stages of the work"));
+    m_stagesAction->setCheckable(true);
+    m_stagesAction->setChecked(true);
+    m_stagesAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_T));
+    connect(m_stagesAction, &QAction::toggled, m_stagesBar, &QWidget::setVisible);
+    m_menuBarAction = view->addAction(tr("&Menu bar"));
+    m_menuBarAction->setCheckable(true);
+    m_menuBarAction->setChecked(true);
+    m_menuBarAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M));
+    connect(m_menuBarAction, &QAction::toggled, this, [this](bool on) {
+        menuBar()->setVisible(on);
+        if (!on && isVisible())
+            statusBar()->showMessage(tr("Menu bar hidden: %1 shows it again")
+                                         .arg(m_menuBarAction->shortcut().toString(QKeySequence::NativeText)),
+                                     6000);
+    });
+    // Shortcuts that still work with the menu bar hidden, and the same switches on the tiles.
+    addAction(m_stagesAction);
+    addAction(m_menuBarAction);
+    m_stagesBar->setContextMenuPolicy(Qt::ActionsContextMenu);
+    m_stagesBar->addAction(m_menuBarAction);
+    m_stagesBar->addAction(m_stagesAction);
 
     view->addSeparator();
     buildThemeMenu(view->addMenu(tr("&Theme")));
@@ -795,6 +838,8 @@ void MainWindow::restoreSettings()
     m_splitter->restoreState(s.value(QStringLiteral("window/splitter")).toByteArray());
     m_monoAction->setChecked(s.value(QStringLiteral("editor/monospace"), false).toBool());
     m_viAction->setChecked(s.value(QStringLiteral("editor/vi"), false).toBool());
+    m_stagesAction->setChecked(s.value(QStringLiteral("view/stages"), true).toBool());
+    m_menuBarAction->setChecked(s.value(QStringLiteral("view/menubar"), true).toBool());
     m_treeAction->setChecked(s.value(QStringLiteral("view/files"), true).toBool());
     m_previewAction->setChecked(s.value(QStringLiteral("view/preview"), true).toBool());
     updateStatus();
@@ -818,6 +863,8 @@ void MainWindow::closeEvent(QCloseEvent *event)
     s.setValue(QStringLiteral("window/splitter"), m_splitter->saveState());
     s.setValue(QStringLiteral("editor/monospace"), m_monoAction->isChecked());
     s.setValue(QStringLiteral("editor/vi"), m_viAction->isChecked());
+    s.setValue(QStringLiteral("view/stages"), m_stagesAction->isChecked());
+    s.setValue(QStringLiteral("view/menubar"), m_menuBarAction->isChecked());
     s.setValue(QStringLiteral("view/files"), m_treeAction->isChecked());
     s.setValue(QStringLiteral("view/preview"), m_previewAction->isChecked());
     if (m_project.isOpen()) {
@@ -1228,6 +1275,7 @@ Exporter::Options MainWindow::exportOptions() const
                 options.claimEvidence.insert(c.id, items);
         }
     }
+    options.noteTitles = LinkGraph::noteTitles(m_project.textDir());
     options.pseudonyms = Exporter::readPseudonyms(m_project.root() + QStringLiteral("/private/pseudonyms.txt"));
     return options;
 }
@@ -1317,7 +1365,7 @@ QString MainWindow::textLanguage() const
 
 void MainWindow::buildProjectMenu(QMenu *menu)
 {
-    QAction *import = menu->addAction(tr("&Import PDF source…"), this, &MainWindow::importPdf);
+    QAction *import = menu->addAction(tr("&Import a source (PDF, ODT, DOCX)…"), this, &MainWindow::importPdf);
     import->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I));
     menu->addSeparator();
     m_languageMenu = menu->addMenu(tr("Text &language"));
@@ -1519,9 +1567,36 @@ void MainWindow::importPdf()
 {
     if (!m_project.isOpen())
         return;
-    const QString pdf = QFileDialog::getOpenFileName(this, tr("Import a PDF"), QString(), tr("PDF files (*.pdf)"));
-    if (pdf.isEmpty())
+    QStringList patterns = {QStringLiteral("*.pdf")};
+    for (const QString &suffix : DocumentConvert::suffixes())
+        patterns << QStringLiteral("*.") + suffix;
+    const QString file = QFileDialog::getOpenFileName(
+        this, tr("Import a source"), QString(),
+        tr("PDFs and texts (%1)").arg(patterns.join(u' ')) + QStringLiteral(";;") + tr("PDF files (*.pdf)"));
+    if (file.isEmpty())
         return;
+    // ODT, DOCX and plain text are printed to PDF first, so citations get real pages.
+    QTemporaryDir printed;
+    QString pdf = file;
+    if (DocumentConvert::canConvert(file)) {
+        statusBar()->showMessage(tr("Printing %1 to PDF…").arg(QFileInfo(file).fileName()));
+        m_progress->setRange(0, 0);
+        m_progress->setVisible(true);
+        QFutureWatcher<DocumentConvert::Result> watcher;
+        QEventLoop loop;
+        connect(&watcher, &QFutureWatcher<DocumentConvert::Result>::finished, &loop, &QEventLoop::quit);
+        const QString outDir = printed.path();
+        watcher.setFuture(QtConcurrent::run([file, outDir] { return DocumentConvert::toPdf(file, outDir); }));
+        loop.exec(QEventLoop::ExcludeUserInputEvents);
+        m_progress->setVisible(false);
+        statusBar()->clearMessage();
+        const DocumentConvert::Result converted = watcher.result();
+        if (!converted.ok) {
+            QMessageBox::warning(this, tr("Import a source"), converted.error);
+            return;
+        }
+        pdf = converted.pdf;
+    }
     QStringList taken;
     for (const ProjectData::Source &s : m_data->sources())
         taken << s.key;
@@ -1642,6 +1717,58 @@ void MainWindow::rebuildMap()
     m_map->setGraph(LinkGraph::build(textDir, overrides, imported, labels, claimTexts));
     m_map->setCurrentNote(m_file.isEmpty() ? QString() : LinkGraph::noteId(textDir, m_file));
     m_mapStale = false;
+}
+
+void MainWindow::goToStage(StagesBar::Stage stage)
+{
+    if (!m_project.isOpen())
+        return;
+    // Both side panels are part of every stage.
+    m_treeAction->setChecked(true);
+    m_previewAction->setChecked(true);
+    m_leftCard->setVisible(true);
+    m_rightCard->setVisible(true);
+    switch (stage) {
+    case StagesBar::Sources:
+        m_leftTabs->setCurrentWidget(m_sources);
+        m_rightTabs->setCurrentWidget(m_sourceView);
+        break;
+    case StagesBar::Coding:
+        m_leftTabs->setCurrentWidget(m_codesPanel);
+        m_rightTabs->setCurrentWidget(m_sourceView);
+        break;
+    case StagesBar::Conclusions:
+        m_leftTabs->setCurrentWidget(m_sources);
+        m_rightTabs->setCurrentWidget(m_claimsPanel);
+        break;
+    case StagesBar::Map:
+        m_leftTabs->setCurrentWidget(m_tree);
+        showMap();
+        break;
+    case StagesBar::Writing:
+        m_leftTabs->setCurrentWidget(m_tree);
+        m_rightTabs->setCurrentWidget(m_preview);
+        m_editor->setFocus();
+        break;
+    case StagesBar::Export:
+    case StagesBar::None:
+        break;
+    }
+    m_stagesBar->setCurrent(stage);
+}
+
+StagesBar::Stage MainWindow::stageShown() const
+{
+    QWidget *left = m_leftTabs->currentWidget(), *right = m_rightTabs->currentWidget();
+    if (right == m_map)
+        return StagesBar::Map;
+    if (right == m_claimsPanel)
+        return StagesBar::Conclusions;
+    if (right == m_sourceView)
+        return left == m_codesPanel ? StagesBar::Coding : StagesBar::Sources;
+    if (right == m_preview)
+        return StagesBar::Writing;
+    return StagesBar::None;
 }
 
 void MainWindow::showMap(bool settle)

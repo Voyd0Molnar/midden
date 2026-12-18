@@ -2,8 +2,10 @@
 #include "project/ProjectData.h"
 #include "sources/Bibliography.h"
 #include "sources/Citations.h"
+#include "sources/DocumentConvert.h"
 #include "sources/PdfImport.h"
 #include "sources/SourceLocator.h"
+#include "Tools.h"
 
 #include <QFile>
 #include <QPainter>
@@ -35,7 +37,9 @@ void writeTextPdf(const QString &path, int pages, int firstPrinted)
     w.setResolution(72);
     w.setPageSize(QPageSize(QPageSize::A5));
     w.setTitle(QStringLiteral("Forma i system"));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0) // QPdfWriter::setAuthor is newer than Qt 6.8
     w.setAuthor(QStringLiteral("Jan Kowalski"));
+#endif
     QPainter p(&w);
     QFont f(QStringLiteral("DejaVu Serif"));
     f.setPixelSize(10);
@@ -164,6 +168,15 @@ private slots:
         QCOMPARE(b.entry(QStringLiteral("luhmann1984")).shortLabel(), QStringLiteral("Luhmann 1984"));
         QCOMPARE(b.entry(QStringLiteral("three")).shortLabel(QStringLiteral("i"), QStringLiteral("i in.")),
                  QStringLiteral("A i in. 2000"));
+
+        // No author: the short title, as citation styles shorten it (up to a colon), not three words.
+        b.parse(QStringLiteral(
+            "@unpublished{exemplum, title={Exemplum. Tractatus de libris: de ordine et nihilo}, year={2026}}\n"
+            "@misc{long, title={Bardzo długi tytuł pracy bez dwukropka o wielu sprawach naraz}, year={1999}}\n"
+            "@misc{notitle, year={2001}}\n"));
+        QCOMPARE(b.entry(QStringLiteral("exemplum")).shortLabel(), QStringLiteral("Exemplum. Tractatus de libris 2026"));
+        QCOMPARE(b.entry(QStringLiteral("long")).shortLabel(), QStringLiteral("Bardzo długi tytuł pracy bez… 1999"));
+        QCOMPARE(b.entry(QStringLiteral("notitle")).shortLabel(), QStringLiteral("notitle 2001"));
     }
     void bibliographyAppendRoundTrip()
     {
@@ -282,7 +295,9 @@ private slots:
         const auto info = PdfImport::inspect(pdf);
         QVERIFY(info.ok);
         QCOMPARE(info.pages, 4);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
         QCOMPARE(info.author, QStringLiteral("Jan Kowalski"));
+#endif
         const QString txt = dir.filePath(QStringLiteral("book.txt"));
         const auto r = PdfImport::extract(pdf, txt, QString());
         QVERIFY2(r.ok, qPrintable(r.error));
@@ -296,6 +311,33 @@ private slots:
         QVERIFY2(pages.at(2).simplified().contains(QStringLiteral("Rozdział 13 opisuje formę")), qPrintable(pages.at(2)));
         QVERIFY(pages.at(2).contains(QStringLiteral("przekroczenia")));
         QCOMPARE(PdfImport::pageForOffset(text, text.indexOf(QStringLiteral("Rozdział 13"))), 3);
+    }
+    void importTextThroughLibreOffice()
+    {
+        if (Tools::soffice().isEmpty())
+            QSKIP("LibreOffice is not installed");
+        QTemporaryDir dir;
+        const QString txt = dir.filePath(QStringLiteral("wiersz.txt"));
+        {
+            QFile f(txt);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QStringLiteral("Zażółć gęślą jaźń.\nŚmierć to wyrównanie.\n").toUtf8());
+        }
+        QVERIFY(DocumentConvert::canConvert(txt));
+        QVERIFY(DocumentConvert::canConvert(QStringLiteral("a/Praca.ODT")));
+        QVERIFY(!DocumentConvert::canConvert(QStringLiteral("a/b.pdf")));
+        const auto printed = DocumentConvert::toPdf(txt, dir.filePath(QStringLiteral("out")));
+        QVERIFY2(printed.ok, qPrintable(printed.error));
+        QCOMPARE(QFileInfo(printed.pdf).fileName(), QStringLiteral("wiersz.pdf"));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("out/.lo-profile"))));
+        const auto r = PdfImport::extract(printed.pdf, dir.filePath(QStringLiteral("wiersz-out.txt")), QString());
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QCOMPARE(r.pages, 1);
+        QFile f(dir.filePath(QStringLiteral("wiersz-out.txt")));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(f.readAll());
+        QVERIFY2(text.contains(QStringLiteral("Zażółć gęślą jaźń.")), qPrintable(text));
+        QVERIFY(text.contains(QStringLiteral("Śmierć to wyrównanie.")));
     }
     void importScanWithOcr()
     {

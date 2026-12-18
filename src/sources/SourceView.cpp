@@ -80,6 +80,10 @@ SourceView::SourceView(QWidget *parent)
     m_pdfView->setSearchModel(m_search);
     m_pdfView->setPageMode(QPdfView::PageMode::SinglePage);
     m_pdfView->setZoomMode(QPdfView::ZoomMode::FitToWidth);
+    // With the page fitted to the width, a scroll bar that comes and goes changes the
+    // width, the page's height and so the scroll bar again, endlessly at some panel
+    // heights. A scroll bar that stays keeps the width still.
+    m_pdfView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     m_pdfView->setFrameShape(QFrame::NoFrame);
     connect(m_pdfView->pageNavigator(), &QPdfPageNavigator::currentPageChanged, this, &SourceView::updateHeader);
 

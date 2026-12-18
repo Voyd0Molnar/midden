@@ -75,10 +75,12 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
     void changeEvent(QEvent *event) override;
 
 private:
     void updateMargins();
+    void fixStaleLayout();
     bool itemAt(const QPoint &viewportPos, Citations::Item *item, QString *quote) const;
     bool noteLinkAt(const QPoint &viewportPos, QString *target) const;
     void applyTheme();
@@ -93,6 +95,9 @@ private:
     ViMode *m_vi;
     bool m_markdown = true;
     int m_columnChars = 76;
+    bool m_relayingOut = false;
+    int m_relaidWidth = -1;
+    int m_relaidBlocks = -1;
     bool m_transcript = false;
     QWidget *m_stripeArea = nullptr;
     QList<Stripe> m_stripes;
