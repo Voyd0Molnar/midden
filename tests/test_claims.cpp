@@ -274,6 +274,43 @@ private slots:
                              qPrintable(QStringLiteral("%1 boxes: k%2 and k%3 overlap").arg(count).arg(i).arg(j)));
         }
 
+        // A big map left to settle by itself, as in the panel: no overlaps when it stops,
+        // all of it in view, text still readable, and choosing a claim that is in view
+        // does not move the map.
+        {
+            ClaimMapView big;
+            big.resize(590, 560);
+            QList<ClaimMapView::Node> many;
+            QList<ClaimMapView::Edge> links;
+            const int count = 36;
+            for (int i = 0; i < count; ++i) {
+                many << ClaimMapView::Node{QStringLiteral("b%1").arg(i),
+                                           QStringLiteral("Wniosek %1, który ma dość długi tytuł i jeszcze jedno zdanie").arg(i),
+                                           i % 4, false, false};
+                if (i > 0)
+                    links << ClaimMapView::Edge{QStringLiteral("b%1").arg(i), QStringLiteral("b%1").arg((i * 5) % i),
+                                                ProjectData::Relation(i % 4), false};
+            }
+            big.setContent(many, links, {});
+            big.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&big));
+            QTRY_VERIFY_WITH_TIMEOUT(!big.isRunning(), 20000);
+            const QRectF view(0, 0, big.width(), big.height());
+            qreal scale = 0;
+            for (int i = 0; i < count; ++i) {
+                const QRectF r = big.screenRect(QStringLiteral("b%1").arg(i));
+                scale = r.width() / 158;
+                QVERIFY2(view.contains(r), qPrintable(QStringLiteral("b%1 out of view").arg(i)));
+                for (int j = i + 1; j < count; ++j)
+                    QVERIFY2(!r.intersects(big.screenRect(QStringLiteral("b%1").arg(j))),
+                             qPrintable(QStringLiteral("animated: b%1 and b%2 overlap").arg(i).arg(j)));
+            }
+            QVERIFY2(scale >= 0.5, qPrintable(QStringLiteral("scale %1").arg(scale)));
+            const QRectF before = big.screenRect(QStringLiteral("b7"));
+            big.centerOn(QStringLiteral("b7"));
+            QCOMPARE(big.screenRect(QStringLiteral("b7")), before);
+        }
+
         // Click selects, Shift+drag draws a relation, dragging places a box.
         QSignalSpy selected(&map, &ClaimMapView::claimSelected);
         QSignalSpy drawn(&map, &ClaimMapView::relationDrawn);

@@ -274,6 +274,10 @@ void ClaimMapView::tick()
     if (m_alpha < 0.01 && m_drag < 0) {
         m_alpha = 0;
         m_timer.stop();
+        // The forces leave a crowded map roughly apart; finish the job as settle() does.
+        separate();
+        if (m_autoFit)
+            fitToView();
     }
     update();
 }
@@ -356,8 +360,27 @@ void ClaimMapView::centerOn(const QString &id)
     const int i = indexOf(id);
     if (i < 0)
         return;
+    // A box already in view stays where it is: moving the map would cut off the rest.
+    const QRectF view = QRectF(rect()).adjusted(8, 8, -8, -30); // the legend at the bottom
+    const QRectF r = screenRect(id);
+    if (view.contains(r))
+        return;
     m_autoFit = false;
-    m_center = m_boxes.at(i).pos;
+    // Pan only as far as needed when the box fits the panel, else put it in the middle.
+    if (r.width() <= view.width() && r.height() <= view.height()) {
+        QPointF d;
+        if (r.left() < view.left())
+            d.rx() = r.left() - view.left();
+        else if (r.right() > view.right())
+            d.rx() = r.right() - view.right();
+        if (r.top() < view.top())
+            d.ry() = r.top() - view.top();
+        else if (r.bottom() > view.bottom())
+            d.ry() = r.bottom() - view.bottom();
+        m_center += d / m_scale;
+    } else {
+        m_center = m_boxes.at(i).pos;
+    }
     update();
 }
 
