@@ -1,0 +1,65 @@
+# Store-beskrivelse: dansk (da-dk)
+
+## Produktnavn
+
+MIDDEN
+
+## Kort beskrivelse
+
+Fra kilder og interviews til en færdig opgave, hvor hvert citat kan efterprøves. Et skrivemiljø til humaniora, der holder kilder, koder og konklusioner ved siden af teksten, på din egen computer.
+
+## Beskrivelse
+
+MIDDEN er et skrivemiljø til specialer, afhandlinger, artikler og bøger inden for humaniora og samfundsvidenskab. Det samler alt, hvad et langt forskningsarbejde kræver, i ét vindue: kapitlerne du skriver, kilderne du citerer, interviewene du transskriberer, passagerne du koder, og konklusionerne du drager af dem.
+
+Skriv i almindelig Markdown med en forhåndsvisning ved siden af teksten. Citér en kilde som [@nøgle, s. 45], og MIDDEN husker den trykte side: Ctrl+klik på citatet åbner PDF'en på den side. Markér ord i en kilde eller et interview, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion. Kortet viser, hvordan noter, kilder og konklusioner hænger sammen, og peger på en konklusion uden belæg eller to, der modsiger hinanden.
+
+Når et kapitel er færdigt, eksporterer du hele værket til DOCX eller ODT: citaterne får sidetal, litteraturlisten sættes op i din citatstil, og formler forbliver redigerbare. Send det til din vejleder, og når det kommer tilbage med kommentarer og registrerede ændringer, læser MIDDEN dem ind og viser hver bemærkning ved dens sted i teksten.
+
+Alt forbliver dit. Et projekt er en almindelig mappe med tekstfiler, PDF'er og en BibTeX-litteraturliste, som du kan tage backup af, synkronisere og åbne med andre programmer. Ingen konto, ingen sky og ingen telemetri; MIDDEN virker uden internet.
+
+Medfølger: pandoc til eksport. Valgfrit, hvis du installerer dem: LibreOffice (import af ODT, DOCX og RTF som kilder), whisper.cpp (transskription af interviews på din computer), Tesseract (læsning af scannede PDF'er), llama.cpp (søgning efter betydning og spørgsmål til dine kilder med lokale modeller).
+
+Brugerfladen findes på dansk, engelsk, polsk, russisk, kinesisk (forenklet) og japansk.
+
+MIDDEN er open source. Store-udgaven er GPL 3.0-udgaven af kildekoden på GitHub; når du køber den her, støtter du udviklingen og får signerede, automatiske opdateringer.
+
+## Nyheder i denne version
+
+Første udgivelse i Microsoft Store.
+
+## Produktfunktioner
+
+- Skriv i Markdown med forhåndsvisning, formler og LaTeX-tegninger
+- Citér kilder med sidetal; Ctrl+klik åbner PDF'en på siden
+- Importér PDF'er samt ODT-, DOCX- og RTF-tekster via LibreOffice
+- Citér fra dit Zotero-bibliotek
+- Transskribér interviews på din computer med whisper.cpp, og kod dem
+- Kod passager, og saml dem som belæg for dine konklusioner
+- Et kort over noter, kilder og konklusioner, der viser huller og modsigelser
+- Fritekstsøgning i kilder, interviews og kapitler, også efter betydning
+- Eksportér hele værket til DOCX eller ODT med opsatte citater og litteraturliste
+- Læs en bedømmers kommentarer og registrerede ændringer ind fra DOCX
+- Versionshistorik for projektet med navngivne versioner til vejlederen
+- Almindelige filer i dine egne mapper: ingen konto, ingen sky, intet internet
+
+## Søgeord
+
+speciale; akademisk skrivning; kvalitativ forskning; citater; interviews; humaniora; Markdown
+
+## Billedtekster til skærmbilleder
+
+1. Skriv i Markdown med forhåndsvisningen ved siden af teksten.
+2. Ctrl+klik på et citat: kilden åbner på den trykte side.
+3. Konklusioner med de passager, der underbygger dem.
+4. Kortet: noter, kilder og konklusioner, og hvad der stadig mangler belæg.
+5. Søg i kilder, interviews og kapitler på én gang.
+6. Et mørkt tema til de lange aftener.
+
+## Yderligere systemkrav
+
+Windows 10 version 1809 eller nyere, 64-bit. Valgfrie programmer til nogle funktioner: LibreOffice, whisper.cpp, Tesseract, llama.cpp.
+
+## Ophavsret og varemærker
+
+© 2026 Black Scrunchie Soft. MIDDEN er open source (MPL 2.0; Store-udgaven GPL 3.0).
