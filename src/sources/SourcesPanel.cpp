@@ -5,6 +5,7 @@
 #include "project/ProjectData.h"
 #include "sources/Bibliography.h"
 
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMenu>
@@ -14,6 +15,38 @@
 
 namespace {
 enum Role { KeyRole = Qt::UserRole + 1, FragmentRole };
+
+// Side by side while the panel is wide enough for both labels, one above the other
+// when it is not (longer labels in some languages would be cut off otherwise).
+class StackWhenNarrow : public QObject
+{
+public:
+    StackWhenNarrow(QWidget *panel, QBoxLayout *row) : QObject(panel), m_panel(panel), m_row(row)
+    {
+        panel->installEventFilter(this);
+    }
+    bool eventFilter(QObject *, QEvent *e) override
+    {
+        if (e->type() == QEvent::Resize || e->type() == QEvent::LanguageChange || e->type() == QEvent::Show)
+            update();
+        return false;
+    }
+    void update()
+    {
+        int needed = m_row->spacing() * qMax(0, m_row->count() - 1);
+        for (int i = 0; i < m_row->count(); ++i)
+            if (QWidget *w = m_row->itemAt(i)->widget())
+                needed += w->sizeHint().width();
+        const QMargins m = m_panel->layout() ? m_panel->layout()->contentsMargins() : QMargins();
+        const auto dir = m_panel->width() - m.left() - m.right() >= needed ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
+        if (m_row->direction() != dir)
+            m_row->setDirection(dir);
+    }
+
+private:
+    QWidget *m_panel;
+    QBoxLayout *m_row;
+};
 }
 
 SourcesPanel::SourcesPanel(QWidget *parent)
@@ -51,6 +84,7 @@ SourcesPanel::SourcesPanel(QWidget *parent)
     buttons->addWidget(interview);
     layout->addLayout(buttons);
     layout->addWidget(m_tree, 1);
+    new StackWhenNarrow(this, buttons);
 }
 
 void SourcesPanel::setProject(ProjectData *data, const Bibliography *bib)

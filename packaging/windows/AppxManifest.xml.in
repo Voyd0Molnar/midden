@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: MPL-2.0
+  MIDDEN's MSIX manifest. tools/windows/msix-windows.ps1 fills the @...@ values
+  and packs the installed folder (cmake install step) with it:
+    @NAME@, @PUBLISHER@   the identity Partner Center gives the reserved name
+                          (Product identity page); a local test uses its own,
+                          matching the test certificate's subject
+    @PUBLISHER_DISPLAY@   the publisher's display name, also from there
+    @DISPLAY_NAME@        exactly the name reserved in Partner Center
+    @VERSION@             major.minor.patch.0 (the Store wants .0 last)
+    @VCLIBS_MIN@          MinVersion of the VC runtime framework (the Windows
+                          SDK's Microsoft.VCLibs.Desktop SDKManifest.xml)
+  The VC runtime DLLs of the zip are left out of the package: the Store brings
+  the framework below instead.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity Name="@NAME@" Publisher="@PUBLISHER@" Version="@VERSION@" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>@DISPLAY_NAME@</DisplayName>
+    <PublisherDisplayName>@PUBLISHER_DISPLAY@</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Writing environment for the humanities: sources, interviews, codes and conclusions beside your text.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Qt 6.8 runs on Windows 10 1809 and later. -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+    <!-- The VC runtime from the Store; a sideloaded test needs it installed
+         first (Add-AppxPackage -DependencyPath). -->
+    <PackageDependency Name="Microsoft.VCLibs.140.00.UWPDesktop" MinVersion="@VCLIBS_MIN@"
+      Publisher="CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US" />
+  </Dependencies>
+
+  <!-- The interface languages (src/Languages, translations/); English first,
+       the default. Each needs its own Store listing in Partner Center. -->
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="pl-pl" />
+    <Resource Language="ru-ru" />
+    <Resource Language="da-dk" />
+    <Resource Language="zh-cn" />
+    <Resource Language="ja-jp" />
+  </Resources>
+
+  <Applications>
+    <Application Id="MIDDEN" Executable="bin\midden.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="@DISPLAY_NAME@"
+        Description="Writing environment for the humanities: sources, interviews, codes and conclusions beside your text."
+        BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Only when the user asks: the Zotero connection, models for the
+         transcription and search, a local llama.cpp server. -->
+    <Capability Name="internetClient" />
+    <!-- A desktop program (Win32): it runs pandoc, LibreOffice and whisper.cpp
+         and works on project folders the user picks. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

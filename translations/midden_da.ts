@@ -1022,13 +1022,13 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="601" />
-        <source>Export to &amp;Word (DOCX)</source>
-        <translation>Eksportér til &amp;Word (DOCX)</translation>
+        <source>Export to DOC&amp;X</source>
+        <translation>Eksportér til DOC&amp;X</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="605" />
-        <source>Export the whole wor&amp;k to Word (DOCX)…</source>
-        <translation>Eksportér hele værket til Wo&amp;rd (DOCX)…</translation>
+        <source>Export the whole wor&amp;k to DOCX…</source>
+        <translation>Eksportér hele væ&amp;rket til DOCX…</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="610" />
@@ -1366,8 +1366,8 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Første skridt&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Et projekt er en mappe.&lt;/b&gt; Dine tekster ligger i text/, kilderne i sources/; alt er almindelige filer, du kan kopiere og tage backup af.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Skriv&lt;/b&gt; i midten. Markdown: # overskrift, *kursiv*. Visningen til højre viser, hvordan det kommer til at se ud.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tilføj kilder:&lt;/b&gt; Projekt → Importér PDF-kilde (Ctrl+Shift+I) eller Interview → Tilføj interview (Ctrl+Shift+R). Deres poster står i bibliography.bib. Projekt → Citér fra Zotero (Ctrl+Shift+B) henter en bog eller en artikel fra dit Zotero-bibliotek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Markér uddrag:&lt;/b&gt; markér ord i en kilde, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Citér:&lt;/b&gt; [@nøgle, s. 12] i teksten; Ctrl+klik åbner kilden på den side. Ctrl+Shift+L indsætter en konklusion eller et uddrag.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Forbind noter:&lt;/b&gt; [[navn]] åbner eller opretter en note; fanen Kort viser, hvordan noterne hænger sammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Gem versioner:&lt;/b&gt; Versioner → Før versionshistorik; derefter gemmer Ctrl+Alt+S en version med en beskrivelse.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Eksportér:&lt;/b&gt; Filer → Eksportér til Word (Ctrl+E); citater får deres sidetal, og litteraturlisten kommer med.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Alle genveje: Hjælp → Tastaturgenveje (Ctrl+/).&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Første skridt&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Et projekt er en mappe.&lt;/b&gt; Dine tekster ligger i text/, kilderne i sources/; alt er almindelige filer, du kan kopiere og tage backup af.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Skriv&lt;/b&gt; i midten. Markdown: # overskrift, *kursiv*. Visningen til højre viser, hvordan det kommer til at se ud.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tilføj kilder:&lt;/b&gt; Projekt → Importér PDF-kilde (Ctrl+Shift+I) eller Interview → Tilføj interview (Ctrl+Shift+R). Deres poster står i bibliography.bib. Projekt → Citér fra Zotero (Ctrl+Shift+B) henter en bog eller en artikel fra dit Zotero-bibliotek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Markér uddrag:&lt;/b&gt; markér ord i en kilde, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Citér:&lt;/b&gt; [@nøgle, s. 12] i teksten; Ctrl+klik åbner kilden på den side. Ctrl+Shift+L indsætter en konklusion eller et uddrag.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Forbind noter:&lt;/b&gt; [[navn]] åbner eller opretter en note; fanen Kort viser, hvordan noterne hænger sammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Gem versioner:&lt;/b&gt; Versioner → Før versionshistorik; derefter gemmer Ctrl+Alt+S en version med en beskrivelse.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Eksportér:&lt;/b&gt; Filer → Eksportér til DOCX (Ctrl+E); citater får deres sidetal, og litteraturlisten kommer med.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Alle genveje: Hjælp → Tastaturgenveje (Ctrl+/).&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -2000,8 +2000,8 @@ Mere under Hjælp → Første skridt.</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2708" />
-        <source>Word documents (*.docx)</source>
-        <translation>Word-dokumenter (*.docx)</translation>
+        <source>DOCX documents (*.docx)</source>
+        <translation>DOCX-dokumenter (*.docx)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2719" />
@@ -2517,8 +2517,8 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="32" />
-        <source>Export the work to Word, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
-        <translation>Eksportér værket til Word, og send det. Når det kommer tilbage med kommentarer eller registrerede ændringer, så læs det her: hver bemærkning bliver et punkt at krydse af ved sit sted i kapitlet.</translation>
+        <source>Export the work to DOCX, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
+        <translation>Eksportér værket til DOCX, og send det. Når det kommer tilbage med kommentarer eller registrerede ændringer, så læs det her: hver bemærkning bliver et punkt at krydse af ved sit sted i kapitlet.</translation>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="77" />

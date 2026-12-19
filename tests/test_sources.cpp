@@ -5,6 +5,7 @@
 #include "sources/DocumentConvert.h"
 #include "sources/PdfImport.h"
 #include "sources/SourceLocator.h"
+#include "sources/SourcesPanel.h"
 #include "Tools.h"
 
 #include <QFile>
@@ -12,6 +13,7 @@
 #include <QPdfDocument>
 #include <QPdfSearchModel>
 #include <QPdfWriter>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -81,6 +83,27 @@ class TestSources : public QObject
 {
     Q_OBJECT
 private slots:
+    // --- the panel ----------------------------------------------------------
+    void buttonsStackWhenThePanelIsNarrow()
+    {
+        // Inside a window as in the main window's splitter: a top-level widget could not get
+        // narrower than its layout's minimum.
+        QWidget window;
+        window.resize(820, 420);
+        auto &panel = *new SourcesPanel(&window);
+        const QList<QPushButton *> b = panel.findChildren<QPushButton *>();
+        QCOMPARE(b.size(), 2);
+        panel.resize(800, 400);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        QTRY_COMPARE(b.at(0)->y(), b.at(1)->y()); // side by side
+        panel.resize(b.at(0)->sizeHint().width() + 10, 400);
+        QTRY_VERIFY(b.at(0)->y() != b.at(1)->y()); // one above the other, neither cut off
+        QVERIFY(b.at(0)->width() >= b.at(0)->sizeHint().width());
+        QVERIFY(b.at(1)->width() >= b.at(1)->sizeHint().width());
+        panel.resize(800, 400);
+        QTRY_COMPARE(b.at(0)->y(), b.at(1)->y());
+    }
     // --- citations -------------------------------------------------------
     void cleanPdfText()
     {

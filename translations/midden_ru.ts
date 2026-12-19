@@ -1022,13 +1022,13 @@ Shift+перетаскивание от одного вывода к друго�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="601" />
-        <source>Export to &amp;Word (DOCX)</source>
-        <translation>Экспорт в &amp;Word (DOCX)</translation>
+        <source>Export to DOC&amp;X</source>
+        <translation>Экспорт в DOC&amp;X</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="605" />
-        <source>Export the whole wor&amp;k to Word (DOCX)…</source>
-        <translation>Экспорт всей работы в Wo&amp;rd (DOCX)…</translation>
+        <source>Export the whole wor&amp;k to DOCX…</source>
+        <translation>Экспорт всей &amp;работы в DOCX…</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="610" />
@@ -1366,8 +1366,8 @@ Shift+перетаскивание от одного вывода к друго�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Первые шаги&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Проект — это папка.&lt;/b&gt; Ваши тексты лежат в text/, источники в sources/; всё это обычные файлы, которые можно копировать и сохранять.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Пишите&lt;/b&gt; в средней панели. Markdown: # заголовок, *курсив*. Просмотр справа показывает, как это будет выглядеть.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Добавьте источники:&lt;/b&gt; Проект → Импортировать источник PDF (Ctrl+Shift+I) или Интервью → Добавить интервью (Ctrl+Shift+R). Их описания попадают в bibliography.bib. Проект → Цитировать из Zotero (Ctrl+Shift+B) берёт книгу или статью из вашей библиотеки Zotero.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Отмечайте фрагменты:&lt;/b&gt; выделите слова в источнике и нажмите Ctrl+K, чтобы закодировать их, или Ctrl+L, чтобы сделать их доказательством для вывода.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Цитируйте:&lt;/b&gt; [@ключ, с. 12] в тексте; Ctrl+щелчок открывает источник на этой странице. Ctrl+Shift+L вставляет вывод или фрагмент.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Связывайте заметки:&lt;/b&gt; [[имя]] открывает или создаёт заметку; вкладка «Карта» показывает связи между заметками.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Сохраняйте версии:&lt;/b&gt; Версии → Вести историю версий; затем Ctrl+Alt+S сохраняет версию с описанием.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Экспортируйте:&lt;/b&gt; Файл → Экспорт в Word (Ctrl+E); у цитат появляются номера страниц, а в конце — список литературы.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Все сочетания клавиш: Справка → Сочетания клавиш (Ctrl+/).&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Первые шаги&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Проект — это папка.&lt;/b&gt; Ваши тексты лежат в text/, источники в sources/; всё это обычные файлы, которые можно копировать и сохранять.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Пишите&lt;/b&gt; в средней панели. Markdown: # заголовок, *курсив*. Просмотр справа показывает, как это будет выглядеть.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Добавьте источники:&lt;/b&gt; Проект → Импортировать источник PDF (Ctrl+Shift+I) или Интервью → Добавить интервью (Ctrl+Shift+R). Их описания попадают в bibliography.bib. Проект → Цитировать из Zotero (Ctrl+Shift+B) берёт книгу или статью из вашей библиотеки Zotero.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Отмечайте фрагменты:&lt;/b&gt; выделите слова в источнике и нажмите Ctrl+K, чтобы закодировать их, или Ctrl+L, чтобы сделать их доказательством для вывода.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Цитируйте:&lt;/b&gt; [@ключ, с. 12] в тексте; Ctrl+щелчок открывает источник на этой странице. Ctrl+Shift+L вставляет вывод или фрагмент.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Связывайте заметки:&lt;/b&gt; [[имя]] открывает или создаёт заметку; вкладка «Карта» показывает связи между заметками.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Сохраняйте версии:&lt;/b&gt; Версии → Вести историю версий; затем Ctrl+Alt+S сохраняет версию с описанием.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Экспортируйте:&lt;/b&gt; Файл → Экспорт в DOCX (Ctrl+E); у цитат появляются номера страниц, а в конце — список литературы.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Все сочетания клавиш: Справка → Сочетания клавиш (Ctrl+/).&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -2000,8 +2000,8 @@ Ctrl+Shift+I импортирует источник PDF, Ctrl+Shift+R доба�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2708" />
-        <source>Word documents (*.docx)</source>
-        <translation>Документы Word (*.docx)</translation>
+        <source>DOCX documents (*.docx)</source>
+        <translation>Документы DOCX (*.docx)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2719" />
@@ -2517,8 +2517,8 @@ Link notes with [[name]] or cite a source with [@key].</source>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="32" />
-        <source>Export the work to Word, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
-        <translation>Экспортируйте работу в Word и отправьте её. Когда она вернётся с комментариями или исправлениями, прочитайте её здесь: каждое замечание станет пунктом для отметки рядом со своим местом в главе.</translation>
+        <source>Export the work to DOCX, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
+        <translation>Экспортируйте работу в DOCX и отправьте её. Когда она вернётся с комментариями или исправлениями, прочитайте её здесь: каждое замечание станет пунктом для отметки рядом со своим местом в главе.</translation>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="77" />

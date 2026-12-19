@@ -31,7 +31,7 @@ set "PATH=%MIDDEN_QT%\bin;%MIDDEN_KF6%\bin;C:\midden-deps\tools;%MIDDEN_VCPKG%\i
 cmake -S "%SRC%" -B "%BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Release ^
   -DCMAKE_TOOLCHAIN_FILE="%MIDDEN_VCPKG%\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows ^
   -DCMAKE_PREFIX_PATH="%MIDDEN_QT%;%MIDDEN_KF6%" -DCMAKE_INSTALL_PREFIX="%STAGE%" ^
-  -DMIDDEN_BUNDLE_TOOLS="%MIDDEN_TOOLS%" || exit /b 1
+  -DMIDDEN_BUNDLE_TOOLS="%MIDDEN_TOOLS%" -DMIDDEN_PACKAGING_TOOLS=ON || exit /b 1
 cmake --build "%BUILD%" || exit /b 1
 set "QT_QPA_PLATFORM=offscreen"
 set "MIDDEN_MUTE=1"

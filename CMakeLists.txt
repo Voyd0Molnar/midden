@@ -8,6 +8,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MIDDEN_BUILD_TESTS "Build the unit tests" ON)
+option(MIDDEN_PACKAGING_TOOLS "Build the MSIX pictures tool (not installed)" OFF)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf PdfWidgets Sql Concurrent Multimedia Network LinguistTools)
 find_package(KF6SyntaxHighlighting REQUIRED)
@@ -109,7 +110,7 @@ add_dependencies(midden_core microtex_res)
 
 set(MIDDEN_APP_ID io.github.re_v0.Midden)
 if (WIN32)
-    add_executable(midden WIN32 src/main.cpp packaging/windows/midden.rc)
+    add_executable(midden WIN32 src/main.cpp packaging/windows/midden.rc packaging/windows/midden.manifest)
 elseif (APPLE)
     set(MIDDEN_ICNS ${PROJECT_SOURCE_DIR}/packaging/macos/midden.icns)
     if (EXISTS ${MIDDEN_ICNS}) # made by packaging/macos/make-icns.sh
@@ -130,6 +131,12 @@ target_compile_definitions(midden PRIVATE MIDDEN_VERSION="${PROJECT_VERSION}" MI
 qt_add_translations(TARGETS midden SOURCE_TARGETS midden midden_core midden_vimode
     TS_FILES translations/midden_pl.ts translations/midden_en.ts translations/midden_ru.ts
         translations/midden_da.ts translations/midden_zh_CN.ts translations/midden_ja.ts RESOURCE_PREFIX /i18n LUPDATE_OPTIONS -no-obsolete)
+
+if (MIDDEN_PACKAGING_TOOLS)
+    # The MSIX package's pictures from the one square icon (tools/windows/msix-windows.ps1).
+    qt_add_executable(midden-msix-assets tools/windows/msix-assets/main.cpp)
+    target_link_libraries(midden-msix-assets PRIVATE Qt6::Gui)
+endif ()
 
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
@@ -162,7 +169,13 @@ else ()
     install(FILES resources/icons/midden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
             RENAME ${MIDDEN_APP_ID}.svg)
 endif ()
-if (WIN32 OR APPLE)
+if (WIN32)
+    # The VC runtime comes from InstallRequiredSystemLibraries (zip) or the Store's VCLibs
+    # framework (MSIX): no vc_redist installer in the folder.
+    qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR
+                                  DEPLOY_TOOL_OPTIONS --no-compiler-runtime)
+    install(SCRIPT ${midden_deploy})
+elseif (APPLE)
     qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${midden_deploy})
 endif ()

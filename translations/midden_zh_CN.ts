@@ -1022,13 +1022,13 @@ Shift+drag from one conclusion to another to relate them.</source>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="601" />
-        <source>Export to &amp;Word (DOCX)</source>
-        <translation>导出为 &amp;Word (DOCX)</translation>
+        <source>Export to DOC&amp;X</source>
+        <translation>导出为 DOCX(&amp;X)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="605" />
-        <source>Export the whole wor&amp;k to Word (DOCX)…</source>
-        <translation>将整部作品导出为 Word (DOCX)(&amp;K)…</translation>
+        <source>Export the whole wor&amp;k to DOCX…</source>
+        <translation>将整部作品导出为 DOCX(&amp;K)…</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="610" />
@@ -1366,8 +1366,8 @@ Shift+drag from one conclusion to another to relate them.</source>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;入门&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;项目就是一个文件夹。&lt;/b&gt;你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。&lt;/li&gt;&lt;li&gt;&lt;b&gt;写作&lt;/b&gt;在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。&lt;/li&gt;&lt;li&gt;&lt;b&gt;添加来源：&lt;/b&gt;项目 → 导入 PDF 来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib。项目 → 从 Zotero 引用（Ctrl+Shift+B）可从你的 Zotero 文库中取用图书或文章。&lt;/li&gt;&lt;li&gt;&lt;b&gt;标记片段：&lt;/b&gt;在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用：&lt;/b&gt;在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。&lt;/li&gt;&lt;li&gt;&lt;b&gt;链接笔记：&lt;/b&gt;[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。&lt;/li&gt;&lt;li&gt;&lt;b&gt;保存版本：&lt;/b&gt;版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。&lt;/li&gt;&lt;li&gt;&lt;b&gt;导出：&lt;/b&gt;文件 → 导出为 Word（Ctrl+E）；引文带有页码，并附上参考文献。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;入门&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;项目就是一个文件夹。&lt;/b&gt;你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。&lt;/li&gt;&lt;li&gt;&lt;b&gt;写作&lt;/b&gt;在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。&lt;/li&gt;&lt;li&gt;&lt;b&gt;添加来源：&lt;/b&gt;项目 → 导入 PDF 来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib。项目 → 从 Zotero 引用（Ctrl+Shift+B）可从你的 Zotero 文库中取用图书或文章。&lt;/li&gt;&lt;li&gt;&lt;b&gt;标记片段：&lt;/b&gt;在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用：&lt;/b&gt;在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。&lt;/li&gt;&lt;li&gt;&lt;b&gt;链接笔记：&lt;/b&gt;[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。&lt;/li&gt;&lt;li&gt;&lt;b&gt;保存版本：&lt;/b&gt;版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。&lt;/li&gt;&lt;li&gt;&lt;b&gt;导出：&lt;/b&gt;文件 → 导出为 DOCX（Ctrl+E）；引文带有页码，并附上参考文献。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -2000,8 +2000,8 @@ Ctrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2708" />
-        <source>Word documents (*.docx)</source>
-        <translation>Word 文档 (*.docx)</translation>
+        <source>DOCX documents (*.docx)</source>
+        <translation>DOCX 文档 (*.docx)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2719" />
@@ -2517,8 +2517,8 @@ Link notes with [[name]] or cite a source with [@key].</source>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="32" />
-        <source>Export the work to Word, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
-        <translation>将作品导出为 Word 并发送。带批注或修订返回后，在这里读取：每条批注都会成为一个待勾选的事项，并对应到章节中的位置。</translation>
+        <source>Export the work to DOCX, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
+        <translation>将作品导出为 DOCX 并发送。带批注或修订返回后，在这里读取：每条批注都会成为一个待勾选的事项，并对应到章节中的位置。</translation>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="77" />

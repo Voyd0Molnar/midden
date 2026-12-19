@@ -598,11 +598,11 @@ void MainWindow::buildMenus()
     QAction *newFileAct = file->addAction(tr("New &text…"), QKeySequence::New, this, &MainWindow::newFile);
     QAction *saveAct = file->addAction(tr("&Save"), QKeySequence::Save, this, &MainWindow::save);
     file->addSeparator();
-    QAction *docx = file->addAction(tr("Export to &Word (DOCX)"), this, [this] { exportTo(QStringLiteral("docx")); });
+    QAction *docx = file->addAction(tr("Export to DOC&X"), this, [this] { exportTo(QStringLiteral("docx")); });
     docx->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
     QAction *odt = file->addAction(tr("Export to Open&Document (ODT)"), this,
                                    [this] { exportTo(QStringLiteral("odt")); });
-    QAction *workDocx = file->addAction(tr("Export the whole wor&k to Word (DOCX)…"), this,
+    QAction *workDocx = file->addAction(tr("Export the whole wor&k to DOCX…"), this,
                                         [this] { exportWork(QStringLiteral("docx")); });
     workDocx->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
     QAction *workOdt = file->addAction(tr("Export the whole work to OpenDocu&ment (ODT)…"), this,
@@ -2705,7 +2705,7 @@ bool MainWindow::readRemarks(const QString &docx)
     QString path = docx;
     if (path.isEmpty())
         path = QFileDialog::getOpenFileName(this, tr("Read remarks from a reviewed DOCX"), m_project.exportDir(),
-                                            tr("Word documents (*.docx)"));
+                                            tr("DOCX documents (*.docx)"));
     if (path.isEmpty())
         return false;
     QString error;
@@ -3134,7 +3134,7 @@ void MainWindow::showFirstSteps()
         "<li><b>Link notes:</b> [[name]] opens or creates a note; the Map tab shows how the notes connect.</li>"
         "<li><b>Keep versions:</b> Versions → Keep version history; Ctrl+Alt+S then saves a version with a "
         "description.</li>"
-        "<li><b>Export:</b> File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography "
+        "<li><b>Export:</b> File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography "
         "is added.</li></ol>"
         "<p>All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).</p>"));
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);

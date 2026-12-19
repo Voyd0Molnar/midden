@@ -29,7 +29,7 @@ RemarksPanel::RemarksPanel(QWidget *parent)
     m_list->setTextElideMode(Qt::ElideNone);
     m_empty->setWordWrap(true);
     m_empty->setAlignment(Qt::AlignCenter);
-    m_empty->setText(tr("Export the work to Word, send it, and when it comes back with comments or tracked "
+    m_empty->setText(tr("Export the work to DOCX, send it, and when it comes back with comments or tracked "
                         "changes, read it here: each remark becomes an item to tick off, next to its place "
                         "in the chapter."));
     auto *buttons = new QHBoxLayout;

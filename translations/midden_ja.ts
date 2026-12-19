@@ -1022,13 +1022,13 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="601" />
-        <source>Export to &amp;Word (DOCX)</source>
-        <translation>&amp;Word (DOCX) に書き出す</translation>
+        <source>Export to DOC&amp;X</source>
+        <translation>DOCX に書き出す(&amp;X)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="605" />
-        <source>Export the whole wor&amp;k to Word (DOCX)…</source>
-        <translation>作品全体を Word (DOCX) に書き出す(&amp;K)…</translation>
+        <source>Export the whole wor&amp;k to DOCX…</source>
+        <translation>作品全体を DOCX に書き出す(&amp;K)…</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="610" />
@@ -1366,8 +1366,8 @@ Shift を押しながら結論から結論へドラッグすると関係を結�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to Word (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;はじめに&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;プロジェクトはフォルダーです。&lt;/b&gt;文章は text/、資料は sources/ にあり、すべて普通のファイルなのでコピーやバックアップが自由にできます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;書く&lt;/b&gt;のは中央のパネルです。Markdown：# 見出し、*斜体*。右のプレビューで仕上がりを確認できます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;資料を加える：&lt;/b&gt;プロジェクト → PDF 資料を取り込む（Ctrl+Shift+I）、または インタビュー → インタビューを追加（Ctrl+Shift+R）。書誌情報は bibliography.bib に入ります。プロジェクト → Zotero から引用（Ctrl+Shift+B）で Zotero ライブラリの本や論文を使えます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;断片に印を付ける：&lt;/b&gt;資料の語句を選んで Ctrl+K でコードを付け、Ctrl+L で結論の根拠にします。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用する：&lt;/b&gt;本文に [@キー, p. 12] と書きます。Ctrl+クリックでその頁の資料を開きます。Ctrl+Shift+L で結論や断片を挿入します。&lt;/li&gt;&lt;li&gt;&lt;b&gt;ノートをつなぐ：&lt;/b&gt;[[名前]] でノートを開くか作成します。「マップ」タブでノートのつながりが見えます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;版を残す：&lt;/b&gt;版 → 版の履歴を残す。その後 Ctrl+Alt+S で説明付きの版を保存します。&lt;/li&gt;&lt;li&gt;&lt;b&gt;書き出す：&lt;/b&gt;ファイル → Word (DOCX) に書き出す（Ctrl+E）。引用には頁番号が付き、参考文献が加わります。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;すべてのショートカット：ヘルプ → キーボードショートカット（Ctrl+/）。&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;はじめに&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;プロジェクトはフォルダーです。&lt;/b&gt;文章は text/、資料は sources/ にあり、すべて普通のファイルなのでコピーやバックアップが自由にできます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;書く&lt;/b&gt;のは中央のパネルです。Markdown：# 見出し、*斜体*。右のプレビューで仕上がりを確認できます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;資料を加える：&lt;/b&gt;プロジェクト → PDF 資料を取り込む（Ctrl+Shift+I）、または インタビュー → インタビューを追加（Ctrl+Shift+R）。書誌情報は bibliography.bib に入ります。プロジェクト → Zotero から引用（Ctrl+Shift+B）で Zotero ライブラリの本や論文を使えます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;断片に印を付ける：&lt;/b&gt;資料の語句を選んで Ctrl+K でコードを付け、Ctrl+L で結論の根拠にします。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用する：&lt;/b&gt;本文に [@キー, p. 12] と書きます。Ctrl+クリックでその頁の資料を開きます。Ctrl+Shift+L で結論や断片を挿入します。&lt;/li&gt;&lt;li&gt;&lt;b&gt;ノートをつなぐ：&lt;/b&gt;[[名前]] でノートを開くか作成します。「マップ」タブでノートのつながりが見えます。&lt;/li&gt;&lt;li&gt;&lt;b&gt;版を残す：&lt;/b&gt;版 → 版の履歴を残す。その後 Ctrl+Alt+S で説明付きの版を保存します。&lt;/li&gt;&lt;li&gt;&lt;b&gt;書き出す：&lt;/b&gt;ファイル → DOCX に書き出す（Ctrl+E）。引用には頁番号が付き、参考文献が加わります。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;すべてのショートカット：ヘルプ → キーボードショートカット（Ctrl+/）。&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -2000,8 +2000,8 @@ Ctrl+Shift+I で PDF 資料を取り込み、Ctrl+Shift+R でインタビュー�
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2708" />
-        <source>Word documents (*.docx)</source>
-        <translation>Word 文書 (*.docx)</translation>
+        <source>DOCX documents (*.docx)</source>
+        <translation>DOCX 文書 (*.docx)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="2719" />
@@ -2517,8 +2517,8 @@ Link notes with [[name]] or cite a source with [@key].</source>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="32" />
-        <source>Export the work to Word, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
-        <translation>作品を Word に書き出して送ってください。コメントや変更履歴付きで戻ってきたらここで読み込みます。指摘はそれぞれ章の該当箇所と並ぶチェック項目になります。</translation>
+        <source>Export the work to DOCX, send it, and when it comes back with comments or tracked changes, read it here: each remark becomes an item to tick off, next to its place in the chapter.</source>
+        <translation>作品を DOCX に書き出して送ってください。コメントや変更履歴付きで戻ってきたらここで読み込みます。指摘はそれぞれ章の該当箇所と並ぶチェック項目になります。</translation>
     </message>
     <message>
         <location filename="../src/review/RemarksPanel.cpp" line="77" />
