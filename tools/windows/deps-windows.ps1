@@ -2,6 +2,7 @@
 # Python + aqtinstall and Qt 6.8.3 msvc2022_64 are in place). Portable downloads only, no installers.
 #   -Step tools : MinGit, vcpkg + libgit2/md4c/libstemmer, Qt modules qtpdf + qtmultimedia
 #   -Step perl  : Strawberry Perl, portable, into C:\strawberry (needed by syntax-highlighting)
+#   -Step apps  : pandoc (shipped in bin\tools), LibreOffice, whisper.cpp + the base model (for testing)
 #   -Step kf6   : extra-cmake-modules + syntax-highlighting built into C:\kf6
 # SPDX-License-Identifier: MPL-2.0
 param([string]$Step = "tools", [string]$Log = "\\20.20.20.1\Out\midden\deps.log", [string]$Kf = "",
@@ -53,6 +54,54 @@ try {
       Expand-Archive "$dl\$($a.name)" C:\strawberry -Force
     }
     & C:\strawberry\perl\bin\perl.exe -v | Select-Object -First 2
+  }
+  if ($Step -eq "apps") {
+    $gh = { param($repo, $pattern)
+      $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest"
+      $rel.assets | Where-Object { $_.name -match $pattern } | Select-Object -First 1 }
+    # pandoc: shipped with MIDDEN (bin\tools), its licence beside the others.
+    if (-not (Test-Path "$dl\tools\pandoc.exe")) {
+      $a = & $gh "jgm/pandoc" 'windows-x86_64\.zip$'
+      "pandoc: $($a.name) $($a.size) bytes"
+      Invoke-WebRequest $a.browser_download_url -OutFile "$dl\$($a.name)"
+      Expand-Archive "$dl\$($a.name)" "$dl\pandoc-unpacked" -Force
+      New-Item -ItemType Directory -Force "$dl\tools", "$dl\pandoc-licence" | Out-Null
+      $exe = Get-ChildItem -Recurse "$dl\pandoc-unpacked" -Filter pandoc.exe | Select-Object -First 1
+      Copy-Item $exe.FullName "$dl\tools\pandoc.exe"
+      Get-ChildItem $exe.DirectoryName -Filter "COPY*" | Copy-Item -Destination "$dl\pandoc-licence"
+    }
+    & "$dl\tools\pandoc.exe" --version | Select-Object -First 1
+    # whisper.cpp (whisper-cli.exe) where MIDDEN looks for it.
+    if (-not (Test-Path "C:\Program Files\whisper.cpp\whisper-cli.exe")) {
+      # The tagged releases (v1.x) carry no files; the build releases (b1234) do.
+      $a = (Invoke-RestMethod "https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=10").assets |
+           Where-Object { $_.name -eq "whisper-bin-x64.zip" } | Select-Object -First 1
+      "whisper.cpp: $($a.name) $($a.size) bytes"
+      Invoke-WebRequest $a.browser_download_url -OutFile "$dl\$($a.name)"
+      Expand-Archive "$dl\$($a.name)" "$dl\whisper-unpacked" -Force
+      $cli = Get-ChildItem -Recurse "$dl\whisper-unpacked" -Filter whisper-cli.exe | Select-Object -First 1
+      New-Item -ItemType Directory -Force "C:\Program Files\whisper.cpp" | Out-Null
+      Copy-Item "$($cli.DirectoryName)\*" "C:\Program Files\whisper.cpp" -Recurse -Force
+    }
+    $models = "$env:APPDATA\midden\MIDDEN\models"
+    if (-not (Test-Path "$models\ggml-base.bin")) {
+      New-Item -ItemType Directory -Force $models | Out-Null
+      Invoke-WebRequest "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin" -OutFile "$models\ggml-base.bin"
+    }
+    "whisper model: $((Get-Item "$models\ggml-base.bin").Length) bytes"
+    # LibreOffice, installed silently (MPL; no licence dialog).
+    if (-not (Test-Path "C:\Program Files\LibreOffice\program\soffice.exe")) {
+      $idx = (Invoke-WebRequest https://download.documentfoundation.org/libreoffice/stable/ -UseBasicParsing).Content
+      $v = [regex]::Matches($idx, 'href="(\d+\.\d+\.\d+)/"') | ForEach-Object { $_.Groups[1].Value } |
+           Sort-Object { [version]$_ } | Select-Object -Last 1
+      $msi = "LibreOffice_${v}_Win_x86-64.msi"
+      "LibreOffice: $msi"
+      Invoke-WebRequest "https://download.documentfoundation.org/libreoffice/stable/$v/win/x86_64/$msi" -OutFile "$dl\$msi"
+      "LibreOffice msi: $((Get-Item "$dl\$msi").Length) bytes"
+      $p = Start-Process msiexec -ArgumentList "/i `"$dl\$msi`" /qn /norestart" -Wait -PassThru
+      "msiexec exit $($p.ExitCode)"
+    }
+    Test-Path "C:\Program Files\LibreOffice\program\soffice.exe"
   }
   if ($Step -eq "kf6") {
     $index = (Invoke-WebRequest https://download.kde.org/stable/frameworks/ -UseBasicParsing).Content

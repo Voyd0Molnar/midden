@@ -829,6 +829,28 @@ private slots:
         QCOMPARE(Remarks::locate(r, noteOnly).file, QStringLiteral("text/notatki/cytaty.md"));
     }
 
+    void wordsAroundALinkAreFound()
+    {
+        // The exported document has only the link's text: "nie obroni. dobra wola jako jedyne dobro".
+        const QString text = QStringLiteral("Zdrowy rozsądek sam jej nie obroni. [[w/dobra-wola|dobra wola jako jedyne dobro]] "
+                                            "i dalej [[03-obowiazek]] oraz koniec.");
+        const QList<Remarks::Chapter> chapters{{QStringLiteral("text/01.md"), text, false}};
+        ProjectData::Remark r;
+        r.kind = QStringLiteral("comment");
+        r.anchor = QStringLiteral("sam jej nie obroni. dobra wola jako jedyne dobro");
+        r.before = QStringLiteral("Zdrowy rozsądek ");
+        r.after = QStringLiteral(" i dalej 03-obowiazek oraz koniec.");
+        const Remarks::Place p = Remarks::locate(r, chapters);
+        QCOMPARE(p.file, QStringLiteral("text/01.md"));
+        QCOMPARE(text.mid(p.start, p.end - p.start), QStringLiteral("sam jej nie obroni. [[w/dobra-wola|dobra wola jako jedyne dobro"));
+        // A link without its own text reads as its target.
+        r.anchor = QStringLiteral("dalej 03-obowiazek oraz");
+        r.before = QStringLiteral("jedyne dobro i ");
+        r.after = QStringLiteral(" koniec.");
+        const Remarks::Place q = Remarks::locate(r, chapters);
+        QCOMPARE(text.mid(q.start, q.end - q.start), QStringLiteral("dalej [[03-obowiazek]] oraz"));
+    }
+
     void anotherFileUnderTheSameName()
     {
         QTemporaryDir dir;

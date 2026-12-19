@@ -167,6 +167,15 @@ if (WIN32 OR APPLE)
     install(SCRIPT ${midden_deploy})
 endif ()
 if (WIN32)
+    # Licences of everything in the folder, and tools MIDDEN runs shipped beside it
+    # (bin/tools/pandoc.exe: Tools::findExecutable looks there first).
+    install(FILES LICENSE packaging/windows/THIRD-PARTY-NOTICES.txt DESTINATION .)
+    install(DIRECTORY packaging/windows/licenses/ DESTINATION licenses)
+    install(FILES ${MICROTEX_DIR}/LICENSE DESTINATION licenses/microtex)
+    set(MIDDEN_BUNDLE_TOOLS "" CACHE PATH "A folder of programs to ship in bin/tools (pandoc.exe …)")
+    if (MIDDEN_BUNDLE_TOOLS)
+        install(DIRECTORY "${MIDDEN_BUNDLE_TOOLS}/" DESTINATION ${CMAKE_INSTALL_BINDIR}/tools)
+    endif ()
     # windeployqt copies Qt and its plugins, but not every Qt module MIDDEN links (Qt PDF
     # Widgets was missing) and nothing outside Qt (KF6, libgit2, md4c, tinyxml2): every DLL
     # the program needs, found by walking its imports through the folders they come from.

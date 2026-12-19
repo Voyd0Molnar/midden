@@ -4,11 +4,14 @@ rem Sources are copied to a local folder first: CMake and Ninja do not work from
 rem   MIDDEN_QT      Qt prefix        (default C:\Qt\6.8.3\msvc2022_64)
 rem   MIDDEN_VCPKG   vcpkg root       (default C:\vcpkg)
 rem   MIDDEN_KF6     KF6 prefix       (default C:\kf6: ECM + KSyntaxHighlighting)
+rem   MIDDEN_TOOLS   programs for bin\tools (default C:\midden-deps\tools when it has pandoc.exe)
 rem SPDX-License-Identifier: MPL-2.0
 setlocal
 if "%MIDDEN_QT%"=="" set "MIDDEN_QT=C:\Qt\6.8.3\msvc2022_64"
 if "%MIDDEN_VCPKG%"=="" set "MIDDEN_VCPKG=C:\vcpkg"
 if "%MIDDEN_KF6%"=="" set "MIDDEN_KF6=C:\kf6"
+rem Programs shipped in bin\tools (pandoc.exe from deps-windows.ps1 -Step apps), if there.
+if "%MIDDEN_TOOLS%"=="" if exist C:\midden-deps\tools\pandoc.exe set "MIDDEN_TOOLS=C:/midden-deps/tools"
 set "SRC=%LOCALAPPDATA%\midden-ci-src"
 set "BUILD=%LOCALAPPDATA%\midden-ci"
 set "STAGE=%LOCALAPPDATA%\midden-ci-dist"
@@ -24,10 +27,11 @@ rem Copied files keep the time they had on the share, which a clock that runs ah
 rem makes older than the last build: given the time of now, so that Ninja builds them again.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0touch-copied.ps1" -Log "%TEMP%\midden-copied.txt" -From "%~dp0..\.." -To "%SRC%"
 
-set "PATH=%MIDDEN_QT%\bin;%MIDDEN_KF6%\bin;%MIDDEN_VCPKG%\installed\x64-windows\bin;%PATH%"
+set "PATH=%MIDDEN_QT%\bin;%MIDDEN_KF6%\bin;C:\midden-deps\tools;%MIDDEN_VCPKG%\installed\x64-windows\bin;%PATH%"
 cmake -S "%SRC%" -B "%BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Release ^
   -DCMAKE_TOOLCHAIN_FILE="%MIDDEN_VCPKG%\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows ^
-  -DCMAKE_PREFIX_PATH="%MIDDEN_QT%;%MIDDEN_KF6%" -DCMAKE_INSTALL_PREFIX="%STAGE%" || exit /b 1
+  -DCMAKE_PREFIX_PATH="%MIDDEN_QT%;%MIDDEN_KF6%" -DCMAKE_INSTALL_PREFIX="%STAGE%" ^
+  -DMIDDEN_BUNDLE_TOOLS="%MIDDEN_TOOLS%" || exit /b 1
 cmake --build "%BUILD%" || exit /b 1
 set "QT_QPA_PLATFORM=offscreen"
 set "MIDDEN_MUTE=1"
@@ -38,6 +42,12 @@ set "TESTS=%ERRORLEVEL%"
 rem A folder that runs with no Qt on PATH: windeployqt through Qt's deploy script.
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
 cmake --install "%BUILD%" || exit /b 1
+rem Licences of the libraries vcpkg and the KF6 build brought, and pandoc's.
+mkdir "%STAGE%\licenses\vcpkg" "%STAGE%\licenses\kf6" "%STAGE%\licenses\pandoc" 2>nul
+for /d %%p in ("%MIDDEN_VCPKG%\installed\x64-windows\share\*") do if exist "%%p\copyright" copy /y "%%p\copyright" "%STAGE%\licenses\vcpkg\%%~nxp.txt" >nul
+"%MIDDEN_VCPKG%\vcpkg.exe" list --x-install-root="%MIDDEN_VCPKG%\installed" > "%STAGE%\licenses\vcpkg-versions.txt"
+for /d %%d in (C:\midden-deps\syntax-highlighting-* C:\midden-deps\extra-cmake-modules-*) do if exist "%%d\LICENSES" copy /y "%%d\LICENSES\*" "%STAGE%\licenses\kf6\" >nul
+if exist C:\midden-deps\pandoc-licence copy /y C:\midden-deps\pandoc-licence\* "%STAGE%\licenses\pandoc\" >nul
 rem The installed program on its own (no Qt, KF6 or vcpkg on PATH) draws its window: a missing
 rem DLL fails here instead of on a user's computer.
 set "PATH=%SystemRoot%\system32;%SystemRoot%;%SystemRoot%\System32\WindowsPowerShell\v1.0"

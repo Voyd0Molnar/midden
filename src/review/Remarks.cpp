@@ -2,6 +2,7 @@
 #include "review/Remarks.h"
 
 #include "Tools.h"
+#include "map/LinkGraph.h"
 
 #include <QFileInfo>
 #include <QHash>
@@ -157,6 +158,39 @@ Folded fold(const QString &s)
     return f;
 }
 
+// A chapter as the exported document reads it: of a [[target|label]] link only the label is
+// there (of [[target#heading]] the target), so a remark on words around a link still matches.
+// Positions stay those of the chapter text.
+Folded foldChapter(const QString &s)
+{
+    Folded all = fold(s);
+    const QList<Links::WikiLink> links = Links::wikiLinks(s);
+    if (links.isEmpty())
+        return all;
+    QList<bool> hidden(s.size(), false);
+    for (const Links::WikiLink &l : links) {
+        qsizetype keepFrom = l.start + 2, keepTo = l.start + 2 + l.target.size();
+        if (l.labelled) {
+            const qsizetype at = s.lastIndexOf(l.label, l.end - 2);
+            if (at > l.start && at + l.label.size() <= l.end - 2) {
+                keepFrom = at;
+                keepTo = at + l.label.size();
+            }
+        }
+        for (qsizetype i = l.start; i < l.end && i < s.size(); ++i)
+            hidden[i] = i < keepFrom || i >= keepTo;
+    }
+    Folded f;
+    f.text.reserve(all.text.size());
+    f.pos.reserve(all.pos.size());
+    for (qsizetype k = 0; k < all.pos.size(); ++k)
+        if (!hidden.at(all.pos.at(k))) {
+            f.text += all.text.at(k);
+            f.pos << all.pos.at(k);
+        }
+    return f;
+}
+
 // Widens [s, e) so that emphasis and code marks inside it are not left half open: "nie *zawsze"
 // becomes "nie *zawsze*", and marks wrapped right around it come along.
 void balanceMarks(const QString &text, int &s, int &e)
@@ -239,7 +273,7 @@ QList<ProjectData::Remark> readDocx(const QString &path, QString *error)
 Index::Index(const QList<Chapter> &chapters)
 {
     for (const Chapter &ch : chapters) {
-        Folded f = fold(ch.text);
+        Folded f = foldChapter(ch.text);
         m_chapters << Entry{ch, std::move(f.text), std::move(f.pos)};
     }
 }

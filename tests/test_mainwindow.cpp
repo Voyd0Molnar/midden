@@ -27,6 +27,8 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+#include "ZipTool.h"
 #include <QLineEdit>
 #include <QSettings>
 #include <QMenu>
@@ -167,10 +169,9 @@ private slots:
         const auto r = Exporter::run(first, QString::fromUtf8(src.readAll()), QStringLiteral("docx"),
                                      dir.filePath(QStringLiteral("export")), dir.filePath(QStringLiteral(".midden/latex")), o);
         QVERIFY2(r.ok, qPrintable(r.error));
-        QProcess unzip;
-        unzip.start(QStringLiteral("unzip"), {QStringLiteral("-p"), r.output, QStringLiteral("word/document.xml")});
-        QVERIFY(unzip.waitForFinished(30000));
-        const QString xml = QString::fromUtf8(unzip.readAllStandardOutput());
+        if (!ZipTool::available())
+            QSKIP("no unzip or bsdtar");
+        const QString xml = QString::fromUtf8(ZipTool::member(r.output, QStringLiteral("word/document.xml")));
         QVERIFY2(xml.contains(QStringLiteral("Kowalski 2019, 103")), "citation formatted by citeproc");
         QVERIFY2(xml.contains(QStringLiteral("Forma")), "bibliography appended");
     }

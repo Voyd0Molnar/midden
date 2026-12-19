@@ -496,7 +496,7 @@ private slots:
         const SearchPanel::Result r = panel->results().first();
         emit panel->quoteRequested(r.chunk, r.start, r.end);
         QVERIFY2(w.editor()->toPlainText().contains(QStringLiteral("[@ksiazka, ")), qPrintable(w.editor()->toPlainText()));
-        QVERIFY(w.editor()->toPlainText().contains(QStringLiteral("12]")));
+        QVERIFY2(w.editor()->toPlainText().contains(QStringLiteral("12]")), qPrintable(w.editor()->toPlainText().right(300)));
         QCOMPARE(data->fragments(QStringLiteral("ksiazka")).size(), 1);
         QCOMPARE(data->fragments(QStringLiteral("ksiazka")).first().page, 12);
 

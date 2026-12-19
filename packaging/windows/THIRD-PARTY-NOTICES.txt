@@ -1,0 +1,41 @@
+MIDDEN for Windows - third-party software
+=========================================
+
+MIDDEN itself is under the Mozilla Public License 2.0 (LICENSE). This folder also
+contains the programs and libraries below, each under its own licence. Licence
+texts are in licenses\; the exact versions of the vcpkg libraries are listed in
+licenses\vcpkg-versions.txt.
+
+Qt 6.8.3 (Core, Gui, Widgets, Pdf, PdfWidgets, Sql, Multimedia, Network, Svg, plugins)
+  Licence: GNU LGPL 3.0 (licenses\LGPL-3.0-only.txt), used as unmodified DLLs that can
+  be replaced.  Source: https://download.qt.io/archive/qt/6.8/6.8.3/single/
+
+FFmpeg 7.1 (avcodec, avformat, avutil, swresample, swscale; part of Qt Multimedia)
+  Licence: GNU LGPL 2.1 or later (licenses\LGPL-2.1-or-later.txt).
+  Source: https://ffmpeg.org/releases/  (build: https://code.qt.io/cgit/qt/qtmultimedia.git)
+
+KDE Frameworks: KSyntaxHighlighting 6.16 (MIT; some syntax definitions under the other
+  licences in licenses\kf6\) and Extra CMake Modules (BSD-3-Clause, build only).  Source: https://download.kde.org/stable/frameworks/6.16/
+
+libgit2  - GPL 2.0 with a linking exception (licenses\vcpkg\libgit2.txt)
+           Source: https://github.com/libgit2/libgit2
+md4c     - MIT (licenses\vcpkg\md4c.txt)             https://github.com/mity/md4c
+tinyxml2 - zlib licence (licenses\vcpkg\tinyxml2.txt) https://github.com/leethomason/tinyxml2
+Snowball / libstemmer - BSD-3-Clause (licenses\vcpkg\libstemmer.txt) https://snowballstem.org
+zlib     - zlib licence (licenses\vcpkg\zlib.txt)     https://zlib.net
+PCRE     - BSD (licenses\vcpkg\pcre.txt)              https://www.pcre.org
+http-parser - MIT (licenses\vcpkg\http-parser.txt)  https://github.com/nodejs/http-parser
+
+MicroTeX (math rendering) - MIT (licenses\microtex\LICENSE), with its fonts under their
+  own licences (microtex-res\fonts\licences\, microtex-res\cyrillic, microtex-res\greek).  Source: https://github.com/NanoMichael/MicroTeX
+
+pandoc (bin\tools\pandoc.exe, a separate program MIDDEN runs for export and import)
+  Licence: GNU GPL 2.0 or later (licenses\GPL-2.0-only.txt; pandoc's own notice in
+  licenses\pandoc\).  Source of this exact version: https://github.com/jgm/pandoc/releases
+  (the version is printed by "bin\tools\pandoc.exe --version").
+
+Microsoft Visual C++ runtime (vcruntime140*.dll, msvcp140*.dll, concrt140.dll)
+  Distributed under the Visual Studio redistributable licence.
+
+Anyone who received this program may ask for the source of the GPL and LGPL parts
+above for three years from the release; the links above are where it is published.

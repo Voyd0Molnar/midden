@@ -11,22 +11,11 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "ZipTool.h"
+
 namespace {
-// Lists or reads members of a zip (DOCX and ODT are zip files) with bsdtar/unzip.
-QByteArray zipMember(const QString &zip, const QString &member)
-{
-    QProcess p;
-    p.start(QStringLiteral("unzip"), {QStringLiteral("-p"), zip, member});
-    p.waitForFinished(30000);
-    return p.readAllStandardOutput();
-}
-QString zipList(const QString &zip)
-{
-    QProcess p;
-    p.start(QStringLiteral("unzip"), {QStringLiteral("-Z1"), zip});
-    p.waitForFinished(30000);
-    return QString::fromUtf8(p.readAllStandardOutput());
-}
+QByteArray zipMember(const QString &zip, const QString &member) { return ZipTool::member(zip, member); }
+QString zipList(const QString &zip) { return ZipTool::list(zip); }
 const char *kDoc = "# Rozdział\n\nTekst z wzorem $p \\to q$ i zażółć.\n\n$$\\frac{a}{b}$$\n\n"
                    "```latex\n\\[ \\int_0^1 x\\,dx \\]\n```\n";
 } // namespace
@@ -63,8 +52,8 @@ private slots:
         QFETCH(QString, format);
         if (Tools::pandoc().isEmpty())
             QSKIP("pandoc not installed");
-        if (QStandardPaths::findExecutable(QStringLiteral("unzip")).isEmpty())
-            QSKIP("unzip not installed");
+        if (!ZipTool::available())
+            QSKIP("no unzip or bsdtar");
         const bool tex = !LatexBlocks::engine().isEmpty();
         QTemporaryDir dir;
         const QString src = dir.filePath(QStringLiteral("text/chapter.md"));
@@ -110,8 +99,8 @@ private slots:
 
         if (Tools::pandoc().isEmpty())
             QSKIP("pandoc not installed");
-        if (QStandardPaths::findExecutable(QStringLiteral("unzip")).isEmpty())
-            QSKIP("unzip not installed");
+        if (!ZipTool::available())
+            QSKIP("no unzip or bsdtar");
         QTemporaryDir dir;
         QDir().mkpath(dir.filePath(QStringLiteral("text")));
         const auto r = Exporter::run(dir.filePath(QStringLiteral("text/Praca.md")), docx, QStringLiteral("docx"),
