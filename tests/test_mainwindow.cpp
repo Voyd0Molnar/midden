@@ -15,6 +15,7 @@
 #include "map/MapView.h"
 #include "Tools.h"
 
+#include <QDirIterator>
 #include <QPainter>
 #include <QPdfWriter>
 #include <QProcess>
@@ -234,60 +235,68 @@ private slots:
             f.write("Kot i kot. KOT na końcu.\n");
         }
         QSettings().remove(QStringLiteral("project/recent"));
-        MainWindow w;
-        QVERIFY(w.openProject(root, root + QStringLiteral("/text/draft.md")));
-        QCOMPARE(MainWindow::recentProjects(), QStringList{QFileInfo(root).absoluteFilePath()});
         {
-            QFile f(root + QStringLiteral("/text/drugi.md"));
-            QVERIFY(f.open(QIODevice::WriteOnly));
-            f.write("Drugi.\n");
+            MainWindow w;
+            QVERIFY(w.openProject(root, root + QStringLiteral("/text/draft.md")));
+            QCOMPARE(MainWindow::recentProjects(), QStringList{QFileInfo(root).absoluteFilePath()});
+            {
+                QFile f(root + QStringLiteral("/text/drugi.md"));
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write("Drugi.\n");
+            }
+            // --file may name the text from the project folder or from text/.
+            QVERIFY(w.openProject(root, QStringLiteral("text/drugi.md")));
+            QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/drugi.md"));
+            QVERIFY(w.openProject(root, QStringLiteral("draft.md")));
+            QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/draft.md"));
+
+            FindBar *bar = w.findBar();
+            bar->showReplace();
+            bar->findEdit()->setText(QStringLiteral("kot"));
+            QVERIFY(bar->findNext());
+            QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("Kot"));
+            QVERIFY(bar->findNext());
+            QVERIFY(bar->findNext());
+            QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("KOT"));
+            QVERIFY(bar->findNext()); // wraps to the start
+            QCOMPARE(w.editor()->textCursor().selectionStart(), 0);
+            bar->replaceEdit()->setText(QStringLiteral("pies"));
+            QCOMPARE(bar->replaceAll(), 3);
+            QCOMPARE(w.editor()->toPlainText(), QStringLiteral("pies i pies. pies na końcu.\n"));
+            w.editor()->undo(); // one step for all of them
+            QCOMPARE(w.editor()->toPlainText(), QStringLiteral("Kot i kot. KOT na końcu.\n"));
+            bar->findEdit()->setText(QStringLiteral("żaba"));
+            QVERIFY(!bar->findNext());
+
+            // A file in private/ shows no preview.
+            QDir().mkpath(root + QStringLiteral("/private"));
+            {
+                QFile f(root + QStringLiteral("/private/pseudonyms.txt"));
+                QVERIFY(f.open(QIODevice::WriteOnly));
+                f.write("Jan Kowalski = Piotr\n");
+            }
+            QVERIFY(w.openFile(root + QStringLiteral("/private/pseudonyms.txt")));
+            QVERIFY(!w.preview()->toPlainText().contains(QStringLiteral("Kowalski")));
+
+            // In a narrow window the text keeps most of the room.
+            w.resize(1024, 640);
+            w.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&w));
+            QTest::qWait(50);
+            const QList<int> sizes = w.findChild<QSplitter *>()->sizes();
+            QVERIFY2(sizes.at(1) >= sizes.at(0) && sizes.at(1) >= sizes.at(2),
+                     qPrintable(QStringLiteral("%1 %2 %3").arg(sizes.at(0)).arg(sizes.at(1)).arg(sizes.at(2))));
+            w.close();
         }
-        // --file may name the text from the project folder or from text/.
-        QVERIFY(w.openProject(root, QStringLiteral("text/drugi.md")));
-        QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/drugi.md"));
-        QVERIFY(w.openProject(root, QStringLiteral("draft.md")));
-        QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/draft.md"));
-
-        FindBar *bar = w.findBar();
-        bar->showReplace();
-        bar->findEdit()->setText(QStringLiteral("kot"));
-        QVERIFY(bar->findNext());
-        QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("Kot"));
-        QVERIFY(bar->findNext());
-        QVERIFY(bar->findNext());
-        QCOMPARE(w.editor()->textCursor().selectedText(), QStringLiteral("KOT"));
-        QVERIFY(bar->findNext()); // wraps to the start
-        QCOMPARE(w.editor()->textCursor().selectionStart(), 0);
-        bar->replaceEdit()->setText(QStringLiteral("pies"));
-        QCOMPARE(bar->replaceAll(), 3);
-        QCOMPARE(w.editor()->toPlainText(), QStringLiteral("pies i pies. pies na końcu.\n"));
-        w.editor()->undo(); // one step for all of them
-        QCOMPARE(w.editor()->toPlainText(), QStringLiteral("Kot i kot. KOT na końcu.\n"));
-        bar->findEdit()->setText(QStringLiteral("żaba"));
-        QVERIFY(!bar->findNext());
-
-        // A file in private/ shows no preview.
-        QDir().mkpath(root + QStringLiteral("/private"));
-        {
-            QFile f(root + QStringLiteral("/private/pseudonyms.txt"));
-            QVERIFY(f.open(QIODevice::WriteOnly));
-            f.write("Jan Kowalski = Piotr\n");
-        }
-        QVERIFY(w.openFile(root + QStringLiteral("/private/pseudonyms.txt")));
-        QVERIFY(!w.preview()->toPlainText().contains(QStringLiteral("Kowalski")));
-
-        // In a narrow window the text keeps most of the room.
-        w.resize(1024, 640);
-        w.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&w));
-        QTest::qWait(50);
-        const QList<int> sizes = w.findChild<QSplitter *>()->sizes();
-        QVERIFY2(sizes.at(1) >= sizes.at(0) && sizes.at(1) >= sizes.at(2),
-                 qPrintable(QStringLiteral("%1 %2 %3").arg(sizes.at(0)).arg(sizes.at(1)).arg(sizes.at(2))));
-
-        // A project that is gone drops out of the list.
-        w.close();
-        QVERIFY(QDir(root).removeRecursively());
+        // A project that is gone drops out of the list. (The window is gone first: Windows
+        // does not delete a folder that is watched.)
+        // A virus scanner may hold a new file for a moment: a few tries, then what is left.
+        for (int i = 0; i < 30 && !QDir(root).removeRecursively(); ++i)
+            QTest::qWait(100);
+        QStringList left;
+        for (QDirIterator it(root, QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories); it.hasNext();)
+            left << it.next();
+        QVERIFY2(!QFileInfo::exists(root), qPrintable(left.join(u' ')));
         QVERIFY(MainWindow::recentProjects().isEmpty());
     }
 

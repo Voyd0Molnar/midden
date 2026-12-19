@@ -23,9 +23,18 @@ if (NOT MSVC)
     target_compile_options(microtex PRIVATE -w)
 endif ()
 
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(TINYXML2 REQUIRED IMPORTED_TARGET tinyxml2)
-target_link_libraries(microtex PRIVATE PkgConfig::TINYXML2 Qt6::Gui)
+# pkg-config on Linux and the BSDs; vcpkg's CMake package on Windows.
+find_package(PkgConfig QUIET)
+if (PkgConfig_FOUND)
+    pkg_check_modules(TINYXML2 QUIET IMPORTED_TARGET tinyxml2)
+endif ()
+if (TINYXML2_FOUND)
+    target_link_libraries(microtex PRIVATE PkgConfig::TINYXML2)
+else ()
+    find_package(tinyxml2 CONFIG REQUIRED)
+    target_link_libraries(microtex PRIVATE tinyxml2::tinyxml2)
+endif ()
+target_link_libraries(microtex PRIVATE Qt6::Gui)
 
 # Fonts and symbol tables MicroTeX loads at runtime.
 set(MICROTEX_RES_DIR ${CMAKE_BINARY_DIR}/microtex-res)

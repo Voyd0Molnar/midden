@@ -13,11 +13,32 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf PdfWidgets Sql Con
 find_package(KF6SyntaxHighlighting REQUIRED)
 find_package(md4c REQUIRED)
 # Snowball stemmers (BSD): word endings for search, Polish included.
-find_path(STEMMER_INCLUDE_DIR libstemmer.h REQUIRED)
-find_library(STEMMER_LIBRARY stemmer REQUIRED)
+find_path(STEMMER_INCLUDE_DIR libstemmer.h PATH_SUFFIXES libstemmer REQUIRED)
+find_library(STEMMER_LIBRARY NAMES stemmer libstemmer REQUIRED)
 # Version history: a plain local git repository, without the git program (GPL-2.0 with linking exception).
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBGIT2 REQUIRED IMPORTED_TARGET libgit2)
+# pkg-config on Linux and the BSDs; vcpkg's CMake package on Windows.
+find_package(PkgConfig QUIET)
+if (PkgConfig_FOUND)
+    pkg_check_modules(LIBGIT2 QUIET IMPORTED_TARGET libgit2)
+endif ()
+if (LIBGIT2_FOUND)
+    set(MIDDEN_LIBGIT2 PkgConfig::LIBGIT2)
+else ()
+    find_package(unofficial-libgit2 CONFIG QUIET)
+    find_package(libgit2 CONFIG QUIET)
+    if (TARGET unofficial::libgit2::libgit2)
+        set(MIDDEN_LIBGIT2 unofficial::libgit2::libgit2)
+    elseif (TARGET libgit2::libgit2package)
+        set(MIDDEN_LIBGIT2 libgit2::libgit2package)
+    else ()
+        find_path(LIBGIT2_INCLUDE git2.h REQUIRED)
+        find_library(LIBGIT2_LIB NAMES git2 libgit2 REQUIRED)
+        add_library(midden_libgit2 INTERFACE)
+        target_include_directories(midden_libgit2 INTERFACE ${LIBGIT2_INCLUDE})
+        target_link_libraries(midden_libgit2 INTERFACE ${LIBGIT2_LIB})
+        set(MIDDEN_LIBGIT2 midden_libgit2)
+    endif ()
+endif ()
 
 include(cmake/MicroTeX.cmake)
 
@@ -82,7 +103,7 @@ target_include_directories(midden_core PUBLIC src)
 target_link_libraries(midden_core PUBLIC
     Qt6::Widgets Qt6::Pdf Qt6::PdfWidgets Qt6::Sql Qt6::Concurrent Qt6::Multimedia Qt6::Network
     KF6::SyntaxHighlighting md4c::md4c-html
-    microtex midden_vimode ${STEMMER_LIBRARY} PkgConfig::LIBGIT2)
+    microtex midden_vimode ${STEMMER_LIBRARY} ${MIDDEN_LIBGIT2})
 target_include_directories(midden_core PRIVATE ${STEMMER_INCLUDE_DIR})
 add_dependencies(midden_core microtex_res)
 
@@ -130,7 +151,8 @@ if (APPLE)
     install(TARGETS midden BUNDLE DESTINATION .)
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION MIDDEN.app/Contents/Resources/microtex-res)
 elseif (WIN32)
-    install(TARGETS midden RUNTIME DESTINATION .)
+    # bin/ beside Qt's DLLs (where Qt's deploy script puts them, with plugins/ next to bin/).
+    install(TARGETS midden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION microtex-res)
 else ()
     install(TARGETS midden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -143,4 +165,41 @@ endif ()
 if (WIN32 OR APPLE)
     qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${midden_deploy})
+endif ()
+if (WIN32)
+    # windeployqt copies Qt and its plugins, but not every Qt module MIDDEN links (Qt PDF
+    # Widgets was missing) and nothing outside Qt (KF6, libgit2, md4c, tinyxml2): every DLL
+    # the program needs, found by walking its imports through the folders they come from.
+    # The Visual C++ runtime beside the program, for computers without the redistributable
+    # (a Store package gets it from the VCLibs framework instead).
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+    include(InstallRequiredSystemLibraries)
+    file(TO_CMAKE_PATH "$ENV{SystemRoot}/System32" MIDDEN_SYSTEM32)
+    set(MIDDEN_DLL_DIRS "$<TARGET_FILE_DIR:Qt6::Core>" "$<TARGET_FILE_DIR:KF6::SyntaxHighlighting>" "${MIDDEN_SYSTEM32}")
+    if (DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+        list(APPEND MIDDEN_DLL_DIRS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
+    endif ()
+    install(CODE "
+        file(GET_RUNTIME_DEPENDENCIES
+            EXECUTABLES \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/$<TARGET_FILE_NAME:midden>\"
+            RESOLVED_DEPENDENCIES_VAR midden_deps
+            UNRESOLVED_DEPENDENCIES_VAR midden_missing
+            CONFLICTING_DEPENDENCIES_PREFIX midden_conflict
+            DIRECTORIES ${MIDDEN_DLL_DIRS}
+            PRE_EXCLUDE_REGEXES [[api-ms-.*]] [[ext-ms-.*]]
+            POST_EXCLUDE_REGEXES [[.*[/\\\\][Ss]ystem32[/\\\\].*]] [[.*[/\\\\][Ww]in[Ss]x[Ss][/\\\\].*]])
+        # Found twice (one copy already beside the program, put there by windeployqt): kept.
+        foreach (dll IN LISTS midden_deps)
+            cmake_path(GET dll FILENAME name)
+            if (EXISTS \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/\${name}\")
+                list(REMOVE_ITEM midden_deps \"\${dll}\")
+            endif ()
+        endforeach ()
+        foreach (dll IN LISTS midden_deps)
+            file(INSTALL \"\${dll}\" DESTINATION \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}\")
+        endforeach ()
+        if (midden_missing)
+            message(WARNING \"DLLs not found: \${midden_missing}\")
+        endif ()
+    ")
 endif ()

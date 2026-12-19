@@ -238,6 +238,7 @@ private slots:
         const QStringList inserts = text.split(u'\n').filter(QStringLiteral("INSERT INTO"));
         QCOMPARE(inserts.size(), 3);
         QVERIFY(inserts.at(0).startsWith(QLatin1String("INSERT INTO settings")));
+        dump.close(); // Windows does not replace a file that is open
 
         // A foreign statement in the file is ignored, the rest is restored.
         QFile append(dir.filePath(QStringLiteral("project.sql")));
@@ -255,7 +256,13 @@ private slots:
             QFile backup(d.backupPath());
             QVERIFY(backup.open(QIODevice::ReadOnly));
             QVERIFY(backup.readAll().contains("DROP TABLE sources;"));
-            QVERIFY(QFile::remove(d.backupPath()));
+        }
+        // Closed first: Windows keeps open files. A virus scanner may hold a new file for a moment.
+        {
+            QFile backup(d.backupPath());
+            for (int i = 0; i < 30 && !backup.remove(); ++i)
+                QTest::qWait(100);
+            QVERIFY2(!backup.exists(), qPrintable(backup.errorString()));
         }
         const auto frags = d.fragments(QStringLiteral("kowalski2019"));
         QCOMPARE(frags.size(), 1);
