@@ -73,6 +73,9 @@ public:
     // Lists every menu command with its shortcut (Help).
     void showShortcuts();
     void showFirstSteps();
+    // Copies the example project into Documents/MIDDEN (once) and opens it. Returns false
+    // when it is not installed or could not be copied (with a message to the user).
+    bool openExampleProject();
     // Version history (stage 6). Null without an open project.
     History *history() const { return m_history.get(); }
     // Turns the project's version history on or off.

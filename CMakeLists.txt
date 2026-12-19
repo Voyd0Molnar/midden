@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MIDDEN_BUILD_TESTS "Build the unit tests" ON)
-option(MIDDEN_PACKAGING_TOOLS "Build the MSIX pictures tool (not installed)" OFF)
+option(MIDDEN_PACKAGING_TOOLS "Build the MSIX pictures tool and the example builder (not installed)" OFF)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf PdfWidgets Sql Concurrent Multimedia Network LinguistTools)
 find_package(KF6SyntaxHighlighting REQUIRED)
@@ -136,6 +136,10 @@ if (MIDDEN_PACKAGING_TOOLS)
     # The MSIX package's pictures from the one square icon (tools/windows/msix-windows.ps1).
     qt_add_executable(midden-msix-assets tools/windows/msix-assets/main.cpp)
     target_link_libraries(midden-msix-assets PRIVATE Qt6::Gui)
+    # The example projects in examples/ from tools/example-builder/<language>/.
+    qt_add_executable(midden-example-builder tools/example-builder/main.cpp)
+    target_link_libraries(midden-example-builder PRIVATE midden_core)
+    target_include_directories(midden-example-builder PRIVATE src)
 endif ()
 
 if (MIDDEN_BUILD_TESTS)
@@ -154,16 +158,23 @@ endif ()
 # and AppStream data. On Windows and macOS Qt's deploy script copies the Qt libraries
 # and plugins next to the program (windeployqt / macdeployqt).
 include(GNUInstallDirs)
+# The example projects, one per interface language (Tools::exampleFor), built by
+# tools/example-builder; Kant was made before the builder existed.
+set(MIDDEN_EXAMPLES examples/Mill-example examples/Kant-przyklad examples/Solovyov-primer
+    examples/Kierkegaard-eksempel examples/Mengzi-shili examples/Nishida-rei)
 if (APPLE)
     install(TARGETS midden BUNDLE DESTINATION .)
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION MIDDEN.app/Contents/Resources/microtex-res)
+    install(DIRECTORY ${MIDDEN_EXAMPLES} DESTINATION MIDDEN.app/Contents/Resources/examples PATTERN ".midden" EXCLUDE PATTERN "private" EXCLUDE PATTERN "export" EXCLUDE)
 elseif (WIN32)
     # bin/ beside Qt's DLLs (where Qt's deploy script puts them, with plugins/ next to bin/).
     install(TARGETS midden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION microtex-res)
+    install(DIRECTORY ${MIDDEN_EXAMPLES} DESTINATION examples PATTERN ".midden" EXCLUDE PATTERN "private" EXCLUDE PATTERN "export" EXCLUDE)
 else ()
     install(TARGETS midden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION ${CMAKE_INSTALL_DATADIR}/midden/microtex-res)
+    install(DIRECTORY ${MIDDEN_EXAMPLES} DESTINATION ${CMAKE_INSTALL_DATADIR}/midden/examples PATTERN ".midden" EXCLUDE PATTERN "private" EXCLUDE PATTERN "export" EXCLUDE)
     install(FILES packaging/linux/${MIDDEN_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES packaging/linux/${MIDDEN_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
     install(FILES resources/icons/midden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps

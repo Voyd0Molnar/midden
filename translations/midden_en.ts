@@ -911,6 +911,22 @@ Shift+drag from one conclusion to another to relate them.</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Try the example project</source>
+        <translation>Try the example project</translation>
+    </message>
+    <message>
+        <source>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</source>
+        <translation>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</translation>
+    </message>
+    <message>
+        <source>Open the &amp;example project</source>
+        <translation>Open the &amp;example project</translation>
+    </message>
+    <message>
+        <source>Example project</source>
+        <translation>Example project</translation>
+    </message>
+    <message>
         <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Files</source>
         <translation>Files</translation>
@@ -3296,6 +3312,17 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</transl
         <location filename="../src/sources/ZoteroDialog.cpp" line="71" />
         <source>%n item(s)</source>
         <translation><numerusform>%n item(s)</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>%1 is there already and is not the example project.</source>
+        <translation>%1 is there already and is not the example project.</translation>
+    </message>
+    <message>
+        <source>Could not copy %1.</source>
+        <translation>Could not copy %1.</translation>
     </message>
 </context>
 </TS>

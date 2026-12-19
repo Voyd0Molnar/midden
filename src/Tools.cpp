@@ -3,6 +3,10 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
+#include <QHash>
+#include <QLocale>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QStandardPaths>
 
@@ -63,6 +67,68 @@ QString microtexResources()
         if (QFileInfo::exists(c + QStringLiteral("/fonts")))
             return QDir(c).absolutePath();
     return {};
+}
+
+QStringList exampleNames()
+{
+    return {QStringLiteral("Mill-example"),   QStringLiteral("Kant-przyklad"), QStringLiteral("Solovyov-primer"),
+            QStringLiteral("Kierkegaard-eksempel"), QStringLiteral("Mengzi-shili"), QStringLiteral("Nishida-rei")};
+}
+
+QString exampleFor(const QString &language)
+{
+    // One example per interface language, its analysis written in that language.
+    static const QHash<QString, QString> byLanguage = {
+        {QStringLiteral("pl"), QStringLiteral("Kant-przyklad")},     {QStringLiteral("ru"), QStringLiteral("Solovyov-primer")},
+        {QStringLiteral("da"), QStringLiteral("Kierkegaard-eksempel")}, {QStringLiteral("zh"), QStringLiteral("Mengzi-shili")},
+        {QStringLiteral("ja"), QStringLiteral("Nishida-rei")},
+    };
+    return byLanguage.value(language.section(u'_', 0, 0).section(u'-', 0, 0), QStringLiteral("Mill-example"));
+}
+
+QString exampleProject(const QString &language)
+{
+    const QString app = QCoreApplication::applicationDirPath();
+    const QStringList roots = {
+        app + QStringLiteral("/examples"),
+        app + QStringLiteral("/../examples"),              // Windows: bin/../examples
+        app + QStringLiteral("/../share/midden/examples"), // Linux
+        app + QStringLiteral("/../Resources/examples"),    // macOS bundle
+    };
+    QStringList names = {exampleFor(language.isEmpty() ? QLocale().name() : language)};
+    names << exampleNames(); // any other when that one is missing
+    for (const QString &name : names)
+        for (const QString &root : roots)
+            if (QFileInfo::exists(root + u'/' + name + QStringLiteral("/project.sql")))
+                return QDir(root + u'/' + name).absolutePath();
+    return {};
+}
+
+QString copyExample(const QString &example, const QString &intoDir, QString *error)
+{
+    const QString to = QDir(intoDir).filePath(QFileInfo(example).fileName());
+    if (QFileInfo::exists(to + QStringLiteral("/project.sql")))
+        return to;
+    if (QFileInfo::exists(to)) {
+        if (error)
+            *error = QCoreApplication::translate("Tools", "%1 is there already and is not the example project.")
+                         .arg(QDir::toNativeSeparators(to));
+        return {};
+    }
+    QDirIterator it(example, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString file = it.next();
+        const QString target = to + u'/' + QDir(example).relativeFilePath(file);
+        QFile::remove(target);
+        if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(file, target)) {
+            if (error)
+                *error = QCoreApplication::translate("Tools", "Could not copy %1.").arg(QDir::toNativeSeparators(target));
+            return {};
+        }
+        // Read-only in the package's folder; the copy is the user's to change.
+        QFile::setPermissions(target, QFile::permissions(target) | QFileDevice::WriteOwner | QFileDevice::WriteUser);
+    }
+    return to;
 }
 
 } // namespace Tools

@@ -911,6 +911,22 @@ Shift+drag from one conclusion to another to relate them.</source>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Try the example project</source>
+        <translation>试用示例项目</translation>
+    </message>
+    <message>
+        <source>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</source>
+        <translation>一个关于哲学经典的小项目，包含来源、编码、结论和章节，复制到“文档/MIDDEN”中</translation>
+    </message>
+    <message>
+        <source>Open the &amp;example project</source>
+        <translation>打开示例项目(&amp;E)</translation>
+    </message>
+    <message>
+        <source>Example project</source>
+        <translation>示例项目</translation>
+    </message>
+    <message>
         <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Files</source>
         <translation>文件</translation>
@@ -3296,6 +3312,17 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</source
         <location filename="../src/sources/ZoteroDialog.cpp" line="71" />
         <source>%n item(s)</source>
         <translation><numerusform>%n 项</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>%1 is there already and is not the example project.</source>
+        <translation>%1 已存在，且不是示例项目。</translation>
+    </message>
+    <message>
+        <source>Could not copy %1.</source>
+        <translation>无法复制 %1。</translation>
     </message>
 </context>
 </TS>

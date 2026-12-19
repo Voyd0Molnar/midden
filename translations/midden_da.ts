@@ -911,6 +911,22 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Try the example project</source>
+        <translation>Prøv eksempelprojektet</translation>
+    </message>
+    <message>
+        <source>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</source>
+        <translation>Et kort projekt om en filosofisk klassiker med en kilde, koder, konklusioner og kapitler, kopieret til Dokumenter/MIDDEN</translation>
+    </message>
+    <message>
+        <source>Open the &amp;example project</source>
+        <translation>Åbn &amp;eksempelprojektet</translation>
+    </message>
+    <message>
+        <source>Example project</source>
+        <translation>Eksempelprojekt</translation>
+    </message>
+    <message>
         <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Files</source>
         <translation>Filer</translation>
@@ -3296,6 +3312,17 @@ Importér en PDF under fanen Kilder, eller Ctrl+klik på et citat i teksten.</tr
         <location filename="../src/sources/ZoteroDialog.cpp" line="71" />
         <source>%n item(s)</source>
         <translation><numerusform>%n post</numerusform><numerusform>%n poster</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>%1 is there already and is not the example project.</source>
+        <translation>%1 findes allerede og er ikke eksempelprojektet.</translation>
+    </message>
+    <message>
+        <source>Could not copy %1.</source>
+        <translation>Kunne ikke kopiere %1.</translation>
     </message>
 </context>
 </TS>

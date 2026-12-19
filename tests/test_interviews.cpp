@@ -217,6 +217,15 @@ private slots:
         // Two occurrences: the nearer one wins.
         const QString twice = QStringLiteral("tak tak\n") + QString(500, u'x') + QStringLiteral(" tak tak");
         QCOMPARE(Anchors::locate(twice, QStringLiteral("tak tak"), 500, false).first, int(twice.lastIndexOf(QStringLiteral("tak tak"))));
+        // Chinese and Japanese: a line break of the PDF inside a sentence is no space.
+        const QString zh = QStringLiteral("孟子曰：人性之善也，犹水之就\n下也。人无有不善。\nA line\nbreak.");
+        const auto z = Anchors::locate(zh, QStringLiteral("犹水之就下也。人无"), 0, false);
+        QCOMPARE(zh.mid(z.first, z.second - z.first), QStringLiteral("犹水之就\n下也。人无"));
+        QCOMPARE(Anchors::quoteOf(zh, z.first, z.second, false), QStringLiteral("犹水之就下也。人无"));
+        // A selection copied with the break as a space is found as well.
+        QCOMPARE(Anchors::locate(zh, QStringLiteral("犹水之就 下也"), 0, false).first, z.first);
+        // Between Latin words the break stays a space.
+        QCOMPARE(Anchors::quoteOf(zh, int(zh.indexOf(u'A')), int(zh.size()), false), QStringLiteral("A line break."));
     }
 
     void hourLongInterview()

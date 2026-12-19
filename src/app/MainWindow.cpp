@@ -64,6 +64,7 @@
 #include <QSettings>
 #include <QSplitter>
 #include <QStackedWidget>
+#include <QStandardPaths>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTreeView>
@@ -323,6 +324,15 @@ void MainWindow::buildUi()
     for (QPushButton *b : {newBtn, openBtn}) {
         b->setMinimumWidth(220);
         wl->addWidget(b, 0, Qt::AlignHCenter);
+    }
+    if (!Tools::exampleProject().isEmpty()) {
+        auto *exampleBtn = new QPushButton(tr("Try the example project"));
+        exampleBtn->setToolTip(tr("A short project on a classic of philosophy, with a source, codes, conclusions "
+                                  "and chapters, copied into Documents/MIDDEN"));
+        exampleBtn->setFlat(true);
+        exampleBtn->setMinimumWidth(220);
+        connect(exampleBtn, &QPushButton::clicked, this, &MainWindow::openExampleProject);
+        wl->addWidget(exampleBtn, 0, Qt::AlignHCenter);
     }
     // Projects opened lately, one click each.
     m_welcomeRecentBox = new QWidget;
@@ -787,6 +797,8 @@ void MainWindow::buildMenus()
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
     help->addAction(tr("&First steps"), this, &MainWindow::showFirstSteps);
+    if (!Tools::exampleProject().isEmpty())
+        help->addAction(tr("Open the &example project"), this, &MainWindow::openExampleProject);
     QAction *keys = help->addAction(tr("&Keyboard shortcuts"), this, &MainWindow::showShortcuts);
     keys->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Slash));
     help->addSeparator();
@@ -1078,6 +1090,22 @@ void MainWindow::newProject()
         return;
     }
     openProject(dir, first);
+}
+
+bool MainWindow::openExampleProject()
+{
+    const QString example = Tools::exampleProject();
+    if (example.isEmpty())
+        return false;
+    const QString into = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/MIDDEN");
+    QString error;
+    const QString copy = Tools::copyExample(example, into, &error);
+    if (copy.isEmpty()) {
+        QMessageBox::warning(this, tr("Example project"), error);
+        return false;
+    }
+    openProject(copy);
+    return true;
 }
 
 void MainWindow::chooseProject()

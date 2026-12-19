@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+#include "coding/Anchors.h"
 #include "project/ProjectData.h"
 #include "sources/Bibliography.h"
 #include "sources/Citations.h"
@@ -83,6 +84,61 @@ class TestSources : public QObject
 {
     Q_OBJECT
 private slots:
+    // --- the example project ------------------------------------------------
+    void exampleIsCopiedOnceAndKept()
+    {
+        const QString example = QStringLiteral(MIDDEN_TEST_DATA "/../../examples/Kant-przyklad");
+        QVERIFY(QFileInfo::exists(example + QStringLiteral("/project.sql")));
+        QTemporaryDir dir;
+        QString error;
+        const QString copy = Tools::copyExample(example, dir.filePath(QStringLiteral("MIDDEN")), &error);
+        QVERIFY2(!copy.isEmpty(), qPrintable(error));
+        QVERIFY(QFileInfo::exists(copy + QStringLiteral("/text/01-wprowadzenie.md")));
+        QVERIFY(QFileInfo::exists(copy + QStringLiteral("/sources/kant1785.pdf")));
+        QVERIFY(QFileInfo(copy + QStringLiteral("/text/01-wprowadzenie.md")).isWritable());
+        // The user's changes stay: a second time opens the same copy.
+        {
+            QFile f(copy + QStringLiteral("/text/01-wprowadzenie.md"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("moje zmiany");
+        }
+        QCOMPARE(Tools::copyExample(example, dir.filePath(QStringLiteral("MIDDEN")), &error), copy);
+        QFile f(copy + QStringLiteral("/text/01-wprowadzenie.md"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("moje zmiany"));
+        // A folder of the same name that is not the example is left alone.
+        QTemporaryDir other;
+        QVERIFY(QDir().mkpath(other.filePath(QStringLiteral("Kant-przyklad/cos"))));
+        QVERIFY(Tools::copyExample(example, other.path(), &error).isEmpty());
+        QVERIFY(!error.isEmpty());
+    }
+
+    void everyLanguageHasAnExampleThatStillFits()
+    {
+        QCOMPARE(Tools::exampleFor(QStringLiteral("pl_PL")), QStringLiteral("Kant-przyklad"));
+        QCOMPARE(Tools::exampleFor(QStringLiteral("zh_CN")), QStringLiteral("Mengzi-shili"));
+        QCOMPARE(Tools::exampleFor(QStringLiteral("ja")), QStringLiteral("Nishida-rei"));
+        QCOMPARE(Tools::exampleFor(QStringLiteral("de_DE")), QStringLiteral("Mill-example"));
+        for (const QString &name : Tools::exampleNames()) {
+            const QString root = QStringLiteral(MIDDEN_TEST_DATA "/../../examples/") + name;
+            ProjectData d;
+            QVERIFY2(d.open(root), qPrintable(name));
+            QVERIFY2(!d.sources().isEmpty() && !d.claims().isEmpty(), qPrintable(name));
+            for (const auto &src : d.sources()) {
+                QFile f(root + u'/' + src.textFile);
+                QVERIFY2(f.open(QIODevice::ReadOnly), qPrintable(src.textFile));
+                const QString text = QString::fromUtf8(f.readAll());
+                // Every coded passage is found where it was saved, on its page.
+                for (const auto &fr : d.fragments(src.key)) {
+                    const auto at = Anchors::locate(text, fr.quote, fr.start, false);
+                    QVERIFY2(at.first == fr.start && at.second == fr.end, qPrintable(name + u' ' + fr.quote));
+                    QCOMPARE(PdfImport::pageForOffset(text, fr.start), fr.page);
+                }
+            }
+            d.close();
+        }
+    }
+
     // --- the panel ----------------------------------------------------------
     void buttonsStackWhenThePanelIsNarrow()
     {

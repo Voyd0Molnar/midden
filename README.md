@@ -182,10 +182,24 @@ submodules out).
 
 ## Examples
 
-`examples/Kant-przyklad` is a small project to learn MIDDEN on: the first section of Kant's
-*Fundamental Principles of the Metaphysic of Morals* in T. K. Abbott's translation (1873, public
-domain, from Project Gutenberg), with codes, conclusions and a short analysis in Polish. Copy it
-somewhere and open it with *File → Open project…*.
+Six small projects to learn MIDDEN on, one per interface language, each a classic of philosophy
+(public domain) with codes, conclusions and a short analysis in that language. *Try the example
+project* on the welcome screen (or *Help → Open the example project*) copies the one for the
+interface language into Documents/MIDDEN and opens it.
+
+| folder | language | source |
+|---|---|---|
+| `examples/Mill-example` | English | J. S. Mill, *On Liberty* (1859), chapter II, opening part |
+| `examples/Kant-przyklad` | Polish | Kant, *Fundamental Principles of the Metaphysic of Morals*, first section, Abbott's translation (1873) |
+| `examples/Solovyov-primer` | Russian | V. Solovyov, *The Meaning of Love* (1892), first article |
+| `examples/Kierkegaard-eksempel` | Danish | Kierkegaard, *Either/Or* II (1843), the opening of "The Balance between the Aesthetic and the Ethical" |
+| `examples/Mengzi-shili` | Chinese | *Mencius*, Gaozi I, in simplified characters |
+| `examples/Nishida-rei` | Japanese | Nishida Kitarō, *An Inquiry into the Good* (1911), part III, chapters 9 and 10 |
+
+All but Kant are made by `tools/example-builder` (built with `-DMIDDEN_PACKAGING_TOOLS=ON`) from
+`tools/example-builder/<language>/`: the source text, `spec.json` with the codes, fragments and
+conclusions, and the chapters with placeholders. `midden-example-builder tools/example-builder/en
+<folder>` writes the project into the folder; the source is printed to PDF by LibreOffice.
 
 ## Themes
 

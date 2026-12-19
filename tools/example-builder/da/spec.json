@@ -1,0 +1,62 @@
+{
+  "folder": "Kierkegaard-eksempel",
+  "language": "da",
+  "key": "kierkegaard1843",
+  "locator": "s. ",
+  "quotes": ["»", "«"],
+  "source": "source.txt",
+  "bib": {"type": "book", "fields": {
+    "author": "Kierkegaard, Søren", "title": "Enten — Eller. Anden Deel",
+    "subtitle": "Ligevægten mellem det Æsthetiske og Ethiske i Personlighedens Udarbeidelse",
+    "year": "1843", "origdate": "1843", "date": "1878", "edition": "3",
+    "publisher": "C. A. Reitzels Forlag", "location": "Kjøbenhavn",
+    "langid": "danish", "note": "Begyndelsen. Tekst: Wikisource"}},
+  "codes": [
+    {"key": "valg", "name": "Valget", "desc": "Enten-Eller som afgørelse, valgets øjeblik"},
+    {"key": "aestetisk", "name": "Det æstetiske", "desc": "At leve i øjeblikket og mangfoldigheden uden at vælge"},
+    {"key": "etisk", "name": "Det etiske", "desc": "Det absolutte valg mellem godt og ondt"},
+    {"key": "personlighed", "name": "Personlighed", "desc": "At vinde sig selv, at modne sin personlighed"},
+    {"key": "maske", "name": "Maske og ironi", "desc": "A's skjul, tvetydighed og spot"}
+  ],
+  "fragments": [
+    {"key": "tilraaber", "quote": "Hvad jeg saa ofte har sagt Dig, det siger jeg endnu engang, eller rettere, det tilraaber jeg Dig: enten — eller", "codes": ["valg"]},
+    {"key": "besvaergelse", "quote": "De virke paa mig som en Besværgelses-Formular, og min Sjæl bliver i høi Grad alvorlig, stundom næsten rystet.", "codes": ["valg"]},
+    {"key": "prygl", "quote": "tager Du den op, faaer Du Prygl, tager Du den ikke op, faaer Du ogsaa Prygl, nu kan Du vælge.", "codes": ["maske", "aestetisk"]},
+    {"key": "fortryde", "quote": "gjør det eller gjør det ikke, Du vil fortryde begge Dele", "codes": ["maske", "aestetisk"]},
+    {"key": "maskerade", "quote": "Livet er en Maskerade, oplyser Du, og dette er Dig et uudtømmeligt Stof til Moro", "codes": ["maske"]},
+    {"key": "ingenting", "quote": "Du er nemlig Ingenting, og er bestandig blot i Forhold til Andre, og hvad Du er, er Du ved dette Forhold.", "codes": ["maske", "personlighed"]},
+    {"key": "midnat", "quote": "veed Du da ikke, at der kommer en Midnatstime, hvor Enhver skal demaskere sig", "codes": ["maske", "personlighed"]},
+    {"key": "legio", "quote": "at Dit Væsen opløste sig i en Mangfoldighed, at Du virkelig blev Flere", "codes": ["personlighed", "aestetisk"]},
+    {"key": "elske", "quote": "Den, der ikke kan aabenbare sig, kan ikke elske, og Den, der ikke kan elske, han er den Ulykkeligste af Alle.", "codes": ["personlighed", "maske"]},
+    {"key": "modne", "quote": "Det, det dog kommer an paa, ikke saa meget er at danne sin Aand, som at modne sin Personlighed.", "codes": ["personlighed"]},
+    {"key": "vinde", "quote": "kan vinde, hvad der er Hovedsagen i Livet, vinde Dig selv, erhverve Dig selv", "codes": ["personlighed", "valg"]},
+    {"key": "synker", "quote": "Valget selv er afgjørende for Personlighedens Indhold; ved Valget synker den ned i det Valgte, og naar den ikke vælger, henvisner den i Tæring.", "codes": ["valg", "personlighed"]},
+    {"key": "styrmand", "quote": "fordi Andre have valgt for ham, fordi han har tabt sig selv", "codes": ["valg", "personlighed"]},
+    {"key": "dunkle", "quote": "Personligheden er allerede, for man vælger, interesseret i Valget, og naar man udsætter Valget, saa vælger Personligheden ubevidst eller de dunkle Magter i den.", "codes": ["valg"]},
+    {"key": "intet-valg", "quote": "men et æsthetisk Valg er intet Valg.", "codes": ["aestetisk"]},
+    {"key": "mangfoldighed", "quote": "Det æsthetiske Valg er enten aldeles umiddelbart og forsaavidt intet Valg, eller det fortaber sig i Mangfoldigheden.", "codes": ["aestetisk"]},
+    {"key": "absolut", "quote": "Det eneste absolute Enten-Eller, der gives, er Valget mellem Godt og Ondt, men det er ogsaa absolut ethisk.", "codes": ["etisk", "valg"]},
+    {"key": "pathos", "quote": "det i at vælge ikke saa meget kommer an paa at vælge det Rigtige, som paa den Energi, den Alvor og Pathos, hvormed man vælger", "codes": ["valg", "etisk"]},
+    {"key": "lettere", "quote": "Det ethiske Valg er derfor i en vis Forstand langt lettere, langt simplere, men i en anden Forstand er det uendelig langt sværere.", "codes": ["etisk"]},
+    {"key": "luttret", "quote": "Idet nemlig Valget er foretaget med hele Personlighedens Inderlighed, er hans Væsen luttret", "codes": ["etisk", "personlighed"]}
+  ],
+  "claims": [
+    {"key": "valget-alvor", "text": "Enten-Eller er for B ikke en talemåde, men et alvorligt valg, der angår hele livet.", "evidence": ["tilraaber", "besvaergelse"]},
+    {"key": "a-spot", "text": "For A er Enten-Eller et vittigt ligegyldighedens udtryk: man fortryder begge dele.", "evidence": ["prygl", "fortryde", "maskerade"]},
+    {"key": "maske", "text": "Den, der altid skjuler sig, mister sig selv og evnen til at elske.", "evidence": ["ingenting", "midnat", "legio", "elske"]},
+    {"key": "for-sent", "text": "Den, der udsætter valget, vælges af andre eller af de dunkle magter i ham selv.", "evidence": ["synker", "styrmand", "dunkle"]},
+    {"key": "aestetisk-intet", "text": "Et æstetisk valg er intet valg: det er umiddelbart eller fortaber sig i mangfoldighed.", "evidence": ["intet-valg", "mangfoldighed"]},
+    {"key": "etisk-absolut", "text": "Det eneste absolutte Enten-Eller er valget mellem godt og ondt, og det er etisk.", "evidence": ["absolut", "lettere"]},
+    {"key": "energi", "text": "Det afgørende er ikke at vælge det rigtige, men energien og alvoren, hvormed man vælger.", "evidence": ["pathos", "luttret"]},
+    {"key": "vinde-sig-selv", "text": "Ved valget vinder mennesket sig selv: personligheden modnes.", "evidence": ["modne", "vinde", "luttret"]}
+  ],
+  "relations": [
+    ["a-spot", "valget-alvor", "contradicts"],
+    ["maske", "a-spot", "contradicts"],
+    ["for-sent", "valget-alvor", "supports"],
+    ["aestetisk-intet", "a-spot", "specifies"],
+    ["etisk-absolut", "energi", "premise"],
+    ["energi", "vinde-sig-selv", "premise"],
+    ["valget-alvor", "vinde-sig-selv", "supports"]
+  ]
+}

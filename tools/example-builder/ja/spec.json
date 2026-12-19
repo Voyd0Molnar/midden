@@ -1,0 +1,63 @@
+{
+  "folder": "Nishida-rei",
+  "language": "ja",
+  "key": "nishida1911",
+  "locator": "",
+  "citeGap": "",
+  "font": "IBM Plex Sans JP",
+  "quotes": ["「", "」"],
+  "source": "source.txt",
+  "bib": {"type": "book", "fields": {
+    "author": "西田, 幾多郎", "title": "善の研究", "year": "1911", "date": "1911",
+    "publisher": "弘道館", "location": "東京",
+    "langid": "japanese", "note": "第三編第九章・第十章。底本：青空文庫"}},
+  "codes": [
+    {"key": "katsudo", "name": "活動説", "desc": "善を意志の発展完成とみる立場"},
+    {"key": "kofuku", "name": "善と幸福", "desc": "快楽と幸福の区別、満足"},
+    {"key": "jiko", "name": "自己実現", "desc": "自己の発展完成、天性の発揮"},
+    {"key": "chowa", "name": "調和と中庸", "desc": "種々の活動の一致調和"},
+    {"key": "jinkaku", "name": "人格", "desc": "意識の統一力としての人格"}
+  ],
+  "fragments": [
+    {"key": "naimen", "quote": "善とはただ意識の内面的要求より説明すべき者であって外より説明すべき者でない。", "codes": ["katsudo"]},
+    {"key": "konponteki", "quote": "意志は抽象的理解の作用よりも根本的事実である。", "codes": ["katsudo"]},
+    {"key": "teigi", "quote": "そこで善とは我々の内面的要求即ち理想の実現換言すれば意志の発展完成であるということとなる。", "codes": ["katsudo", "jiko"]},
+    {"key": "aristoteles", "quote": "しかしこれに達するには快楽を求むるに由るにあらずして、完全なる活動に由るのである。", "codes": ["katsudo", "kofuku"]},
+    {"key": "yokuatsu", "quote": "徒らに要求を抑制するのはかえって善の本性に悖ったものである。", "codes": ["katsudo"]},
+    {"key": "zenkofuku", "quote": "善と幸福とは相衝突せぬばかりでなく、かえってアリストテレースのいったように善は幸福であるということができる。", "codes": ["kofuku"]},
+    {"key": "nite", "quote": "快楽と幸福とは似て非なる者である。", "codes": ["kofuku"]},
+    {"key": "koshi", "quote": "我々は場合に由りては苦痛の中にいてもなお幸福を保つことができるのである。", "codes": ["kofuku"]},
+    {"key": "jikojitsugen", "quote": "善とは自己の発展完成 self-realization であるということができる。", "codes": ["jiko"]},
+    {"key": "take", "quote": "竹は竹、松は松と各自その天賦を充分に発揮するように、人間が人間の天性自然を発揮するのが人間の善である。", "codes": ["jiko"]},
+    {"key": "bi", "quote": "善は即ち美である。", "codes": ["jiko"]},
+    {"key": "jitsuzai", "quote": "即ち自己の真実在と一致するのが最上の善ということになる。", "codes": ["jiko", "jinkaku"]},
+    {"key": "taitoku", "quote": "この場合における知るとはいわゆる体得の意味でなければならぬ。", "codes": ["jiko"]},
+    {"key": "zentai", "quote": "或一つの要求はただ全体との関係上において始めて善となることは明である。", "codes": ["chowa"]},
+    {"key": "ryoshin", "quote": "我々の良心とは調和統一の意識作用ということとなる。", "codes": ["chowa"]},
+    {"key": "taikei", "quote": "その調和または中庸ということは、数量的の意味ではなくして体系的秩序の意味でなければならぬ。", "codes": ["chowa"]},
+    {"key": "kannen", "quote": "つまり人間は肉体の上において生存しているのではなく、観念の上において生命を有して居るのである。", "codes": ["chowa", "jinkaku"]},
+    {"key": "risei", "quote": "何でも理に従うのが人間の善であるということになる。", "codes": ["chowa"]},
+    {"key": "keishiki", "quote": "抽象的に考えた単に理性というものは、かつて合理説を評した処に述べたように、何らの内容なき形式的関係を与うるにすぎないのである。", "codes": ["jinkaku"]},
+    {"key": "jinkaku", "quote": "善は斯の如き人格即ち統一力の維持発展にあるのである。", "codes": ["jinkaku"]},
+    {"key": "kant", "quote": "さらばとてカントのいったような全く経験的内容を離れ、各人に一般なる純理の作用という如き者でもない。", "codes": ["jinkaku"]},
+    {"key": "tensai", "quote": "恰も天才の神来の如く各人の内より直接に自発的に活動する無限の統一力である", "codes": ["jinkaku"]}
+  ],
+  "claims": [
+    {"key": "naimen", "text": "善は外からでなく、意識の内面的要求から説明されねばならない。", "evidence": ["naimen", "konponteki"]},
+    {"key": "teigi", "text": "善とは意志の発展完成、即ち理想の実現である。", "evidence": ["teigi", "aristoteles", "yokuatsu"]},
+    {"key": "kofuku", "text": "善は幸福と一致するが、快楽とは一致しない。", "evidence": ["zenkofuku", "nite", "koshi"]},
+    {"key": "jiko", "text": "善とは自己の発展完成であり、その点で美と実在とに近づく。", "evidence": ["jikojitsugen", "take", "bi", "jitsuzai", "taitoku"]},
+    {"key": "chowa", "text": "人間の善は諸活動の調和であるが、それは数量でなく体系的秩序である。", "evidence": ["zentai", "ryoshin", "taikei"]},
+    {"key": "risei", "text": "人間の善とは理性に従い、他の活動を統御することである。", "evidence": ["kannen", "risei"]},
+    {"key": "jinkaku", "text": "善とは人格、即ち意識の統一力の維持発展である。", "evidence": ["jinkaku", "keishiki", "kant", "tensai"]}
+  ],
+  "relations": [
+    ["naimen", "teigi", "premise"],
+    ["teigi", "kofuku", "supports"],
+    ["teigi", "jiko", "specifies"],
+    ["jiko", "chowa", "premise"],
+    ["chowa", "risei", "supports"],
+    ["jinkaku", "risei", "contradicts"],
+    ["chowa", "jinkaku", "premise"]
+  ]
+}

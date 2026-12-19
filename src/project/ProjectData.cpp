@@ -618,6 +618,12 @@ QString ProjectData::slugFor(const QString &text) const
             plain += special.value(c);
             continue;
         }
+        // Cyrillic, kana and Hangul keep their marks: й is not и, で is not て.
+        if ((c.unicode() >= 0x0400 && c.unicode() <= 0x04FF) || (c.unicode() >= 0x3040 && c.unicode() <= 0x30FF)
+            || (c.unicode() >= 0xAC00 && c.unicode() <= 0xD7AF)) {
+            plain += c;
+            continue;
+        }
         const QString d = QString(c).normalized(QString::NormalizationForm_KD);
         for (QChar k : d)
             if (k.category() != QChar::Mark_NonSpacing)

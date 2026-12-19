@@ -911,6 +911,22 @@ Shift+перетаскивание от одного вывода к друго�
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Try the example project</source>
+        <translation>Открыть пример проекта</translation>
+    </message>
+    <message>
+        <source>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</source>
+        <translation>Небольшой проект о классике философии: источник, коды, выводы и главы; копируется в Документы/MIDDEN</translation>
+    </message>
+    <message>
+        <source>Open the &amp;example project</source>
+        <translation>Открыть при&amp;мер проекта</translation>
+    </message>
+    <message>
+        <source>Example project</source>
+        <translation>Пример проекта</translation>
+    </message>
+    <message>
         <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Files</source>
         <translation>Файлы</translation>
@@ -3296,6 +3312,17 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</source
         <location filename="../src/sources/ZoteroDialog.cpp" line="71" />
         <source>%n item(s)</source>
         <translation><numerusform>%n запись</numerusform><numerusform>%n записи</numerusform><numerusform>%n записей</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>%1 is there already and is not the example project.</source>
+        <translation>%1 уже существует и не является примером проекта.</translation>
+    </message>
+    <message>
+        <source>Could not copy %1.</source>
+        <translation>Не удалось скопировать %1.</translation>
     </message>
 </context>
 </TS>

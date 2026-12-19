@@ -30,6 +30,9 @@ Przykładowe projekty (katalog przyklady/):
                            of the Metaphysic of Morals”, pierwszy rozdział
                            (przekład Abbotta, domena publiczna), kody, wnioski
                            i krótka analiza po polsku. Zacznij od tego.
+     Mill-example, Solovyov-primer, Kierkegaard-eksempel, Mengzi-shili,
+     Nishida-rei         — to samo dla pozostałych języków interfejsu:
+                           Mill, Sołowjow, Kierkegaard, Mencjusz, Nishida.
      inne katalogi       — projekty dołączone przez autora paczki.
 
    Najlepiej skopiuj je do siebie, np.:

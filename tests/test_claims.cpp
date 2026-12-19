@@ -32,6 +32,8 @@ private slots:
                  QStringLiteral("praca-w-fabryce-byla-zrodlem-dumy"));
         QCOMPARE(d.slugFor(QStringLiteral("Łódź — miasto włókniarek")), QStringLiteral("lodz-miasto-wlokniarek"));
         QCOMPARE(d.slugFor(QStringLiteral("Straße og ærø")), QStringLiteral("strasse-og-aero"));
+        QCOMPARE(d.slugFor(QStringLiteral("善は外からでなく、内面的要求から")), QStringLiteral("善は外からでなく-内面的要求から"));
+        QCOMPARE(d.slugFor(QStringLiteral("Смысл половой любви — не средство")), QStringLiteral("смысл-половой-любви-не-средство"));
         QCOMPARE(d.slugFor(QStringLiteral("……")), QStringLiteral("wniosek"));
         QVERIFY(d.slugFor(QString(80, u'a')).size() <= 48);
         // Unique in the project.

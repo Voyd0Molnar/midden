@@ -911,6 +911,22 @@ Shift+przeciągnij od jednego wniosku do drugiego, aby je powiązać.</translati
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Try the example project</source>
+        <translation>Wypróbuj projekt przykładowy</translation>
+    </message>
+    <message>
+        <source>A short project on a classic of philosophy, with a source, codes, conclusions and chapters, copied into Documents/MIDDEN</source>
+        <translation>Krótki projekt o klasyku filozofii: źródło, kody, wnioski i rozdziały, skopiowany do Dokumenty/MIDDEN</translation>
+    </message>
+    <message>
+        <source>Open the &amp;example project</source>
+        <translation>Otwórz projekt przykła&amp;dowy</translation>
+    </message>
+    <message>
+        <source>Example project</source>
+        <translation>Projekt przykładowy</translation>
+    </message>
+    <message>
         <location filename="../src/app/MainWindow.cpp" line="195" />
         <source>Files</source>
         <translation>Pliki</translation>
@@ -3300,6 +3316,17 @@ Zaimportuj PDF w zakładce Źródła albo kliknij cytat w tekście z wciśnięty
         <location filename="../src/sources/ZoteroDialog.cpp" line="71" />
         <source>%n item(s)</source>
         <translation><numerusform>%n pozycja</numerusform><numerusform>%n pozycje</numerusform><numerusform>%n pozycji</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>Tools</name>
+    <message>
+        <source>%1 is there already and is not the example project.</source>
+        <translation>%1 już istnieje i nie jest projektem przykładowym.</translation>
+    </message>
+    <message>
+        <source>Could not copy %1.</source>
+        <translation>Nie udało się skopiować %1.</translation>
     </message>
 </context>
 </TS>

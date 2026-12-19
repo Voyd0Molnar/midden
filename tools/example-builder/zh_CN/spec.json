@@ -1,0 +1,61 @@
+{
+  "folder": "Mengzi-shili",
+  "language": "zh_CN",
+  "key": "mengzi",
+  "locator": "",
+  "citeGap": "",
+  "font": "AR PL New Sung",
+  "quotes": ["“", "”"],
+  "source": "source.txt",
+  "bib": {"type": "book", "fields": {
+    "author": "孟子", "title": "孟子·告子上", "year": "战国",
+    "langid": "chinese", "note": "文本：维基文库（简体转换）"}},
+  "codes": [
+    {"key": "xingshan", "name": "性善", "desc": "人性本善，如水之就下"},
+    {"key": "gaozi", "name": "告子之说", "desc": "性无善无不善；仁内义外"},
+    {"key": "siduan", "name": "四端", "desc": "恻隐、羞恶、恭敬、是非之心"},
+    {"key": "yang", "name": "养与失", "desc": "存养本心，或放失其心"},
+    {"key": "dati", "name": "大体与小体", "desc": "心之官则思；耳目之官不思"}
+  ],
+  "fragments": [
+    {"key": "qiliu", "quote": "性，犹杞柳也；义，犹杯棬也。以人性为仁义，犹以杞柳为杯棬。", "codes": ["gaozi"]},
+    {"key": "qiangzei", "quote": "如将戕贼杞柳，而以为杯棬；则亦将戕贼人，以为仁义与？", "codes": ["xingshan"]},
+    {"key": "tuanshui", "quote": "人性之无分于善不善也，犹水之无分于东西也。", "codes": ["gaozi"]},
+    {"key": "jiuxia", "quote": "人性之善也，犹水之就下也。人无有不善，水无有不下。", "codes": ["xingshan"]},
+    {"key": "shi", "quote": "是岂水之性哉？其势则然也。人之可使为不善，其性亦犹是也。", "codes": ["xingshan", "yang"]},
+    {"key": "shise", "quote": "食、色，性也。仁，内也，非外也。义，外也，非内也。", "codes": ["gaozi"]},
+    {"key": "wuwubushan", "quote": "性无善无不善也。", "codes": ["gaozi"]},
+    {"key": "fei-cai", "quote": "乃若其情则可以为善矣，乃所谓善也。若夫为不善，非才之罪也。", "codes": ["xingshan"]},
+    {"key": "ceyin", "quote": "恻隐之心，人皆有之；羞恶之心，人皆有之；恭敬之心，人皆有之；是非之心，人皆有之。", "codes": ["siduan"]},
+    {"key": "guyou", "quote": "仁义礼智，非由外铄我也，我固有之也，弗思耳矣。", "codes": ["siduan", "xingshan"]},
+    {"key": "qiuze", "quote": "求则得之，舍则失之。", "codes": ["yang"]},
+    {"key": "tonglei", "quote": "圣人与我同类者。", "codes": ["xingshan"]},
+    {"key": "liyi", "quote": "故理义之悦我心，犹刍豢之悦我口。", "codes": ["xingshan", "siduan"]},
+    {"key": "niushan", "quote": "人见其濯濯也，以为未尝有材焉，此岂山之性也哉？", "codes": ["yang"]},
+    {"key": "deyang", "quote": "故苟得其养，无物不长；苟失其养，无物不消。", "codes": ["yang"]},
+    {"key": "shengyi", "quote": "生，亦我所欲也；义，亦我所欲也。二者不可得兼，舍生而取义者也。", "codes": ["siduan", "dati"]},
+    {"key": "benxin", "quote": "此之谓失其本心。", "codes": ["yang"]},
+    {"key": "fangxin", "quote": "学问之道无他，求其放心而已矣。", "codes": ["yang"]},
+    {"key": "xinzhiguan", "quote": "耳目之官不思，而蔽于物。物交物，则引之而已矣。心之官则思；思则得之，不思则不得也。", "codes": ["dati"]},
+    {"key": "daren", "quote": "先立乎其大者，则其小者不能夺也。此为大人而已矣。", "codes": ["dati"]}
+  ],
+  "claims": [
+    {"key": "xingshan", "text": "人性本善，如水之就下。", "evidence": ["jiuxia", "qiangzei", "fei-cai"]},
+    {"key": "wushan", "text": "人性无善无不善，善恶由外而成。", "evidence": ["qiliu", "tuanshui", "wuwubushan"]},
+    {"key": "yiwai", "text": "仁在内，义在外。", "evidence": ["shise"]},
+    {"key": "siduan", "text": "仁义礼智之端，人皆固有之，非由外铄。", "evidence": ["ceyin", "guyou", "liyi"]},
+    {"key": "shi", "text": "人之为不善，是形势与失养所致，非本性。", "evidence": ["shi", "niushan", "deyang"]},
+    {"key": "qiu", "text": "修身之道在于求其放心。", "evidence": ["qiuze", "benxin", "fangxin"]},
+    {"key": "dati", "text": "从其大体为大人：心能思，故能立其大者。", "evidence": ["xinzhiguan", "daren", "shengyi"]},
+    {"key": "tonglei", "text": "圣人与常人同类，人心有所同然。", "evidence": ["tonglei", "liyi"]}
+  ],
+  "relations": [
+    ["wushan", "xingshan", "contradicts"],
+    ["yiwai", "siduan", "contradicts"],
+    ["siduan", "xingshan", "premise"],
+    ["shi", "xingshan", "supports"],
+    ["tonglei", "siduan", "supports"],
+    ["xingshan", "qiu", "premise"],
+    ["dati", "qiu", "specifies"]
+  ]
+}

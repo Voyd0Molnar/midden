@@ -7,6 +7,18 @@
 namespace Anchors {
 
 namespace {
+// Chinese and Japanese are written without spaces: a line break between two such
+// characters joins them instead of becoming a space.
+bool closeSet(QChar c)
+{
+    const char32_t u = c.unicode();
+    return (u >= 0x2E80 && u <= 0x9FFF)    // radicals, CJK punctuation, kana, Han
+           || (u >= 0xF900 && u <= 0xFAFF) // compatibility ideographs
+           || (u >= 0xFE30 && u <= 0xFE4F) // vertical forms
+           || (u >= 0xFF00 && u <= 0xFFEF) // full-width forms
+           || c.isSurrogate();             // Han extensions beyond the BMP
+}
+
 // The text as the quote sees it, and for each of its characters the offset in the original.
 struct Normalised {
     QString text;
@@ -44,6 +56,10 @@ Normalised normalise(const QString &text, int from, int to, bool transcript)
             }
             continue;
         }
+        if (space && n.text.size() >= 2 && n.text.endsWith(u' ') && closeSet(c) && closeSet(n.text.at(n.text.size() - 2))) {
+            n.text.chop(1);
+            n.origin.removeLast();
+        }
         n.text += c;
         n.origin << i;
         space = false;
@@ -77,7 +93,7 @@ Finder::Finder(const QString &text, bool transcript)
 
 QPair<int, int> Finder::locate(const QString &quote, int oldStart)
 {
-    const QString q = quote.simplified();
+    const QString q = normalise(quote, 0, int(quote.size()), false).text;
     if (q.isEmpty())
         return {-1, -1};
     if (oldStart >= 0 && oldStart < m_text.size() && QStringView(m_text).mid(oldStart, q.size()) == q)
