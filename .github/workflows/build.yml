@@ -97,7 +97,7 @@ jobs:
           echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates git dpkg-dev debhelper fakeroot file cmake ninja-build pkgconf g++ \
+            ca-certificates git build-essential dpkg-dev debhelper fakeroot file cmake ninja-build pkgconf g++ \
             qt6-base-dev qt6-multimedia-dev qt6-pdf-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
             qt6-qpa-plugins libkf6syntaxhighlighting-dev libgit2-dev libmd4c-dev libstemmer-dev \
             libtinyxml2-dev desktop-file-utils appstream fonts-dejavu-core
@@ -195,6 +195,7 @@ jobs:
           packaging/macos/make-icns.sh
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$HOME/kf6;$(brew --prefix snowball)" \
+            -DMIDDEN_MACOS_LIBPATH="$(brew --prefix)/lib;$HOME/kf6/lib" \
             -DCMAKE_INSTALL_PREFIX="$PWD/dist"
           cmake --build build
           QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 ctest --test-dir build --output-on-failure
@@ -202,6 +203,10 @@ jobs:
       - name: Disk image
         run: |
           cmake --install build
+          # macdeployqt changes the libraries after signing them: sign the whole
+          # bundle again (ad hoc), or Apple silicon refuses to start it.
+          codesign --force --deep --sign - dist/MIDDEN.app
+          otool -L dist/MIDDEN.app/Contents/Frameworks/*.dylib | grep -E '/opt/homebrew|/usr/local/(opt|Cellar)' && exit 1
           QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 dist/MIDDEN.app/Contents/MacOS/midden --size 800x600 --screenshot shot.png
           test -s shot.png
           version=$(sed -n 's/^project(midden VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)

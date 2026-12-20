@@ -13,8 +13,9 @@ same program as the zip on GitHub, packed as an MSIX.
 - Listings: `listing-<language>.md`, one per interface language (en, pl, ru,
   da, zh-CN, ja).
 - Certification texts: `certification-notes.md`.
-- Privacy policy: `docs/privacy.md` (its GitHub address goes into the
-  listing's Privacy policy field).
+- Privacy policy: `docs/privacy.md`, published as
+  https://github.com/Voyd0Molnar/midden/blob/main/docs/privacy.md (the
+  address for the Privacy policy field).
 
 ## Making the package (Windows VM)
 
@@ -33,7 +34,7 @@ it). For a test on a machine first: `-TestSign`, trust the `.cer` it writes
 1. **Pricing and availability**: 4.99 USD, all markets, no trial, visible in
    the Store.
 2. **Properties**: category Productivity (subcategory none; Education fits
-   too), the declarations below, privacy policy URL.
+   too), the declarations below, the privacy policy URL above.
 3. **Age ratings**: the answers below.
 4. **Packages**: the `.msix`; notes for certification from
    `certification-notes.md`.

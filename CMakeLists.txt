@@ -187,7 +187,15 @@ if (WIN32)
                                   DEPLOY_TOOL_OPTIONS --no-compiler-runtime)
     install(SCRIPT ${midden_deploy})
 elseif (APPLE)
-    qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR)
+    # Libraries outside Qt's own prefix (Homebrew's md4c, libgit2 and theirs; KDE
+    # Frameworks built by hand) are found through these folders, separated by ";".
+    set(MIDDEN_MACOS_LIBPATH "" CACHE STRING "Folders macdeployqt searches for libraries")
+    set(midden_libpath_options)
+    foreach (dir IN LISTS MIDDEN_MACOS_LIBPATH)
+        list(APPEND midden_libpath_options "-libpath=${dir}")
+    endforeach ()
+    qt_generate_deploy_app_script(TARGET midden OUTPUT_SCRIPT midden_deploy NO_UNSUPPORTED_PLATFORM_ERROR
+                                  DEPLOY_TOOL_OPTIONS ${midden_libpath_options})
     install(SCRIPT ${midden_deploy})
 endif ()
 if (WIN32)
