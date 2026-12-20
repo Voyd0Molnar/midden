@@ -136,13 +136,27 @@ public:
         }
         const QString user = req.value("messages").toArray().at(1).toObject().value("content").toString();
         chatRequests << user;
-        // The first passage: its first eight words, spaced and cased a little differently.
-        const qsizetype at = user.indexOf(QStringLiteral("[1] ("));
-        const QString passage = user.mid(user.indexOf(u'\n', at) + 1).section(u'\n', 0, 0);
+        // The passage about the workers' pride (passages with equal scores come in
+        // any order, so it is found by its words, not by its number): its first
+        // eight words, spaced and cased a little differently.
+        int number = 1;
+        QString passage;
+        for (int n = 1; n <= 8; ++n) {
+            const qsizetype at = user.indexOf(QStringLiteral("[%1] (").arg(n));
+            if (at < 0)
+                break;
+            const QString text = user.mid(user.indexOf(u'\n', at) + 1).section(u'\n', 0, 0);
+            if (n == 1 || text.contains(QStringLiteral("Robotnice"))) {
+                number = n;
+                passage = text;
+            }
+            if (text.contains(QStringLiteral("Robotnice")))
+                break;
+        }
         QStringList words = passage.split(u' ', Qt::SkipEmptyParts).mid(0, 8);
         const QString real = words.join(QStringLiteral("  "));
-        const QJsonArray quotes{QJsonObject{{"passage", 1}, {"quote", real}},
-                                QJsonObject{{"passage", 1}, {"quote", "Robotnice kochały swoich kierowników bezgranicznie."}},
+        const QJsonArray quotes{QJsonObject{{"passage", number}, {"quote", real}},
+                                QJsonObject{{"passage", number}, {"quote", "Robotnice kochały swoich kierowników bezgranicznie."}},
                                 QJsonObject{{"passage", 9}, {"quote", real}}};
         const QString content = QString::fromUtf8(QJsonDocument(QJsonObject{{"quotes", quotes}}).toJson(QJsonDocument::Compact));
         return QJsonDocument(QJsonObject{{"choices", QJsonArray{QJsonObject{{"message", QJsonObject{{"content", content}}}}}}})
