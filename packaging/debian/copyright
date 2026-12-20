@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: MIDDEN
-Source: https://github.com/re-v0/midden
+Source: https://github.com/Voyd0Molnar/midden
 
 Files: *
 Copyright: 2026 MIDDEN contributors

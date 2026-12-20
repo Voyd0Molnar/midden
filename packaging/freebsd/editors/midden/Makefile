@@ -8,7 +8,7 @@ CATEGORIES=	editors
 
 MAINTAINER=	ports@FreeBSD.org
 COMMENT=	Writing environment for the humanities
-WWW=		https://github.com/re-v0/midden
+WWW=		https://github.com/Voyd0Molnar/midden
 
 LICENSE=	MPL20 MIT
 LICENSE_COMB=	multi
@@ -22,7 +22,7 @@ LIB_DEPENDS=	libgit2.so:devel/libgit2 \
 
 USES=		cmake compiler:c++20-lang kde:6 pkgconfig qt:6
 USE_GITHUB=	yes
-GH_ACCOUNT=	re-v0
+GH_ACCOUNT=	Voyd0Molnar
 GH_TUPLE=	NanoMichael:MicroTeX:0e3707f6dafebb121d98b53c64364d16fefe481d:microtex/third_party/microtex
 USE_KDE=	syntaxhighlighting
 USE_QT=		base multimedia pdf sqldriver-sqlite:run svg tools:build

@@ -22,7 +22,7 @@ Build-Depends: debhelper-compat (= 13),
                appstream,
                fonts-dejavu-core <!nocheck>
 Standards-Version: 4.7.2
-Homepage: https://github.com/re-v0/midden
+Homepage: https://github.com/Voyd0Molnar/midden
 Rules-Requires-Root: no
 
 Package: midden

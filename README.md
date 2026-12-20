@@ -159,26 +159,48 @@ Optional programs, found at run time:
 - `llama-server` from llama.cpp — searching by meaning and asking the sources
   (`MIDDEN_LLAMA_SERVER` points at another one)
 
+## Download
+
+The [releases](https://github.com/Voyd0Molnar/midden/releases) have packages for Linux and
+macOS, built and tested by `.github/workflows/build.yml` on GitHub:
+
+| system | file | install |
+|---|---|---|
+| Arch Linux | `midden-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U <file>` |
+| Debian 13 | `midden_<version>-1-debian13_amd64.deb` | `sudo apt install ./<file>` |
+| Ubuntu 26.04 | `midden_<version>-1-ubuntu26.04_amd64.deb` | `sudo apt install ./<file>` |
+| Fedora 43, 44 | `midden-<version>-1.fc<release>.x86_64.rpm` | `sudo dnf install ./<file>` |
+| macOS (Apple silicon) | `MIDDEN-<version>-macos-arm64.dmg` | unsigned: right-click → Open the first time |
+| source | `midden-<version>.tar.gz` | with MicroTeX inside |
+
+`SHA256SUMS` lists every file's checksum; each file has a detached signature (`.sig`) by the
+key `8E5BE1576DAA07CFFBE4FE66BCFC9EF7CA9E68B7`: `gpg --verify <file>.sig <file>`.
+
+Windows: MIDDEN is in the Microsoft Store; the recipe is in this repository
+(`tools/windows/`), but no Windows build is published here.
+
+MIDDEN collects nothing: see the [privacy policy](docs/privacy.md).
+
 ## Packages
 
-`packaging/` holds the recipes; none is published yet. `tools/make-release-tarball.sh`
-makes the source tarball of a release with MicroTeX inside (GitHub's own archives leave
-submodules out).
+The recipes are in `packaging/`; `.github/workflows/build.yml` uses them for the releases.
+`tools/make-release-tarball.sh` makes the source tarball of a release with MicroTeX inside
+(GitHub's own archives leave submodules out).
 
 - Arch Linux: `packaging/arch/PKGBUILD` (for the AUR); `makepkg -si` builds and installs it
-- Arch Linux, to pass on before a release is published: `tools/make-arch-bundle.sh [outdir]
-  [project…]` makes `midden-<version>-arch.tar.gz` with a PKGBUILD that builds from the tarball
-  inside it, instructions in Polish and the example projects (plus any project folders given).
+- Arch Linux, to pass on: `tools/make-arch-bundle.sh [outdir] [project…]` makes
+  `midden-<version>-arch.tar.gz` with a PKGBUILD that builds from the tarball inside it,
+  instructions in Polish and the example projects (plus any project folders given).
   The receiver unpacks it, `cd`s into it and runs `makepkg -si`
 - Fedora: `packaging/fedora/midden.spec` (for Copr); `rpmbuild -ba midden.spec`
 - Debian 13 and Ubuntu 26.04: copy `packaging/debian` into the source tree as `debian/`, then
   `dpkg-buildpackage -us -uc -b`. Older releases lack Qt 6.5 or KF6.
 - FreeBSD: a port in `packaging/freebsd/editors/midden`
-- macOS: `.github/workflows/release.yml` builds an unsigned `MIDDEN.dmg` on a version tag;
-  `packaging/macos/sign-and-notarize.sh` signs it and has it notarized (Apple developer account).
-  The same workflow builds and tests MIDDEN on FreeBSD.
+- macOS: the workflow builds an unsigned disk image; `packaging/macos/sign-and-notarize.sh`
+  signs it and has it notarized (Apple developer account).
 - AppImage: `packaging/appimage/build-appimage.sh` (needs linuxdeploy and its Qt plugin)
-- Windows: a build with MSVC or MinGW makes `midden.exe` with its icon; `cmake --install` deploys Qt
+- Windows: `tools/windows/build-windows.cmd` (MSVC, vcpkg, KDE Frameworks built by
+  `build-kf6.cmd`) and `msix-windows.ps1` for the Store package
 
 ## Examples
 
@@ -233,7 +255,7 @@ desktop theme would name them in the system's language.
 
 ## The whole work
 
-*File → Export the whole work to Word (DOCX)* (Ctrl+Shift+E) or *to OpenDocument (ODT)* joins
+*File → Export the whole work to DOCX* (Ctrl+Shift+E) or *to OpenDocument (ODT)* joins
 the texts in `text/` into one document, in the order of their file names: name chapters
 `01-…`, `02-…`. A dialog lists them so a text can be left out (the choice is kept in the
 project); notes in folders under `text/` never go in. Each chapter keeps its own footnotes, the

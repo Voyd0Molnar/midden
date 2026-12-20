@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: MPL-2.0
+# Builds, tests and packages MIDDEN for Arch, Debian, Ubuntu, Fedora and macOS,
+# plus the source tarball with MicroTeX included.
+#
+# Runs on every push to main (as a check: nothing is published) and is called
+# by release.yml for a tag, which then attaches the packages to the GitHub
+# release. Every Linux package is installed and started before it is kept.
+# Windows is not built here: that edition is in the Microsoft Store.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Commit or tag to build'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # A tag when called by release.yml, otherwise the pushed commit.
+  REF: ${{ inputs.ref || github.sha }}
+  LANG: C.UTF-8
+
+jobs:
+  arch:
+    name: Arch Linux
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-multimedia qt6-webengine \
+            qt6-svg qt6-tools syntax-highlighting libgit2 md4c libstemmer tinyxml2 hicolor-icon-theme ttf-dejavu
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          path: repo
+
+      # The PKGBUILD builds a release tag. Here it builds this exact checkout,
+      # so a push to main is tested before any tag for its version exists.
+      # makepkg refuses to run as root.
+      - name: Build, test, package
+        run: |
+          commit=$(git -C repo rev-parse HEAD)
+          mkdir pkgbuild
+          sed "s|^source=(\"git+https://github.com/Voyd0Molnar/midden.git#tag=v\${pkgver}\"|source=(\"midden::git+file://$GITHUB_WORKSPACE/repo#commit=$commit\"|" \
+            repo/packaging/arch/PKGBUILD > pkgbuild/PKGBUILD
+          grep -q "#commit=$commit" pkgbuild/PKGBUILD
+          useradd -m builder
+          chown -R builder: .
+          git config --system --add safe.directory '*'
+          cd pkgbuild
+          sudo -u builder makepkg --noconfirm
+
+      - name: Check the package
+        run: |
+          pacman -U --noconfirm pkgbuild/midden-[0-9]*-x86_64.pkg.tar.zst
+          sh repo/packaging/check-installed.sh
+
+      # The name filter skips the midden-debug package makepkg also builds.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arch
+          path: pkgbuild/midden-[0-9]*-x86_64.pkg.tar.zst
+          if-no-files-found: error
+
+  deb:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    # One .deb per release: each ships a different Qt, and dpkg-shlibdeps
+    # writes the Qt version found at build time as the minimum. Ubuntu 24.04
+    # is too old (Qt 6.4, no KDE Frameworks 6).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Debian 13
+            image: debian:13
+            suffix: debian13
+          - label: Ubuntu 26.04
+            image: ubuntu:26.04
+            suffix: ubuntu26.04
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install build tools
+        run: |
+          # The archive is out of reach now and then.
+          echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git dpkg-dev debhelper fakeroot file cmake ninja-build pkgconf g++ \
+            qt6-base-dev qt6-multimedia-dev qt6-pdf-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
+            qt6-qpa-plugins libkf6syntaxhighlighting-dev libgit2-dev libmd4c-dev libstemmer-dev \
+            libtinyxml2-dev desktop-file-utils appstream fonts-dejavu-core
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          submodules: true
+
+      - name: Build, test, package
+        run: |
+          cp -R packaging/debian debian
+          dpkg-buildpackage -b -us -uc
+          version=$(dpkg-parsechangelog -S Version)
+          mv "../midden_${version}_amd64.deb" "midden_${version}-${{ matrix.suffix }}_amd64.deb"
+
+      # Installs the package the way a user does, so a dependency that does
+      # not exist fails here.
+      - name: Check the package
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ./midden_*-${{ matrix.suffix }}_amd64.deb
+          sh packaging/check-installed.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb-${{ matrix.suffix }}
+          path: midden_*-${{ matrix.suffix }}_amd64.deb
+          if-no-files-found: error
+
+  rpm:
+    name: Fedora ${{ matrix.release }}
+    runs-on: ubuntu-latest
+    # One .rpm per release, for the same reason as the .deb.
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['43', '44']
+    container: fedora:${{ matrix.release }}
+    steps:
+      - name: Install build tools
+        run: dnf install -y --setopt=install_weak_deps=False git rpm-build rpmdevtools dnf-plugins-core
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          submodules: true
+
+      # The spec's two sources, made from this checkout instead of downloaded.
+      - name: Build, test, package
+        run: |
+          git config --global --add safe.directory '*'
+          rpmdev-setuptree
+          version=$(sed -n 's/^Version: *//p' packaging/fedora/midden.spec)
+          microtex=$(sed -n 's/^%global microtex_commit //p' packaging/fedora/midden.spec)
+          test "$microtex" = "$(git -C third_party/microtex rev-parse HEAD)"
+          git archive --format=tar.gz --prefix="midden-$version/" HEAD > ~/rpmbuild/SOURCES/midden-$version.tar.gz
+          git -C third_party/microtex archive --format=tar.gz --prefix="MicroTeX-$microtex/" HEAD \
+            > ~/rpmbuild/SOURCES/MicroTeX-$microtex.tar.gz
+          dnf builddep -y packaging/fedora/midden.spec
+          rpmbuild -bb packaging/fedora/midden.spec
+          cp ~/rpmbuild/RPMS/x86_64/midden-[0-9]*.fc${{ matrix.release }}.x86_64.rpm .
+
+      - name: Check the package
+        run: |
+          dnf install -y ./midden-[0-9]*.fc${{ matrix.release }}.x86_64.rpm
+          sh packaging/check-installed.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpm-fedora${{ matrix.release }}
+          path: midden-[0-9]*.fc${{ matrix.release }}.x86_64.rpm
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          submodules: true
+      - name: Dependencies
+        run: |
+          brew install ninja qt libgit2 md4c tinyxml2 snowball extra-cmake-modules librsvg
+          # KSyntaxHighlighting is not in Homebrew: build the release that matches ECM
+          ecm=$(brew list --versions extra-cmake-modules | awk '{print $2}')
+          git clone --depth 1 --branch "v${ecm%.*}.0" https://invent.kde.org/frameworks/syntax-highlighting.git ksh
+          cmake -S ksh -B ksh/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DCMAKE_INSTALL_PREFIX="$HOME/kf6" \
+            -DCMAKE_INSTALL_NAME_DIR="$HOME/kf6/lib"
+          cmake --build ksh/build
+          cmake --install ksh/build
+      - name: Build and test
+        run: |
+          packaging/macos/make-icns.sh
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$HOME/kf6;$(brew --prefix snowball)" \
+            -DCMAKE_INSTALL_PREFIX="$PWD/dist"
+          cmake --build build
+          QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 ctest --test-dir build --output-on-failure
+      # Unsigned: macOS asks the first time (right-click -> Open).
+      - name: Disk image
+        run: |
+          cmake --install build
+          QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 dist/MIDDEN.app/Contents/MacOS/midden --size 800x600 --screenshot shot.png
+          test -s shot.png
+          version=$(sed -n 's/^project(midden VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          hdiutil create -volname MIDDEN -srcfolder dist/MIDDEN.app -ov -format UDZO "MIDDEN-$version-macos-arm64.dmg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: '*.dmg'
+          if-no-files-found: error
+
+  source:
+    name: Source tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          submodules: true
+      - name: Tarball with MicroTeX
+        run: tools/make-release-tarball.sh HEAD .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: midden-*.tar.gz
+          if-no-files-found: error

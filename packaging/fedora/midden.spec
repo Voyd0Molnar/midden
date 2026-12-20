@@ -10,7 +10,7 @@ Summary:        Writing environment for the humanities
 
 # MIDDEN is MPL-2.0; its vi mode and the bundled MicroTeX are MIT
 License:        MPL-2.0 AND MIT
-URL:            https://github.com/re-v0/midden
+URL:            https://github.com/Voyd0Molnar/midden
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 Source1:        https://github.com/NanoMichael/MicroTeX/archive/%{microtex_commit}/MicroTeX-%{microtex_commit}.tar.gz
 

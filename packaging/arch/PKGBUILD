@@ -6,7 +6,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc='Writing environment for the humanities: sources, interviews, codes and conclusions beside your text'
 arch=('x86_64' 'aarch64')
-url='https://github.com/re-v0/midden'
+url='https://github.com/Voyd0Molnar/midden'
 license=('MPL-2.0' 'MIT')
 depends=('qt6-base' 'qt6-multimedia' 'qt6-webengine' 'qt6-svg' 'syntax-highlighting'
          'libgit2' 'md4c' 'libstemmer' 'tinyxml2' 'hicolor-icon-theme')
@@ -21,7 +21,7 @@ optdepends=('pandoc-cli: export to DOCX and ODT'
             'ffmpeg: interviews recorded in any format'
             'whisper.cpp: transcription of interviews (AUR)'
             'llama.cpp: searching by meaning and asking the sources (AUR)')
-source=("git+https://github.com/re-v0/midden.git#tag=v${pkgver}"
+source=("git+https://github.com/Voyd0Molnar/midden.git#tag=v${pkgver}"
         'git+https://github.com/NanoMichael/MicroTeX.git')
 sha256sums=('SKIP' 'SKIP')
 

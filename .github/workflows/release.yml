@@ -1,62 +1,77 @@
 # SPDX-License-Identifier: MPL-2.0
-# Builds what cannot be built on a Linux machine: the macOS disk image and a
-# FreeBSD build with the tests. Runs on version tags and by hand.
-name: release
+# Publishes a release: for a v* tag, builds every package (build.yml) and
+# attaches them with their SHA-256 sums to a GitHub release. The detached
+# signatures (.sig) are added afterwards from the maintainer's machine.
+# By hand: Actions -> "Release packages" -> Run workflow, with an existing tag.
+
+name: Release packages
+
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, for example v0.1.0'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 jobs:
-  macos:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-      - name: Dependencies
-        run: |
-          brew install ninja qt libgit2 md4c tinyxml2 snowball extra-cmake-modules librsvg
-          # KSyntaxHighlighting is not in Homebrew: build the release that matches ECM
-          ecm=$(brew list --versions extra-cmake-modules | awk '{print $2}')
-          git clone --depth 1 --branch "v${ecm%.*}.0" https://invent.kde.org/frameworks/syntax-highlighting.git ksh
-          cmake -S ksh -B ksh/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
-            -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DCMAKE_INSTALL_PREFIX="$HOME/kf6" \
-            -DCMAKE_INSTALL_NAME_DIR="$HOME/kf6/lib"
-          cmake --build ksh/build
-          cmake --install ksh/build
-      - name: Build and test
-        run: |
-          packaging/macos/make-icns.sh
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="$(brew --prefix qt);$HOME/kf6;$(brew --prefix snowball)" \
-            -DCMAKE_INSTALL_PREFIX="$PWD/dist"
-          cmake --build build
-          QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 ctest --test-dir build --output-on-failure
-      - name: Disk image (unsigned)
-        run: |
-          cmake --install build
-          hdiutil create -volname MIDDEN -srcfolder dist/MIDDEN.app -ov -format UDZO "MIDDEN-${GITHUB_REF_NAME#v}-macos.dmg"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: '*.dmg'
-
-  freebsd:
+  # A tag whose files still carry the previous version would publish
+  # packages named and versioned wrongly; stop before building anything.
+  check:
+    name: Version matches the tag
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
-          submodules: true
-      - uses: vmactions/freebsd-vm@v1
+          ref: ${{ env.TAG }}
+      - name: Compare version numbers
+        run: |
+          version="${TAG#v}"
+          grep -q "^project(midden VERSION ${version} " CMakeLists.txt || { echo "CMakeLists.txt is not at ${version}"; exit 1; }
+          grep -qx "pkgver=${version}" packaging/arch/PKGBUILD || { echo "PKGBUILD is not at ${version}"; exit 1; }
+          grep -q "^Version: *${version}$" packaging/fedora/midden.spec || { echo "midden.spec is not at ${version}"; exit 1; }
+          head -1 packaging/debian/changelog | grep -q "(${version}-" || { echo "debian/changelog is not at ${version}"; exit 1; }
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
         with:
-          release: '14.3'
-          usesh: true
-          prepare: |
-            pkg install -y cmake ninja pkgconf qt6-base qt6-multimedia qt6-pdf qt6-svg qt6-tools \
-              kf6-syntax-highlighting libgit2 md4c snowball tinyxml2
-            pkg install -y -g 'qt6-*sqldriver*sqlite*'
-          run: |
-            cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-            cmake --build build
-            QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 ctest --test-dir build --output-on-failure
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      # Release notes = the tagged commit's message, minus its trailers.
+      # Re-running the workflow replaces the files of an existing release.
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS)
+          git log -1 --format=%B | grep -vE '^(Co-Authored-By|Claude-Session):' > notes.md
+          ls -l dist
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "${TAG#v}" --notes-file notes.md --verify-tag
+          fi
