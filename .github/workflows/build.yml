@@ -206,7 +206,7 @@ jobs:
           # Libraries macdeployqt leaves out (loaded through @rpath), then an ad hoc
           # signature again, or Apple silicon refuses to start the bundle.
           packaging/macos/complete-bundle.sh dist/MIDDEN.app "$(brew --prefix)/lib" "$HOME/kf6/lib"
-          QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 dist/MIDDEN.app/Contents/MacOS/midden --size 800x600 --screenshot shot.png
+          QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1 dist/MIDDEN.app/Contents/MacOS/MIDDEN --size 800x600 --screenshot shot.png
           test -s shot.png
           version=$(sed -n 's/^project(midden VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
           hdiutil create -volname MIDDEN -srcfolder dist/MIDDEN.app -ov -format UDZO "MIDDEN-$version-macos-arm64.dmg"
