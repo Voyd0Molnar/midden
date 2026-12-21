@@ -2,7 +2,7 @@
 # Arch Linux package of MIDDEN (for the AUR). Build it here with
 #   makepkg -si
 pkgname=midden
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Writing environment for the humanities: sources, interviews, codes and conclusions beside your text'
 arch=('x86_64' 'aarch64')
