@@ -9,6 +9,7 @@
 
 #include <QDesktopServices>
 #include <QEvent>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <QScrollBar>
 #include <QUrl>
@@ -195,6 +196,21 @@ void PreviewPanel::changeEvent(QEvent *event)
         applyStyle();
         rebuild();
     }
+}
+
+QVariant PreviewPanel::loadResource(int type, const QUrl &name)
+{
+    // Only ordinary files of a sensible size: a link to a device such as /dev/zero
+    // would be read until the memory runs out.
+    const QUrl url = name.isRelative() ? source().resolved(name) : name;
+    const QFileInfo file(url.isLocalFile() ? url.toLocalFile() : url.toString());
+    if (file.exists() && (!file.isFile() || file.size() > 100 * 1024 * 1024)) {
+        // An empty picture, not nothing: Qt would then open the file by itself.
+        QImage none(1, 1, QImage::Format_ARGB32_Premultiplied);
+        none.fill(Qt::transparent);
+        return none;
+    }
+    return QTextBrowser::loadResource(type, name);
 }
 
 void PreviewPanel::rebuild()

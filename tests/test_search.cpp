@@ -241,6 +241,28 @@ private slots:
             QVERIFY(p.end - p.start <= 900);
             QVERIFY(longText.mid(p.start, p.end - p.start).endsWith(u'.'));
         }
+        // Not inside a citation or a link: "p. 2" there is no sentence end.
+        QString cited;
+        for (int i = 0; i < 40; ++i)
+            cited += QStringLiteral("Zdanie %1 cytuje książkę „o pracy w fabryce” [@ksiazka, s. %1] i wniosek "
+                                    "[[w/praca-daje-sens. Druga część|sens pracy. Dalej]]. ").arg(i);
+        for (const SearchIndex::Piece &p : SearchIndex::cutText(cited)) {
+            const QString piece = cited.mid(p.start, p.end - p.start);
+            QVERIFY2(piece.startsWith(QStringLiteral("Zdanie")), qPrintable(piece.left(40)));
+            QVERIFY(p.end - p.start <= 900);
+        }
+        // Chinese: cut after 。 (no space follows it), never before a closing mark.
+        QString chinese;
+        for (int i = 0; i < 60; ++i)
+            chinese += QStringLiteral("孟子曰：“人性之善也，犹水之就下也。”人无有不善，水无有不下。");
+        const QList<SearchIndex::Piece> zh = SearchIndex::cutText(chinese);
+        QVERIFY(zh.size() >= 2);
+        for (const SearchIndex::Piece &p : zh) {
+            const QString piece = chinese.mid(p.start, p.end - p.start);
+            QVERIFY2(piece.startsWith(QStringLiteral("孟子")) || piece.startsWith(QStringLiteral("人无")), qPrintable(piece.left(10)));
+            QVERIFY(piece.endsWith(u'。') || piece.endsWith(u'”'));
+            QVERIFY(p.end - p.start <= 900);
+        }
     }
 
     void indexAndSearch()

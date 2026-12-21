@@ -80,6 +80,13 @@ bool Picker::eventFilter(QObject *watched, QEvent *event)
             m_list->setCurrentRow(row);
             return true;
         }
+        // Enter takes the highlighted item: the dialog has no default button for
+        // QDialog to press, so without this Enter in the filter did nothing.
+        if ((k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter)
+            && !(k->modifiers() & ~Qt::KeypadModifier)) {
+            accept();
+            return true;
+        }
     }
     return QDialog::eventFilter(watched, event);
 }

@@ -81,10 +81,16 @@ ClaimsPanel::ClaimsPanel(QWidget *parent)
     bar->setSpacing(4);
     bar->addWidget(newButton);
     bar->addStretch(1);
-    bar->addWidget(m_unusedChip);
-    bar->addWidget(m_bareChip);
-    bar->addWidget(m_conflictChip);
     bar->addWidget(fit);
+    // The checks' chips on a line of their own: beside the button, three of them
+    // squeezed it and cut their own words in a panel of the usual width.
+    auto *chips = new QHBoxLayout;
+    chips->setContentsMargins(8, 0, 8, 0);
+    chips->setSpacing(4);
+    chips->addWidget(m_unusedChip);
+    chips->addWidget(m_bareChip);
+    chips->addWidget(m_conflictChip);
+    chips->addStretch(1);
 
     // Details of the chosen claim
     m_none = new QLabel(tr("Choose a conclusion on the map to see its evidence.\n"
@@ -197,6 +203,7 @@ ClaimsPanel::ClaimsPanel(QWidget *parent)
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addLayout(bar);
+    layout->addLayout(chips);
     layout->addWidget(split, 1);
 
     connect(m_map, &ClaimMapView::claimSelected, this, &ClaimsPanel::select);

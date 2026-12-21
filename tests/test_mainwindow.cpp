@@ -6,6 +6,7 @@
 #include "editor/Editor.h"
 #include "editor/FindBar.h"
 #include "export/Exporter.h"
+#include "preview/LatexBlocks.h"
 #include "preview/PreviewPanel.h"
 #include "project/Project.h"
 #include "project/ProjectData.h"
@@ -27,6 +28,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimer>
 
 #include "ZipTool.h"
 #include <QLineEdit>
@@ -50,6 +52,132 @@ private slots:
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(m_home.filePath(QStringLiteral("config"))));
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("midden-test"));
+    }
+
+    // What is not the writer's change stays as it was: no-break spaces are kept, and a file
+    // in another encoding is refused instead of being saved with its letters lost.
+    void filesAreNotDamaged()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("p"));
+        QString error, first;
+        QVERIFY2(Project::create(root, &error, &first), qPrintable(error));
+        const auto write = [](const QString &path, const QByteArray &bytes) {
+            QFile f(path);
+            return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+        };
+        const auto read = [](const QString &path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(gone)");
+        };
+        MainWindow w;
+        QVERIFY(w.openProject(root));
+        const QByteArray spaces = "W\xC2\xA0" "domu i\xE2\x80\xAFw lesie, s.\xC2\xA0" "3.\n";
+        const QString nbsp = root + QStringLiteral("/text/nbsp.md");
+        QVERIFY(write(nbsp, spaces));
+        QVERIFY(w.openFile(nbsp));
+        w.editor()->moveCursor(QTextCursor::End);
+        w.editor()->insertPlainText(QStringLiteral("X"));
+        QVERIFY(w.save());
+        QCOMPARE(read(nbsp), spaces + "X");
+
+        // CP1250, UTF-16, and a letter cut off at the very end.
+        const QList<QByteArray> foreign{"Za\xBF\xF3\xB3\xE6 g\xEA\x9Cl\xB9.\n", QByteArray("\xFF\xFEZ\0a\0", 6), "abc\xC5"};
+        for (const QByteArray &bytes : foreign) {
+            const QString path = root + QStringLiteral("/text/foreign.md");
+            QVERIFY(write(path, bytes));
+            QTimer::singleShot(0, &w, [] {
+                if (QWidget *box = QApplication::activeModalWidget())
+                    box->close();
+            });
+            QVERIFY(!w.openFile(path));
+            QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/nbsp.md"));
+            QCOMPARE(read(path), bytes);
+        }
+    }
+
+    // A project without texts shows an empty editor; what is typed there becomes its first
+    // text and never goes into the project that was open before.
+    void anEmptyProjectTakesNothingFromTheLast()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.filePath(QStringLiteral("a")), empty = dir.filePath(QStringLiteral("b"));
+        QString error, first;
+        QVERIFY2(Project::create(root, &error, &first), qPrintable(error));
+        QVERIFY(QDir().mkpath(empty + QStringLiteral("/text")));
+        MainWindow w;
+        QVERIFY(w.openProject(root));
+        const QString old = root + u'/' + w.currentRelativeFile();
+        w.editor()->insertPlainText(QStringLiteral("first project "));
+        QVERIFY(w.openProject(empty));
+        QCOMPARE(w.currentRelativeFile(), QString());
+        QVERIFY(w.editor()->toPlainText().isEmpty());
+        w.editor()->insertPlainText(QStringLiteral("second project"));
+        QVERIFY(w.save());
+        QCOMPARE(w.currentRelativeFile(), QStringLiteral("text/draft.md"));
+        QFile a(old), b(empty + QStringLiteral("/text/draft.md"));
+        QVERIFY(a.open(QIODevice::ReadOnly) && b.open(QIODevice::ReadOnly));
+        const QByteArray kept = a.readAll();
+        QVERIFY(kept.contains("first project") && !kept.contains("second"));
+        QCOMPARE(b.readAll(), QByteArray("second project"));
+    }
+
+#ifdef Q_OS_UNIX
+    // A picture that is a device (or anything but an ordinary file) is not read.
+    void thePreviewReadsOnlyOrdinaryFiles()
+    {
+        class Probe : public PreviewPanel
+        {
+        public:
+            using PreviewPanel::PreviewPanel;
+            using PreviewPanel::loadResource;
+        };
+        QTemporaryDir dir;
+        QFile f(dir.filePath(QStringLiteral("a.txt")));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("abc") == 3);
+        f.close();
+        LatexBlocks blocks;
+        Probe p(&blocks);
+        QCOMPARE(p.loadResource(QTextDocument::ImageResource, QUrl::fromLocalFile(f.fileName())).toByteArray(), QByteArray("abc"));
+        // An empty picture, or Qt opens the file by itself. (/dev/zero would eat all the memory.)
+        QCOMPARE(p.loadResource(QTextDocument::ImageResource, QUrl(QStringLiteral("file:///dev/null"))).value<QImage>().size(), QSize(1, 1));
+        QCOMPARE(p.loadResource(QTextDocument::ImageResource, QUrl(QStringLiteral("/dev/null"))).value<QImage>().size(), QSize(1, 1));
+    }
+#endif
+
+    // A quotation inserted from a fragment is cited the way the project's own texts
+    // cite: "s. 3" in Polish, "с. 3" in Russian, the bare number right after the
+    // closing mark in Chinese and Japanese.
+    void insertedQuotationsFollowTheTextLanguage()
+    {
+        for (const QString &name : Tools::exampleNames()) {
+            QTemporaryDir dir;
+            QString error;
+            const QString root = Tools::copyExample(QStringLiteral(MIDDEN_TEST_DATA "/../../examples/") + name, dir.path(), &error);
+            QVERIFY2(!root.isEmpty(), qPrintable(error));
+            QString written;
+            QDirIterator it(root + QStringLiteral("/text"), {QStringLiteral("*.md")}, QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                QFile f(it.next());
+                QVERIFY(f.open(QIODevice::ReadOnly));
+                written += QString::fromUtf8(f.readAll());
+            }
+            MainWindow w;
+            QVERIFY(w.openProject(root));
+            const ProjectData::Fragment fragment = w.data()->fragments(w.data()->sources().first().key).first();
+            QTextCursor end(w.editor()->document());
+            end.movePosition(QTextCursor::End);
+            w.editor()->setTextCursor(end);
+            w.insertQuote(fragment.id);
+            const QString text = w.editor()->toPlainText();
+            // The closing mark, what follows it and the citation, as inserted.
+            const qsizetype at = text.lastIndexOf(QStringLiteral("[@"));
+            QVERIFY2(at > 0, qPrintable(name));
+            const qsizetype close = text.lastIndexOf(fragment.quote, at) + fragment.quote.size();
+            const QString cited = text.mid(close, text.indexOf(u']', at) + 1 - close);
+            QVERIFY2(written.contains(cited), qPrintable(name + QStringLiteral(": ") + cited));
+            QVERIFY(w.save());
+        }
     }
 
     void openEditSave()

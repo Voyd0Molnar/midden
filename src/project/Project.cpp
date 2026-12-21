@@ -77,7 +77,7 @@ QString Project::cacheDir() const { return m_root + QStringLiteral("/.midden/lat
 QString Project::createFile(const QString &name, QString *error) const
 {
     QString n = name.trimmed();
-    if (n.isEmpty() || n.contains(u'/') || n.contains(u'\\')) {
+    if (n.isEmpty() || n.startsWith(u'.') || n.contains(u'/') || n.contains(u'\\')) {
         if (error)
             *error = tr("Invalid file name");
         return {};

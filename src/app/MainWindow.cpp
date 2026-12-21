@@ -66,6 +66,7 @@
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStringDecoder>
 #include <QTabWidget>
 #include <QTreeView>
 #include <QUrl>
@@ -94,13 +95,38 @@
 
 namespace {
 // A page label pandoc recognises in the text's language.
-QString pageWordFor(const QString &lang)
+// A page in a citation as the text's language writes it: "s. 12", "с. 12", "p. 12";
+// Chinese and Japanese texts give the bare number.
+QString pageLocator(const QString &lang, int page)
 {
-    if (lang == QLatin1String("pl") || lang == QLatin1String("da") || lang == QLatin1String("de"))
-        return QStringLiteral("s.");
-    if (lang == QLatin1String("ru"))
-        return QStringLiteral("с.");
-    return QStringLiteral("p.");
+    const QString l = lang.left(2);
+    if (l == QLatin1String("zh") || l == QLatin1String("ja"))
+        return QString::number(page);
+    if (l == QLatin1String("pl") || l == QLatin1String("da") || l == QLatin1String("de"))
+        return QStringLiteral("s. %1").arg(page);
+    if (l == QLatin1String("ru"))
+        return QStringLiteral("с. %1").arg(page);
+    return QStringLiteral("p. %1").arg(page);
+}
+
+// A text cut to about `length` characters at a word, with "…" when it was cut.
+QString shortened(const QString &text, int length)
+{
+    const QString t = text.simplified();
+    if (t.size() <= length)
+        return t;
+    qsizetype cut = t.lastIndexOf(u' ', length);
+    if (cut < length / 2) // a long word, or no spaces at all (Chinese, Japanese)
+        cut = length;
+    return t.left(cut).trimmed() + QStringLiteral("…");
+}
+
+// What goes between a closing quotation mark and its citation: nothing after
+// Chinese and Japanese full-width marks, a space elsewhere.
+QString citationGap(const QString &lang)
+{
+    const QString l = lang.left(2);
+    return l == QLatin1String("zh") || l == QLatin1String("ja") ? QString() : QStringLiteral(" ");
 }
 
 // A rounded panel on the window background. Children keep a small inset so
@@ -277,6 +303,12 @@ void MainWindow::buildUi()
     m_rightTabs->tabBar()->setExpanding(true);
     m_rightTabs->tabBar()->setUsesScrollButtons(false);
     m_rightTabs->tabBar()->setElideMode(Qt::ElideRight);
+    // Narrow panels cut long tab names (Russian ones at the usual width): the whole name
+    // is in the tab's tooltip.
+    for (QTabWidget *tabs : {m_leftTabs, m_rightTabs})
+        for (int i = 0; i < tabs->count(); ++i)
+            if (tabs->tabToolTip(i).isEmpty())
+                tabs->setTabToolTip(i, tabs->tabText(i).remove(u'&'));
     // An explicit minimum replaces the widest page's hint, so the panels can give way.
     m_leftCard->setMinimumWidth(240);
     m_rightCard->setMinimumWidth(300);
@@ -934,8 +966,8 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 
 bool MainWindow::openProject(const QString &root, const QString &file)
 {
-    if (m_dirty)
-        save();
+    if (!QFileInfo(root).isDir() || !leaveText())
+        return false;
     if (m_project.isOpen())
         autoVersion(); // the project being left
     if (!m_project.open(root))
@@ -1004,10 +1036,13 @@ bool MainWindow::openProject(const QString &root, const QString &file)
         target = files.isEmpty() ? QString() : text.filePath(files.first());
     }
     m_mapStale = true;
+    // Nothing of the project that was open stays in the editor: typing would go on
+    // changing its file. (The same file again, after a reload, is kept.)
+    if (!m_file.isEmpty() && m_file != QFileInfo(target).absoluteFilePath())
+        closeText();
     if (!target.isEmpty())
         openFile(target);
-    else
-        updateTitle();
+    updateTitle();
     rebuildMap();
     QSettings().setValue(QStringLiteral("project/last"), m_project.root());
     rememberProject(m_project.root());
@@ -1018,14 +1053,22 @@ bool MainWindow::openFile(const QString &path)
 {
     if (path == m_file)
         return true;
-    if (m_dirty && !save())
+    if (!leaveText())
         return false;
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) {
         QMessageBox::warning(this, tr("Cannot open"), tr("Cannot open %1").arg(path));
         return false;
     }
-    const QString text = QString::fromUtf8(f.readAll());
+    QStringDecoder decode(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    const QString text = decode(f.readAll());
+    if (decode.hasError()) {
+        // Opened anyway, the letters it could not read would be lost at the first save.
+        QMessageBox::warning(this, tr("Cannot open"),
+                             tr("%1 is not UTF-8 text, so editing it here would damage it. "
+                                "Convert it to UTF-8 first.").arg(QFileInfo(path).fileName()));
+        return false;
+    }
     if (!m_file.isEmpty())
         m_watcher->removePath(m_file);
     m_file = QFileInfo(path).absoluteFilePath();
@@ -1147,11 +1190,62 @@ void MainWindow::newFile()
     openFile(path);
 }
 
+bool MainWindow::leaveText()
+{
+    if (!m_dirty || save())
+        return true;
+    if (QMessageBox::warning(this, tr("Unsaved text"), tr("The text could not be saved. Close anyway?"),
+                             QMessageBox::Close | QMessageBox::Cancel)
+        != QMessageBox::Close)
+        return false;
+    m_dirty = false;
+    return true;
+}
+
+void MainWindow::closeText()
+{
+    m_autosaveTimer.stop();
+    m_watcher->removePath(m_file);
+    m_file.clear();
+    m_transcriptKey.clear();
+    m_segments.clear();
+    m_words.clear();
+    m_player->pause();
+    m_player->setVisible(false);
+    for (QAction *a : m_transcriptActions)
+        a->setEnabled(false);
+    m_loading = true;
+    m_editor->setTranscriptMode(false);
+    m_editor->setMarkdown(true);
+    m_editor->clear();
+    m_editor->document()->setModified(false);
+    m_loading = false;
+    m_dirty = false;
+    m_privateBanner->setVisible(false);
+    updatePreview({});
+    updateStatus();
+}
+
 bool MainWindow::save()
 {
     m_autosaveTimer.stop();
-    if (m_file.isEmpty() || !m_dirty)
+    if (!m_dirty)
         return true;
+    if (m_file.isEmpty()) {
+        // Written in a project that has no text yet: it becomes the first one.
+        if (!m_project.isOpen() || m_editor->toPlainText().trimmed().isEmpty())
+            return true;
+        QString path;
+        for (int n = 1; n < 100 && path.isEmpty(); ++n)
+            path = m_project.createFile(n == 1 ? QStringLiteral("draft.md") : QStringLiteral("draft-%1.md").arg(n), nullptr);
+        if (path.isEmpty()) {
+            m_savedLabel->setText(tr("Not saved"));
+            return false;
+        }
+        m_file = QFileInfo(path).absoluteFilePath();
+        m_tree->setCurrentIndex(m_model->index(m_file));
+        updateTitle();
+    }
     QSaveFile f(m_file);
     if (!f.open(QIODevice::WriteOnly)) {
         m_savedLabel->setText(tr("Not saved"));
@@ -1214,7 +1308,12 @@ void MainWindow::fileChangedOnDisk(const QString &path)
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QString text = QString::fromUtf8(f.readAll());
+    QStringDecoder decode(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    const QString text = decode(f.readAll());
+    if (decode.hasError()) {
+        statusBar()->showMessage(tr("%1 changed on disk; your version is kept").arg(QFileInfo(path).fileName()), 6000);
+        return;
+    }
     if (text == m_editor->toPlainText())
         return;
     if (m_dirty) {
@@ -1333,7 +1432,7 @@ Exporter::Options MainWindow::exportOptions() const
         static const QHash<QString, QString> see = {{"pl", "Zob."}, {"en", "See"}, {"ru", "См."}, {"da", "Se"},
                                                     {"de", "Vgl."}, {"zh", "参见"}, {"ja", "参照"}};
         options.claimSee = see.value(textLanguage().left(2), QStringLiteral("See"));
-        const QString word = pageWordFor(textLanguage());
+        const QString lang = textLanguage();
         for (const ProjectData::Claim &c : m_data->claims()) {
             QStringList items;
             for (const QString &fid : m_data->evidenceOf(c.id)) {
@@ -1341,7 +1440,7 @@ Exporter::Options MainWindow::exportOptions() const
                 if (f.timeStart >= 0)
                     items << QStringLiteral("@%1 %2").arg(f.source, Transcript::formatShort(f.timeStart));
                 else if (f.page > 0)
-                    items << QStringLiteral("@%1, %2 %3").arg(f.source, word).arg(f.page);
+                    items << QStringLiteral("@%1, %2").arg(f.source, pageLocator(lang, f.page));
                 else
                     items << u'@' + f.source;
             }
@@ -1642,7 +1741,7 @@ void MainWindow::openCitation(const QString &key, int page, const QString &quote
         return;
     }
     if (!m_data->hasSource(key)) {
-        statusBar()->showMessage(m_bib.contains(key) ? tr("@%1 has no imported PDF yet (Project → Import PDF source)").arg(key)
+        statusBar()->showMessage(m_bib.contains(key) ? tr("@%1 has no imported PDF yet (Project → Import a source)").arg(key)
                                                      : tr("Unknown citation key: @%1").arg(key),
                                  6000);
         return;
@@ -1675,13 +1774,13 @@ void MainWindow::insertQuote(const QString &fragmentId)
     const QString lang = textLanguage();
     const auto [open, close] = Citations::quoteMarks(lang);
     if (f.timeStart >= 0) { // an interview: the moment in the recording
-        m_editor->insertAtCursor(QStringLiteral("%1%2%3 [@%4 %5]").arg(open, f.quote, close, f.source,
-                                                                        Transcript::formatShort(f.timeStart)));
+        m_editor->insertAtCursor(QStringLiteral("%1%2%3%4[@%5 %6]").arg(open, f.quote, close, citationGap(lang), f.source,
+                                                                          Transcript::formatShort(f.timeStart)));
         m_editor->setFocus();
         return;
     }
-    const QString pageWord = pageWordFor(lang);
-    m_editor->insertAtCursor(QStringLiteral("%1%2%3 [@%4, %5 %6]").arg(open, f.quote, close, f.source, pageWord).arg(f.page));
+    m_editor->insertAtCursor(QStringLiteral("%1%2%3%4[@%5, %6]")
+                                 .arg(open, f.quote, close, citationGap(lang), f.source, pageLocator(lang, f.page)));
     m_editor->setFocus();
 }
 
@@ -1758,14 +1857,14 @@ void MainWindow::importPdf()
     if (QFileInfo(pdf).absoluteFilePath() != QFileInfo(absPdf).absoluteFilePath()) {
         QFile::remove(absPdf);
         if (!QFile::copy(pdf, absPdf)) {
-            QMessageBox::warning(this, tr("Import PDF"), tr("Cannot copy %1 into the project").arg(pdf));
+            QMessageBox::warning(this, tr("Import a source"), tr("Cannot copy %1 into the project").arg(pdf));
             return;
         }
     }
     if (!dialog.keyInBibliography()) {
         QString error;
         if (!Bibliography::append(bibliographyPath(), dialog.entry(), &error))
-            QMessageBox::warning(this, tr("Import PDF"), error);
+            QMessageBox::warning(this, tr("Import a source"), error);
     }
 
     ProjectData::Source source;
@@ -1786,14 +1885,14 @@ void MainWindow::importPdf()
         m_progress->setVisible(false);
         if (!r.ok) {
             statusBar()->clearMessage();
-            QMessageBox::warning(this, tr("Import PDF"), r.error);
+            QMessageBox::warning(this, tr("Import a source"), r.error);
             return;
         }
         source.pageCount = r.pages;
         source.ocrPages = r.ocrPages;
         QString error;
         if (!m_data->saveSource(source, &error)) {
-            QMessageBox::warning(this, tr("Import PDF"), error);
+            QMessageBox::warning(this, tr("Import a source"), error);
             return;
         }
         reloadBibliography();
@@ -1804,7 +1903,7 @@ void MainWindow::importPdf()
             summary += QStringLiteral(", ") + tr("%n without text", nullptr, r.emptyPages);
         statusBar()->showMessage(summary, 10000);
         if (!r.warnings.isEmpty())
-            QMessageBox::information(this, tr("Import PDF"), r.warnings.join(u'\n'));
+            QMessageBox::information(this, tr("Import a source"), r.warnings.join(u'\n'));
         m_leftTabs->setCurrentWidget(m_sources);
         openCitation(source.key, -1, {});
     });
@@ -2424,11 +2523,11 @@ void MainWindow::addToClaim(const QString &fragmentId)
         m_data->removeEvidence(id, fragmentId);
         if (m_data->claimsOfFragment(fragmentId).isEmpty() && m_data->codesOf(fragmentId).isEmpty())
             m_data->removeFragment(fragmentId);
-        statusBar()->showMessage(tr("Removed from “%1”").arg(m_data->claim(id).text.left(60)), 4000);
+        statusBar()->showMessage(tr("Removed from “%1”").arg(shortened(m_data->claim(id).text, 60)), 4000);
         return;
     }
     m_data->addEvidence(id, fragmentId);
-    statusBar()->showMessage(tr("Evidence for “%1”").arg(m_data->claim(id).text.left(60)), 4000);
+    statusBar()->showMessage(tr("Evidence for “%1”").arg(shortened(m_data->claim(id).text, 60)), 4000);
     if (m_rightTabs->currentWidget() == m_claimsPanel)
         m_claimsPanel->select(id);
 }
@@ -3152,7 +3251,7 @@ void MainWindow::showFirstSteps()
         "you can copy and back up.</li>"
         "<li><b>Write</b> in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will "
         "look.</li>"
-        "<li><b>Add sources:</b> Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview "
+        "<li><b>Add sources:</b> Project → Import a source (Ctrl+Shift+I) or Interview → Add interview "
         "(Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) "
         "takes a book or an article from your Zotero library.</li>"
         "<li><b>Mark fragments:</b> select words in a source and press Ctrl+K to code them or Ctrl+L to make them "

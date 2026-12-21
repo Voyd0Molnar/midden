@@ -19,7 +19,7 @@ ImportDialog::ImportDialog(const QString &pdfPath, const Bibliography &bib, cons
     , m_bib(bib)
     , m_taken(takenKeys)
 {
-    setWindowTitle(tr("Import PDF"));
+    setWindowTitle(tr("Import a source"));
     const PdfImport::Info info = PdfImport::inspect(pdfPath);
 
     m_author = new QLineEdit(info.author);

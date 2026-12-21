@@ -97,6 +97,9 @@ public:
     QStringList chapterFiles() const;
     bool openFile(const QString &path);
     bool save();
+    // Before another text or project takes the editor: saves, and when that fails asks
+    // whether to give the unsaved text up. False: stay.
+    bool leaveText();
     void insertQuote(const QString &fragmentId);
     QString citationLabel(const Citations::Item &item) const;
     QString citationTooltip(const Citations::Item &item) const;
@@ -190,6 +193,7 @@ private:
     void newProject();
     void chooseProject();
     void newFile();
+    void closeText(); // an empty editor with no file
     void documentChanged();
     void updateStatus(bool countWords = true);
     void updateTitle();

@@ -36,6 +36,9 @@ public:
     void setMonospace(bool mono);
     ViMode *vi() const { return m_vi; }
     int wordCount() const;
+    // The text as it is. Hides QPlainTextEdit's, which turns no-break spaces into
+    // ordinary ones, so saving a file lost every one of them.
+    QString toPlainText() const;
 
     // Keys that resolve (in the bibliography or as imported sources); others are underlined.
     void setKnownKeys(const QSet<QString> &keys);
@@ -70,6 +73,7 @@ signals:
     void stripeClicked(const QString &fragmentId);
 
 protected:
+    QMimeData *createMimeDataFromSelection() const override; // keeps no-break spaces too
     bool event(QEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;

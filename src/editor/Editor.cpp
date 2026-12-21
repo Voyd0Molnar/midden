@@ -11,6 +11,7 @@
 #include <KSyntaxHighlighting/SyntaxHighlighter>
 #include <KSyntaxHighlighting/Theme>
 
+#include <QMimeData>
 #include <QApplication>
 #include <QFontDatabase>
 #include <QHelpEvent>
@@ -295,6 +296,28 @@ void Editor::setMonospace(bool mono)
     setFont(f);
     setTabStopDistance(fontMetrics().horizontalAdvance(QLatin1Char(' ')) * 4);
     updateMargins();
+}
+
+namespace {
+QString withLineBreaks(QString raw)
+{
+    for (QChar &c : raw)
+        if (c == QChar::ParagraphSeparator || c == QChar::LineSeparator || c == QChar(0xfdd0) || c == QChar(0xfdd1))
+            c = u'\n';
+    return raw;
+}
+} // namespace
+
+QString Editor::toPlainText() const
+{
+    return withLineBreaks(document()->toRawText());
+}
+
+QMimeData *Editor::createMimeDataFromSelection() const
+{
+    auto *data = new QMimeData;
+    data->setText(withLineBreaks(textCursor().selectedText()));
+    return data;
 }
 
 int Editor::wordCount() const

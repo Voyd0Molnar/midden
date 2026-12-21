@@ -630,8 +630,8 @@ Shift+drag from one conclusion to another to relate them.</source>
     <name>ImportDialog</name>
     <message>
         <location filename="../src/sources/ImportDialog.cpp" line="22" />
-        <source>Import PDF</source>
-        <translation>导入 PDF</translation>
+        <source>Import a source</source>
+        <translation>导入来源</translation>
     </message>
     <message>
         <location filename="../src/sources/ImportDialog.cpp" line="41" />
@@ -910,6 +910,10 @@ Shift+drag from one conclusion to another to relate them.</source>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>%1 is not UTF-8 text, so editing it here would damage it. Convert it to UTF-8 first.</source>
+        <translation>%1 不是 UTF-8 文本，在此编辑会损坏它。请先将其转换为 UTF-8。</translation>
+    </message>
     <message>
         <source>Try the example project</source>
         <translation>试用示例项目</translation>
@@ -1382,8 +1386,8 @@ Shift+drag from one conclusion to another to relate them.</source>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;入门&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;项目就是一个文件夹。&lt;/b&gt;你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。&lt;/li&gt;&lt;li&gt;&lt;b&gt;写作&lt;/b&gt;在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。&lt;/li&gt;&lt;li&gt;&lt;b&gt;添加来源：&lt;/b&gt;项目 → 导入 PDF 来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib。项目 → 从 Zotero 引用（Ctrl+Shift+B）可从你的 Zotero 文库中取用图书或文章。&lt;/li&gt;&lt;li&gt;&lt;b&gt;标记片段：&lt;/b&gt;在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用：&lt;/b&gt;在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。&lt;/li&gt;&lt;li&gt;&lt;b&gt;链接笔记：&lt;/b&gt;[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。&lt;/li&gt;&lt;li&gt;&lt;b&gt;保存版本：&lt;/b&gt;版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。&lt;/li&gt;&lt;li&gt;&lt;b&gt;导出：&lt;/b&gt;文件 → 导出为 DOCX（Ctrl+E）；引文带有页码，并附上参考文献。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import a source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;入门&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;项目就是一个文件夹。&lt;/b&gt;你的文本在 text/，来源在 sources/；全部都是普通文件，可以随意复制和备份。&lt;/li&gt;&lt;li&gt;&lt;b&gt;写作&lt;/b&gt;在中间面板进行。Markdown：# 标题，*斜体*。右侧预览显示排版效果。&lt;/li&gt;&lt;li&gt;&lt;b&gt;添加来源：&lt;/b&gt;项目 → 导入来源（Ctrl+Shift+I）或 访谈 → 添加访谈（Ctrl+Shift+R）。条目写入 bibliography.bib。项目 → 从 Zotero 引用（Ctrl+Shift+B）可从你的 Zotero 文库中取用图书或文章。&lt;/li&gt;&lt;li&gt;&lt;b&gt;标记片段：&lt;/b&gt;在来源中选中文字，按 Ctrl+K 编码，或按 Ctrl+L 将其作为结论的证据。&lt;/li&gt;&lt;li&gt;&lt;b&gt;引用：&lt;/b&gt;在文中写 [@键, 第 12 页]；Ctrl+单击会在该页打开来源。Ctrl+Shift+L 插入结论或片段。&lt;/li&gt;&lt;li&gt;&lt;b&gt;链接笔记：&lt;/b&gt;[[名称]] 打开或新建笔记；“地图”标签页显示笔记之间的联系。&lt;/li&gt;&lt;li&gt;&lt;b&gt;保存版本：&lt;/b&gt;版本 → 保留版本历史；之后按 Ctrl+Alt+S 保存带说明的版本。&lt;/li&gt;&lt;li&gt;&lt;b&gt;导出：&lt;/b&gt;文件 → 导出为 DOCX（Ctrl+E）；引文带有页码，并附上参考文献。&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;全部快捷键：帮助 → 键盘快捷键（Ctrl+/）。&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -1640,7 +1644,7 @@ Help → First steps tells more.</source>
         <translation>在这里写作。以 # 开头的行是标题。
 
 [@键, 第 12 页] 引用来源，[[名称]] 链接笔记，[[w/…]] 链接结论。
-Ctrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。
+Ctrl+Shift+I 导入来源，Ctrl+Shift+R 添加访谈。
 
 更多内容见 帮助 → 入门。</translation>
     </message>
@@ -1800,8 +1804,8 @@ Ctrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1617" />
-        <source>@%1 has no imported PDF yet (Project → Import PDF source)</source>
-        <translation>@%1 尚未导入 PDF（项目 → 导入 PDF 来源）</translation>
+        <source>@%1 has no imported PDF yet (Project → Import a source)</source>
+        <translation>@%1 尚未导入 PDF（项目 → 导入来源）</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1618" />
@@ -1843,15 +1847,6 @@ Ctrl+Shift+I 导入 PDF 来源，Ctrl+Shift+R 添加访谈。
         <location filename="../src/app/MainWindow.cpp" line="1718" />
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract 没有该文本语言（%1）的数据。扫描页将按 %2 识别；安装语言数据可获得更好结果。</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="1733" />
-        <location filename="../src/app/MainWindow.cpp" line="1740" />
-        <location filename="../src/app/MainWindow.cpp" line="1761" />
-        <location filename="../src/app/MainWindow.cpp" line="1768" />
-        <location filename="../src/app/MainWindow.cpp" line="1779" />
-        <source>Import PDF</source>
-        <translation>导入 PDF</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1733" />

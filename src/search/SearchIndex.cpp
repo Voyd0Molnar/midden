@@ -18,7 +18,8 @@
 #include <cmath>
 
 namespace {
-constexpr int kSchema = 1;
+// 2: passages are no longer cut inside [...] and are cut after 。！？ (rebuilt once).
+constexpr int kSchema = 2;
 constexpr int kLongPiece = 900;
 constexpr int kPieceTarget = 700;
 
@@ -83,16 +84,41 @@ void addPieces(const QString &text, int start, int end, int page, qint64 time, Q
     while (end > start && text.at(end - 1).isSpace())
         --end;
     while (end - start > kLongPiece) {
+        // Never inside [...]: "p. 12" in a citation is no sentence end, and a passage
+        // starting with "12] An opinion…" reads as garbage.
+        QList<bool> inBrackets(kPieceTarget + 1, false);
+        {
+            int depth = 0;
+            for (int i = start; i <= start + kPieceTarget && i < end; ++i) {
+                inBrackets[i - start] = depth > 0;
+                const QChar c = text.at(i);
+                if (c == u'[')
+                    ++depth;
+                else if (c == u']' && depth > 0)
+                    --depth;
+            }
+        }
         int cut = -1;
         for (int i = start + kPieceTarget; i > start + 300; --i) {
+            if (inBrackets.at(i - start))
+                continue;
             const QChar c = text.at(i - 1);
             if ((c == u'.' || c == u'?' || c == u'!' || c == u'…' || c == u';') && text.at(i).isSpace()) {
                 cut = i;
                 break;
             }
+            // Chinese and Japanese sentence ends need no space after them.
+            if ((c == u'。' || c == u'！' || c == u'？') && !QStringLiteral("”」』）’").contains(text.at(i))) {
+                cut = i;
+                break;
+            }
         }
         if (cut < 0) {
-            cut = int(text.lastIndexOf(u' ', start + kPieceTarget));
+            for (int i = start + kPieceTarget; i > start; --i)
+                if (text.at(i).isSpace() && !inBrackets.at(i - start)) {
+                    cut = i;
+                    break;
+                }
             if (cut <= start)
                 cut = start + kPieceTarget;
         }

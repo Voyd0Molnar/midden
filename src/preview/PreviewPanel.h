@@ -40,6 +40,7 @@ signals:
 
 protected:
     void changeEvent(QEvent *event) override;
+    QVariant loadResource(int type, const QUrl &name) override;
 
 private:
     void rebuild();

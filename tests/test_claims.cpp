@@ -5,6 +5,7 @@
 #include "claims/ClaimMapView.h"
 #include "claims/Claims.h"
 #include "claims/ClaimsPanel.h"
+#include "coding/Picker.h"
 #include "editor/Editor.h"
 #include "map/LinkGraph.h"
 #include "project/Project.h"
@@ -13,6 +14,8 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QLineEdit>
+#include <QTimer>
 #include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -23,6 +26,69 @@ class TestClaims : public QObject
     Q_OBJECT
 
 private slots:
+    // A NUL character (some PDFs have them in their text) ended the SQL statement, and the
+    // whole project.sql could not be read again.
+    void nulDoesNotSpoilTheProject()
+    {
+        QTemporaryDir dir;
+        ProjectData::Claim c;
+        {
+            ProjectData data;
+            QVERIFY(data.open(dir.path()));
+            c.text = QStringLiteral("before") + QChar(0) + QStringLiteral("after");
+            QVERIFY(data.saveClaim(c));
+        }
+        ProjectData data;
+        QString error;
+        QVERIFY2(data.open(dir.path(), &error), qPrintable(error));
+        QVERIFY(data.backupPath().isEmpty());
+        QCOMPARE(data.claim(c.id).text, QStringLiteral("beforeafter"));
+        data.close();
+        // A file written by an earlier version, with the character in it, is read too.
+        QFile f(dir.filePath(QStringLiteral("project.sql")));
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        QByteArray sql = f.readAll();
+        sql.replace("beforeafter", QByteArray("before\0after", 12));
+        f.resize(0);
+        f.seek(0);
+        f.write(sql);
+        f.close();
+        QVERIFY2(data.open(dir.path(), &error), qPrintable(error));
+        QCOMPARE(data.claim(c.id).text, QStringLiteral("beforeafter"));
+    }
+
+    // Type to filter, Enter to choose: the way the code, evidence and insert pickers are used.
+    void pickerTakesEnter()
+    {
+        const QList<Picker::Item> items{{QStringLiteral("a"), QStringLiteral("Fallibility"), {}, false, {}, {}},
+                                        {QStringLiteral("b"), QStringLiteral("Authority"), {}, false, {}, {}}};
+        {
+            Picker picker(QStringLiteral("Code…"));
+            picker.setItems(items);
+            QTimer::singleShot(0, &picker, [&picker] {
+                auto *filter = picker.findChild<QLineEdit *>();
+                QTest::keyClicks(filter, QStringLiteral("auth"));
+                QTest::keyClick(filter, Qt::Key_Return);
+            });
+            QTimer::singleShot(2000, &picker, &QDialog::reject); // instead of hanging
+            QCOMPARE(picker.exec(), int(QDialog::Accepted));
+            QCOMPARE(picker.chosen(), QStringLiteral("b"));
+        }
+        {
+            Picker picker(QStringLiteral("Code…"));
+            picker.setItems(items);
+            picker.setCreateLabel(QStringLiteral("New code “%1”"));
+            QTimer::singleShot(0, &picker, [&picker] {
+                auto *filter = picker.findChild<QLineEdit *>();
+                QTest::keyClicks(filter, QStringLiteral("Doubt"));
+                QTest::keyClick(filter, Qt::Key_Enter, Qt::KeypadModifier);
+            });
+            QTimer::singleShot(2000, &picker, &QDialog::reject);
+            QCOMPARE(picker.exec(), int(QDialog::Accepted));
+            QCOMPARE(picker.createdText(), QStringLiteral("Doubt"));
+        }
+    }
+
     void slugs()
     {
         QTemporaryDir dir;

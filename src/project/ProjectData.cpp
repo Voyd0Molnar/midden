@@ -196,12 +196,15 @@ bool ProjectData::loadDump(const QString &path, QString *error)
     int lineNo = 0;
     bool skipped = false;
     while (!in.atEnd()) {
-        const QString line = in.readLine();
+        QString line = in.readLine();
         ++lineNo;
+        // Earlier versions could write a NUL character (from a PDF's text) into a value.
+        const bool nul = line.contains(QChar(0));
+        line.remove(QChar(0));
         if (!insert.match(line).hasMatch()) {
             // Comments and blank lines are expected; anything else (a git conflict
             // marker, a damaged line) would be lost at the next save.
-            if (!line.trimmed().isEmpty() && !line.startsWith(QLatin1String("--")))
+            if (nul || (!line.trimmed().isEmpty() && !line.startsWith(QLatin1String("--"))))
                 skipped = true;
             continue;
         }
@@ -245,6 +248,8 @@ QString ProjectData::sqlLiteral(const QVariant &value)
             out += QStringLiteral("'||char(13)||'");
         else if (c == u'\f')
             out += QStringLiteral("'||char(12)||'");
+        else if (c.isNull())
+            continue; // SQLite ends the statement there, and the whole file could not be read again
         else
             out += c;
     }

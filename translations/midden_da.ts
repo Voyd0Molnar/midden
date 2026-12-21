@@ -630,8 +630,8 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     <name>ImportDialog</name>
     <message>
         <location filename="../src/sources/ImportDialog.cpp" line="22" />
-        <source>Import PDF</source>
-        <translation>Importér PDF</translation>
+        <source>Import a source</source>
+        <translation>Importér en kilde</translation>
     </message>
     <message>
         <location filename="../src/sources/ImportDialog.cpp" line="41" />
@@ -910,6 +910,10 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>%1 is not UTF-8 text, so editing it here would damage it. Convert it to UTF-8 first.</source>
+        <translation>%1 er ikke UTF-8-tekst, så redigering her ville beskadige den. Konvertér den til UTF-8 først.</translation>
+    </message>
     <message>
         <source>Try the example project</source>
         <translation>Prøv eksempelprojektet</translation>
@@ -1382,8 +1386,8 @@ Shift+træk fra en konklusion til en anden for at forbinde dem.</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="3121" />
-        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import PDF source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;Første skridt&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Et projekt er en mappe.&lt;/b&gt; Dine tekster ligger i text/, kilderne i sources/; alt er almindelige filer, du kan kopiere og tage backup af.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Skriv&lt;/b&gt; i midten. Markdown: # overskrift, *kursiv*. Visningen til højre viser, hvordan det kommer til at se ud.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tilføj kilder:&lt;/b&gt; Projekt → Importér PDF-kilde (Ctrl+Shift+I) eller Interview → Tilføj interview (Ctrl+Shift+R). Deres poster står i bibliography.bib. Projekt → Citér fra Zotero (Ctrl+Shift+B) henter en bog eller en artikel fra dit Zotero-bibliotek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Markér uddrag:&lt;/b&gt; markér ord i en kilde, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Citér:&lt;/b&gt; [@nøgle, s. 12] i teksten; Ctrl+klik åbner kilden på den side. Ctrl+Shift+L indsætter en konklusion eller et uddrag.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Forbind noter:&lt;/b&gt; [[navn]] åbner eller opretter en note; fanen Kort viser, hvordan noterne hænger sammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Gem versioner:&lt;/b&gt; Versioner → Før versionshistorik; derefter gemmer Ctrl+Alt+S en version med en beskrivelse.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Eksportér:&lt;/b&gt; Filer → Eksportér til DOCX (Ctrl+E); citater får deres sidetal, og litteraturlisten kommer med.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Alle genveje: Hjælp → Tastaturgenveje (Ctrl+/).&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import a source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Første skridt&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Et projekt er en mappe.&lt;/b&gt; Dine tekster ligger i text/, kilderne i sources/; alt er almindelige filer, du kan kopiere og tage backup af.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Skriv&lt;/b&gt; i midten. Markdown: # overskrift, *kursiv*. Visningen til højre viser, hvordan det kommer til at se ud.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tilføj kilder:&lt;/b&gt; Projekt → Importér en kilde (Ctrl+Shift+I) eller Interview → Tilføj interview (Ctrl+Shift+R). Deres poster står i bibliography.bib. Projekt → Citér fra Zotero (Ctrl+Shift+B) henter en bog eller en artikel fra dit Zotero-bibliotek.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Markér uddrag:&lt;/b&gt; markér ord i en kilde, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Citér:&lt;/b&gt; [@nøgle, s. 12] i teksten; Ctrl+klik åbner kilden på den side. Ctrl+Shift+L indsætter en konklusion eller et uddrag.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Forbind noter:&lt;/b&gt; [[navn]] åbner eller opretter en note; fanen Kort viser, hvordan noterne hænger sammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Gem versioner:&lt;/b&gt; Versioner → Før versionshistorik; derefter gemmer Ctrl+Alt+S en version med en beskrivelse.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Eksportér:&lt;/b&gt; Filer → Eksportér til DOCX (Ctrl+E); citater får deres sidetal, og litteraturlisten kommer med.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;Alle genveje: Hjælp → Tastaturgenveje (Ctrl+/).&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1282" />
@@ -1800,8 +1804,8 @@ Mere under Hjælp → Første skridt.</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1617" />
-        <source>@%1 has no imported PDF yet (Project → Import PDF source)</source>
-        <translation>@%1 har endnu ingen importeret PDF (Projekt → Importér PDF-kilde)</translation>
+        <source>@%1 has no imported PDF yet (Project → Import a source)</source>
+        <translation>@%1 har endnu ingen importeret PDF (Projekt → Importér en kilde)</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1618" />
@@ -1843,15 +1847,6 @@ Mere under Hjælp → Første skridt.</translation>
         <location filename="../src/app/MainWindow.cpp" line="1718" />
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract har ingen data for tekstsproget (%1). Scannede sider læses som %2; installér sprogdata for et bedre resultat.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/MainWindow.cpp" line="1733" />
-        <location filename="../src/app/MainWindow.cpp" line="1740" />
-        <location filename="../src/app/MainWindow.cpp" line="1761" />
-        <location filename="../src/app/MainWindow.cpp" line="1768" />
-        <location filename="../src/app/MainWindow.cpp" line="1779" />
-        <source>Import PDF</source>
-        <translation>Importér PDF</translation>
     </message>
     <message>
         <location filename="../src/app/MainWindow.cpp" line="1733" />

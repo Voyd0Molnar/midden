@@ -36,7 +36,8 @@ SourceView::SourceView(QWidget *parent)
     QFont tf = m_title->font();
     tf.setWeight(QFont::DemiBold);
     m_title->setFont(tf);
-    m_title->setMinimumWidth(40);
+    // A long key gives way to the button beside it (cut at its end; the tooltip has it whole).
+    m_title->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
     m_page = new QSpinBox;
     m_page->setPrefix(tr("p. "));
@@ -67,13 +68,18 @@ SourceView::SourceView(QWidget *parent)
     m_fragmentButton->setEnabled(false);
     connect(m_fragmentButton, &QPushButton::clicked, this, &SourceView::createFragment);
 
+    // Two rows, so nothing is cut off in a panel of the usual width in any language:
+    // the key with the button that acts on the selection, then how the source is shown.
+    auto *titleRow = new QHBoxLayout;
+    titleRow->setContentsMargins(8, 4, 8, 0);
+    titleRow->addWidget(m_title, 1);
+    titleRow->addWidget(m_fragmentButton);
     auto *bar = new QHBoxLayout;
-    bar->setContentsMargins(8, 4, 8, 4);
-    bar->addWidget(m_title, 1);
+    bar->setContentsMargins(8, 2, 8, 4);
     bar->addWidget(m_page);
     bar->addWidget(m_pdfButton);
     bar->addWidget(m_textButton);
-    bar->addWidget(m_fragmentButton);
+    bar->addStretch(1);
 
     m_pdfView = new QPdfView;
     m_pdfView->setDocument(m_pdf);
@@ -112,6 +118,7 @@ SourceView::SourceView(QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
+    layout->addLayout(titleRow);
     layout->addLayout(bar);
     layout->addWidget(m_player);
     layout->addWidget(m_stack, 1);
@@ -163,6 +170,7 @@ bool SourceView::load(const QString &key)
         m_pdf->close();
         reload();
         m_title->setText(m_source.label.isEmpty() ? key : QStringLiteral("%1 · %2").arg(key, m_source.label));
+        m_title->setToolTip(m_title->text());
         m_page->setVisible(false);
         m_pdfButton->setVisible(false);
         m_textButton->setVisible(false);
@@ -193,6 +201,7 @@ bool SourceView::load(const QString &key)
     m_textView->setPlainText(shown);
 
     m_title->setText(key);
+    m_title->setToolTip(key);
     m_page->blockSignals(true);
     m_page->setRange(1 + m_source.pageShift, m_pdf->pageCount() + m_source.pageShift);
     m_page->blockSignals(false);
