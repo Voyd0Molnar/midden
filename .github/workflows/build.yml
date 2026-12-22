@@ -182,9 +182,10 @@ jobs:
       - name: Dependencies
         run: |
           brew install ninja qt libgit2 md4c tinyxml2 snowball extra-cmake-modules librsvg
-          # KSyntaxHighlighting is not in Homebrew: build the release that matches ECM
+          # KSyntaxHighlighting is not in Homebrew: build the release that matches ECM, from
+          # the KDE mirror on GitHub (invent.kde.org often refuses GitHub runners)
           ecm=$(brew list --versions extra-cmake-modules | awk '{print $2}')
-          git clone --depth 1 --branch "v${ecm%.*}.0" https://invent.kde.org/frameworks/syntax-highlighting.git ksh
+          git clone --depth 1 --branch "v${ecm%.*}.0" https://github.com/KDE/syntax-highlighting.git ksh
           cmake -S ksh -B ksh/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
             -DCMAKE_PREFIX_PATH="$(brew --prefix qt)" -DCMAKE_INSTALL_PREFIX="$HOME/kf6" \
             -DCMAKE_INSTALL_NAME_DIR="$HOME/kf6/lib"
