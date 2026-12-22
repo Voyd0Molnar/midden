@@ -95,7 +95,7 @@ bool citationAt(const QString &text, qsizetype pos, Citation *out)
     return false;
 }
 
-QString quoteBefore(const QString &text, qsizetype pos)
+QString quoteBefore(const QString &text, qsizetype pos, qsizetype *start)
 {
     qsizetype p = pos;
     while (p > 0 && (text.at(p - 1).isSpace() || text.at(p - 1) == u',' || text.at(p - 1) == u'.'))
@@ -116,6 +116,8 @@ QString quoteBefore(const QString &text, qsizetype pos)
             continue;
         const qsizetype limit = qMax<qsizetype>(0, p - 2000);
         for (qsizetype i = p - 2; i >= limit; --i) {
+            if (openings.contains(text.at(i)) && start)
+                *start = i;
             if (openings.contains(text.at(i)))
                 return text.mid(i + 1, p - i - 2).simplified();
             if (text.at(i) == u'\n' && i > 0 && text.at(i - 1) == u'\n')
@@ -137,6 +139,24 @@ QPair<QString, QString> quoteMarks(const QString &language)
     if (l == QLatin1String("ja"))
         return {QStringLiteral("「"), QStringLiteral("」")};
     return {QStringLiteral("“"), QStringLiteral("”")};
+}
+
+QString pageLocator(const QString &lang, int page)
+{
+    const QString l = lang.left(2);
+    if (l == QLatin1String("zh") || l == QLatin1String("ja"))
+        return QString::number(page);
+    if (l == QLatin1String("pl") || l == QLatin1String("da") || l == QLatin1String("de"))
+        return QStringLiteral("s. %1").arg(page);
+    if (l == QLatin1String("ru"))
+        return QStringLiteral("с. %1").arg(page);
+    return QStringLiteral("p. %1").arg(page);
+}
+
+QString gap(const QString &lang)
+{
+    const QString l = lang.left(2);
+    return l == QLatin1String("zh") || l == QLatin1String("ja") ? QString() : QStringLiteral(" ");
 }
 
 } // namespace Citations

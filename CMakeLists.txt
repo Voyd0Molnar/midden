@@ -41,6 +41,22 @@ else ()
     endif ()
 endif ()
 
+# Spelling: the system's own checker on Windows and macOS, Hunspell (MPL 1.1) elsewhere.
+if (WIN32)
+    set(MIDDEN_SPELL src/spell/WindowsDictionary.cpp)
+    set(MIDDEN_SPELL_LIBS ole32)
+elseif (APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 20)
+    set(MIDDEN_SPELL src/spell/MacDictionary.mm)
+    set(MIDDEN_SPELL_LIBS "-framework AppKit")
+else ()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(HUNSPELL REQUIRED IMPORTED_TARGET hunspell)
+    set(MIDDEN_SPELL src/spell/HunspellDictionary.cpp)
+    set(MIDDEN_SPELL_LIBS PkgConfig::HUNSPELL)
+endif ()
+
 include(cmake/MicroTeX.cmake)
 
 # The vi mode is its own MIT-licensed library, usable outside MIDDEN.
@@ -55,6 +71,10 @@ add_library(midden_core STATIC
     src/app/StagesBar.cpp src/app/StagesBar.h
     src/app/StandardButtons.cpp src/app/StandardButtons.h
     src/app/MainWindow.cpp src/app/MainWindow.h
+    src/app/ContextMenus.cpp src/app/WorkTools.cpp
+    src/check/WorkCheck.cpp src/check/WorkCheck.h src/check/CheckWindow.cpp src/check/CheckWindow.h
+    src/editor/CompletionList.cpp src/editor/CompletionList.h
+    src/app/WelcomePage.cpp src/app/WelcomePage.h
     src/editor/Editor.cpp src/editor/Editor.h
     src/editor/FindBar.cpp src/editor/FindBar.h
     src/project/ProjectData.cpp src/project/ProjectData.h
@@ -99,12 +119,14 @@ add_library(midden_core STATIC
     src/export/Exporter.cpp src/export/Exporter.h
     src/review/Remarks.cpp src/review/Remarks.h
     src/review/RemarksPanel.cpp src/review/RemarksPanel.h
+    src/sources/QuoteFinder.cpp src/sources/QuoteFinder.h
+    src/spell/SpellChecker.cpp src/spell/SpellChecker.h ${MIDDEN_SPELL}
     src/Tools.cpp src/Tools.h)
 target_include_directories(midden_core PUBLIC src)
 target_link_libraries(midden_core PUBLIC
     Qt6::Widgets Qt6::Pdf Qt6::PdfWidgets Qt6::Sql Qt6::Concurrent Qt6::Multimedia Qt6::Network
     KF6::SyntaxHighlighting md4c::md4c-html
-    microtex midden_vimode ${STEMMER_LIBRARY} ${MIDDEN_LIBGIT2})
+    microtex midden_vimode ${STEMMER_LIBRARY} ${MIDDEN_LIBGIT2} ${MIDDEN_SPELL_LIBS})
 target_include_directories(midden_core PRIVATE ${STEMMER_INCLUDE_DIR})
 add_dependencies(midden_core microtex_res)
 
@@ -145,7 +167,7 @@ endif ()
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history test_review)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history test_review test_spell test_worktools)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
         target_compile_definitions(${t} PRIVATE MIDDEN_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")

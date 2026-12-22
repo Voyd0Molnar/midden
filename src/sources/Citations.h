@@ -29,8 +29,13 @@ int pageFromLocator(const QString &locator);
 // A time stamp at the start of a locator ("12:34", "1:02:03.5") in ms, or -1.
 qint64 timeFromLocator(const QString &locator);
 // A quotation that ends right before `pos` („…”, “…”, «…», »…«, "…", 「…」), or empty.
-QString quoteBefore(const QString &text, qsizetype pos);
+// `start` gets the place of its opening mark.
+QString quoteBefore(const QString &text, qsizetype pos, qsizetype *start = nullptr);
 // Opening and closing quotation marks for a text language ("pl", "en", ...).
 QPair<QString, QString> quoteMarks(const QString &language);
+// A page the way the language writes it in a citation: "s. 3", "с. 3", "p. 3", bare "3" (zh, ja).
+QString pageLocator(const QString &lang, int page);
+// What stands between a quotation and its citation: a space, nothing in Chinese and Japanese.
+QString gap(const QString &lang);
 
 } // namespace Citations

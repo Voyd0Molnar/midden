@@ -3,9 +3,11 @@
 
 #include <QPlainTextEdit>
 
+#include "CompletionList.h"
 #include "sources/Citations.h"
 
 #include <QSet>
+#include <QTimer>
 #include <functional>
 
 namespace KSyntaxHighlighting {
@@ -13,6 +15,8 @@ class Repository;
 }
 class CitationHighlighter;
 class ViMode;
+class SpellChecker;
+class QMenu;
 
 // The writing pane: plain text or markdown in a centred column, with an
 // optional vi mode.
@@ -34,6 +38,9 @@ public:
 
     void setMarkdown(bool markdown);
     void setMonospace(bool mono);
+    // Points added to the usual size of the text.
+    void setTextSize(int steps);
+    int textSize() const { return m_textSize; }
     ViMode *vi() const { return m_vi; }
     int wordCount() const;
     // The text as it is. Hides QPlainTextEdit's, which turns no-break spaces into
@@ -50,6 +57,24 @@ public:
     void setLinkTooltip(std::function<QString(const QString &target)> provider) { m_linkTooltip = std::move(provider); }
     // Text for the tooltip over a citation item.
     void setCitationTooltip(std::function<QString(const Citations::Item &)> provider);
+    // What can be written after "@" (sources) or "[[" (notes and conclusions); asked once
+    // each time such a place is begun.
+    void setCompletionProvider(std::function<QList<Completion>(bool links)> provider) { m_completions = std::move(provider); }
+    CompletionList *completionList() const { return m_completion; }
+    // Underlines misspelled words in the part of the text that is on screen; null for none.
+    void setSpelling(SpellChecker *checker);
+    // The words underlined now, as ranges of the document.
+    QList<QPair<int, int>> misspelled() const { return m_misspelled; }
+    void updateSpelling();
+    // The menu for a place in the text: spelling, the program's own commands (the provider
+    // adds them), then cut, copy and paste. The caller deletes it.
+    void setMenuProvider(std::function<void(QMenu *, const QPoint &viewportPos)> provider) { m_menuProvider = std::move(provider); }
+    QMenu *buildMenu(const QPoint &viewportPos);
+    // The citation or the note link at a place, if any; `start` and `end` its range in the text.
+    bool citationAt(const QPoint &viewportPos, Citations::Item *item, QString *quote) const { return itemAt(viewportPos, item, quote); }
+    bool linkAt(const QPoint &viewportPos, QString *target) const { return noteLinkAt(viewportPos, target); }
+    // Puts text before and after the selection, or takes it away when it is there already.
+    void toggleAround(const QString &before, const QString &after);
     // Inserts text at the cursor as one undo step.
     void insertAtCursor(const QString &text);
 
@@ -81,6 +106,15 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
     void showEvent(QShowEvent *event) override;
     void changeEvent(QEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+    void inputMethodEvent(QInputMethodEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
+    // Files dropped here are the window's business (sources to import), not text to insert.
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragMoveEvent(QDragMoveEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void scrollContentsBy(int dx, int dy) override;
 
 private:
     void updateMargins();
@@ -90,6 +124,8 @@ private:
     void applyTheme();
     void paintStripes(QPaintEvent *event);
     void updateExtraSelections();
+    void updateCompletion(bool typed);
+    void complete(const QString &insert);
     QList<int> stripeColumns() const;
 
     KSyntaxHighlighting::Repository *m_repository;
@@ -105,6 +141,18 @@ private:
     bool m_transcript = false;
     QWidget *m_stripeArea = nullptr;
     QList<Stripe> m_stripes;
+    bool m_mono = false;
+    int m_textSize = 0;
+    std::function<QList<Completion>(bool)> m_completions;
+    CompletionList *m_completion = nullptr;
+    int m_completionStart = -1; // where the key or the name being typed begins
+    int m_completionDismissed = -1;
+    bool m_completionLinks = false;
+    SpellChecker *m_spelling = nullptr;
+    QTimer m_spellTimer;
+    QList<QPair<int, int>> m_misspelled;
+    int m_typedAt = -1; // where the last typing ended: that word is not finished yet
+    std::function<void(QMenu *, const QPoint &)> m_menuProvider;
     int m_playStart = -1;
     int m_playEnd = -1;
 };

@@ -16,6 +16,7 @@ LICENSE_FILE_MPL20=	${WRKSRC}/LICENSE
 LICENSE_FILE_MIT=	${WRKSRC}/third_party/microtex/LICENSE
 
 LIB_DEPENDS=	libgit2.so:devel/libgit2 \
+		libhunspell-1.7.so:textproc/hunspell \
 		libmd4c.so:textproc/md4c \
 		libstemmer.so:textproc/snowball \
 		libtinyxml2.so:textproc/tinyxml2

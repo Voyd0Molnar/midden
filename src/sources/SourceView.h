@@ -46,6 +46,11 @@ public:
     // Re-reads the transcript after it was corrected in the editor.
     void reload();
     QPlainTextEdit *textView() const { return m_textView; }
+    // What a citation of this place says: the printed page in view or selected; for an
+    // interview the moment (page is 0 then).
+    void citedPlace(int *page, qint64 *time) const;
+    // The selected words, as a quotation has them.
+    QString selectedQuote() const;
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -53,6 +58,8 @@ protected:
 signals:
     void fragmentCreated(const QString &id);
     void message(const QString &text);
+    // A right click on the page or the text.
+    void menuRequested(const QPoint &globalPos);
 
 private:
     bool load(const QString &key);

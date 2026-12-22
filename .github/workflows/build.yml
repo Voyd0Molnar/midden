@@ -38,7 +38,7 @@ jobs:
       - name: Install build tools
         run: |
           pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-multimedia qt6-webengine \
-            qt6-svg qt6-tools syntax-highlighting libgit2 md4c libstemmer tinyxml2 hicolor-icon-theme ttf-dejavu
+            qt6-svg qt6-tools syntax-highlighting libgit2 md4c libstemmer hunspell tinyxml2 hicolor-icon-theme ttf-dejavu
 
       - uses: actions/checkout@v6
         with:
@@ -99,7 +99,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates git build-essential dpkg-dev debhelper fakeroot file cmake ninja-build pkgconf g++ \
             qt6-base-dev qt6-multimedia-dev qt6-pdf-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
-            qt6-qpa-plugins libkf6syntaxhighlighting-dev libgit2-dev libmd4c-dev libstemmer-dev \
+            qt6-qpa-plugins libkf6syntaxhighlighting-dev libgit2-dev libmd4c-dev libstemmer-dev libhunspell-dev \
             libtinyxml2-dev desktop-file-utils appstream fonts-dejavu-core
 
       - uses: actions/checkout@v6

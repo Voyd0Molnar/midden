@@ -37,6 +37,7 @@ BuildRequires:  dejavu-serif-fonts
 BuildRequires:  cmake(KF6SyntaxHighlighting)
 BuildRequires:  pkgconfig(libgit2)
 BuildRequires:  pkgconfig(tinyxml2)
+BuildRequires:  pkgconfig(hunspell)
 BuildRequires:  md4c-devel
 BuildRequires:  libstemmer-devel
 # the window icon is an SVG
@@ -44,6 +45,7 @@ Requires:       qt6-qtsvg%{?_isa}
 Requires:       hicolor-icon-theme
 Recommends:     pandoc
 Suggests:       libreoffice-writer
+Suggests:       hunspell-en
 Suggests:       tesseract
 Suggests:       ffmpeg-free
 

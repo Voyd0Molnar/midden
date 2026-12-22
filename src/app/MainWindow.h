@@ -14,6 +14,8 @@
 #include <memory>
 
 #include "StagesBar.h"
+#include "check/WorkCheck.h"
+#include "editor/CompletionList.h"
 
 #include <QJsonObject>
 #include <QMainWindow>
@@ -46,6 +48,9 @@ class QMenu;
 
 class History;
 class FindBar;
+class SpellChecker;
+class WelcomePage;
+class CheckWindow;
 class QVBoxLayout;
 
 class MainWindow : public QMainWindow
@@ -152,6 +157,22 @@ public:
     void showSearch(bool ask = false);
     void updateSearchIndex();
     bool isIndexing() const { return m_indexing; }
+    // The first screen again, as a reminder of how the steps go together.
+    void showWelcome();
+    // Looks through all chapters for quotations without a source, wrong pages and dead links,
+    // in the background; the list stays open beside the window while they are put right.
+    void checkWork();
+    CheckWindow *checkWindow() const { return m_checkWindow; }
+    // What can be written after "@" (false) or "[[" (true).
+    QList<Completion> completions(bool links) const;
+    // Files dropped on the window: sources and recordings to import, or a project to open.
+    void openDropped(const QStringList &files);
+    SpellChecker *spelling() const { return m_spell; }
+    // Finds where the words in this range of the text come from and cites the place after
+    // them; a citation of the same source that is there already gets its page.
+    bool citeQuotation(int start, int end);
+    // The menu of the source panel: for the selected words, or the page in view.
+    QMenu *buildSourceMenu();
     void showClaim(const QString &id);
     // Ctrl+L: the selection becomes evidence for a conclusion (chosen or new).
     void evidenceForSelection();
@@ -163,6 +184,8 @@ public:
     QString fragmentFromSelection(QWidget **anchor = nullptr, QRect *at = nullptr);
 
 protected:
+    void dragEnterEvent(QDragEnterEvent *event) override;
+    void dropEvent(QDropEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -174,6 +197,8 @@ private:
     void buildThemeMenu(QMenu *menu);
     void buildProjectMenu(QMenu *menu);
     void importPdf();
+    void importSourceFile(const QString &file);
+    void addRecording(const QString &audio);
     void addInterviewDialog();
     void transcribeDialog(const QString &key);
     void updateTranscriptState();
@@ -200,6 +225,13 @@ private:
     void fileChangedOnDisk(const QString &path);
     void showAbout();
     void buildEditMenu();
+    void addEditorMenu(QMenu *menu, const QPoint &viewportPos);
+    void searchFor(const QString &words);
+    void setSpelling(bool on);
+    void welcomeStep(StagesBar::Stage stage);
+    void goToProblem(const WorkCheck::Problem &problem);
+    void fixProblem(const WorkCheck::Problem &problem);
+    void explainSpelling(); // why nothing is underlined, when there is no dictionary
     void rememberProject(const QString &root);
     void fillRecentMenu();
     void fillWelcomeRecent();
@@ -272,6 +304,12 @@ private:
     QAction *m_previewAction = nullptr;
     QAction *m_monoAction = nullptr;
     QList<QAction *> m_projectActions;
+    WelcomePage *m_welcome = nullptr;
+    CheckWindow *m_checkWindow = nullptr;
+    int m_checkRun = 0;
+    SpellChecker *m_spell = nullptr;
+    QAction *m_spellAction = nullptr;
+    QSet<QString> m_spellExplained;
     FindBar *m_findBar = nullptr;
     QLabel *m_privateBanner = nullptr;
     QMenu *m_recentMenu = nullptr;

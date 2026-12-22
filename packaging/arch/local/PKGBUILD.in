@@ -9,10 +9,15 @@ arch=('x86_64' 'aarch64')
 url='https://github.com/Voyd0Molnar/midden'
 license=('MPL-2.0' 'MIT')
 depends=('qt6-base' 'qt6-multimedia' 'qt6-webengine' 'qt6-svg' 'syntax-highlighting'
-         'libgit2' 'md4c' 'libstemmer' 'tinyxml2' 'hicolor-icon-theme')
+         'libgit2' 'md4c' 'libstemmer' 'hunspell' 'tinyxml2' 'hicolor-icon-theme')
 makedepends=('git' 'cmake' 'ninja' 'qt6-tools')
 checkdepends=('ttf-dejavu') # the tests write PDFs in DejaVu Serif
 optdepends=('pandoc-cli: export to DOCX and ODT'
+            'hunspell-en_gb: spelling in English texts'
+            'hunspell-pl: spelling in Polish texts'
+            'hunspell-ru: spelling in Russian texts'
+            'hunspell-de: spelling in German texts'
+            'hunspell-fr: spelling in French texts'
             'tectonic: LaTeX blocks in the preview and in exports'
             'texlive-latex: LaTeX blocks through pdflatex instead of tectonic'
             'libreoffice-fresh: ODT, DOCX and plain-text sources (printed to PDF)'

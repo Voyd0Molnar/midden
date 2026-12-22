@@ -5,6 +5,7 @@
 
 #include "ViMode.h"
 #include "map/LinkGraph.h"
+#include "spell/SpellChecker.h"
 
 #include <KSyntaxHighlighting/Definition>
 #include <KSyntaxHighlighting/Repository>
@@ -14,7 +15,11 @@
 #include <QMimeData>
 #include <QApplication>
 #include <QFontDatabase>
+#include <QContextMenuEvent>
 #include <QHelpEvent>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRegularExpression>
@@ -22,6 +27,8 @@
 #include <QTextBlock>
 #include <QTimer>
 #include <QToolTip>
+
+#include <memory>
 
 // Markdown highlighting plus citations: known keys in the link colour,
 // unknown ones with a wavy underline.
@@ -115,8 +122,312 @@ Editor::Editor(QWidget *parent)
     m_stripeArea->installEventFilter(this);
     m_stripeArea->hide();
     connect(this, &QPlainTextEdit::updateRequest, m_stripeArea, [this] { m_stripeArea->update(); });
+    m_spellTimer.setSingleShot(true);
+    m_spellTimer.setInterval(200);
+    connect(&m_spellTimer, &QTimer::timeout, this, &Editor::updateSpelling);
+    connect(document(), &QTextDocument::contentsChange, this, [this](int position, int, int added) {
+        m_typedAt = position + added;
+        m_spellTimer.start();
+    });
+    connect(this, &QPlainTextEdit::cursorPositionChanged, this, [this] {
+        if (textCursor().position() != m_typedAt) { // the word is left: it can be checked
+            m_typedAt = -1;
+            m_spellTimer.start();
+        }
+    });
+    m_completion = new CompletionList(this);
+    connect(m_completion, &CompletionList::accepted, this, &Editor::complete);
+    connect(m_completion, &CompletionList::dismissed, this, [this] { m_completionDismissed = m_completionStart; });
+    connect(this, &QPlainTextEdit::cursorPositionChanged, this, [this] { updateCompletion(false); });
+    connect(m_vi, &ViMode::modeChanged, this, [this] { updateCompletion(false); });
     applyTheme();
     setMarkdown(true);
+}
+
+void Editor::setTextSize(int steps)
+{
+    steps = qBound(-4, steps, 24);
+    if (steps == m_textSize)
+        return;
+    m_textSize = steps;
+    setMonospace(m_mono);
+}
+
+void Editor::wheelEvent(QWheelEvent *event)
+{
+    if (event->modifiers() == Qt::ControlModifier && event->angleDelta().y() != 0) {
+        setTextSize(m_textSize + (event->angleDelta().y() > 0 ? 1 : -1));
+        event->accept();
+        return;
+    }
+    QPlainTextEdit::wheelEvent(event);
+}
+
+void Editor::dragEnterEvent(QDragEnterEvent *event)
+{
+    if (event->mimeData()->hasUrls())
+        event->ignore();
+    else
+        QPlainTextEdit::dragEnterEvent(event);
+}
+
+void Editor::dragMoveEvent(QDragMoveEvent *event)
+{
+    if (event->mimeData()->hasUrls())
+        event->ignore();
+    else
+        QPlainTextEdit::dragMoveEvent(event);
+}
+
+void Editor::dropEvent(QDropEvent *event)
+{
+    if (event->mimeData()->hasUrls())
+        event->ignore();
+    else
+        QPlainTextEdit::dropEvent(event);
+}
+
+void Editor::keyPressEvent(QKeyEvent *event)
+{
+    const int revision = document()->revision();
+    QPlainTextEdit::keyPressEvent(event);
+    if (document()->revision() != revision)
+        updateCompletion(true);
+}
+
+void Editor::inputMethodEvent(QInputMethodEvent *event)
+{
+    QPlainTextEdit::inputMethodEvent(event);
+    if (!event->commitString().isEmpty())
+        updateCompletion(true);
+}
+
+void Editor::updateCompletion(bool typed)
+{
+    if (!typed && m_completion->isHidden())
+        return;
+    const QTextCursor c = textCursor();
+    const bool writing = m_completions && m_markdown && !m_transcript && !isReadOnly() && !c.hasSelection()
+        && (!m_vi->isEnabled() || m_vi->mode() == ViMode::Insert);
+    static const QRegularExpression key(QStringLiteral("(?:^|[^\\p{L}\\p{N}.@/\\\\])@([\\p{L}\\p{N}_][\\p{L}\\p{N}_:.#$%&+?<>~/-]*|)$"));
+    static const QRegularExpression link(QStringLiteral("\\[\\[([^\\[\\]|#]*)$"));
+    const QString before = writing ? c.block().text().left(c.positionInBlock()) : QString();
+    auto m = link.match(before);
+    const bool links = m.hasMatch();
+    if (!links)
+        m = key.match(before);
+    if (!m.hasMatch()) {
+        m_completion->hide();
+        m_completionStart = m_completionDismissed = -1;
+        return;
+    }
+    const int start = c.block().position() + int(m.capturedStart(1));
+    if (start == m_completionDismissed)
+        return;
+    m_completionDismissed = -1;
+    if (start != m_completionStart || links != m_completionLinks || m_completion->isHidden()) {
+        m_completionStart = start;
+        m_completionLinks = links;
+        m_completion->setItems(m_completions(links));
+    }
+    m_completion->filter(m.captured(1));
+    QRect at = cursorRect();
+    at.translate(viewport()->pos());
+    m_completion->placeAt(at);
+}
+
+void Editor::complete(const QString &insert)
+{
+    m_completion->hide();
+    QTextCursor c = textCursor();
+    if (m_completionStart < 0 || insert.isEmpty() || c.position() < m_completionStart)
+        return;
+    const QTextBlock block = c.block();
+    const QString line = block.text();
+    int end = c.positionInBlock();
+    // The rest of a name that is being changed goes too.
+    const auto part = [&](QChar ch) {
+        return m_completionLinks ? ch != u'[' && ch != u']' && ch != u'|' && ch != u'#'
+                                 : ch.isLetterOrNumber() || QStringLiteral("_:.#$%&+?<>~/-").contains(ch);
+    };
+    int rest = end;
+    while (rest < line.size() && part(line.at(rest)))
+        ++rest;
+    const qsizetype open = line.lastIndexOf(u'[', qMax(0, end - 1)), closed = line.lastIndexOf(u']', qMax(0, end - 1));
+    const QString after = line.mid(rest);
+    QString text = insert;
+    int back = 0;
+    int start = m_completionStart;
+    if (m_completionLinks) {
+        // Without its end the link runs to the end of the line: only what was typed is replaced.
+        const bool ended = after.startsWith(QLatin1String("]]")) || after.startsWith(u'|') || after.startsWith(u'#');
+        if (ended)
+            end = rest;
+        else
+            text += QLatin1String("]]");
+    } else {
+        const bool inside = open >= 0 && open > closed;
+        const qsizetype nextOpen = after.indexOf(u'['), nextClose = after.indexOf(u']');
+        const bool ended = inside && nextClose >= 0 && (nextOpen < 0 || nextClose < nextOpen);
+        // In closed brackets the letters after the cursor are the old key; in open ones they
+        // are the text the citation is being written in front of.
+        if (ended)
+            end = rest;
+        else { // "[@key|]": a page can be written at once
+            text += u']';
+            back = 1;
+        }
+        if (!inside) {
+            text.prepend(QLatin1String("[@"));
+            --start; // the "@" typed
+        }
+    }
+    c.setPosition(start);
+    c.setPosition(block.position() + end, QTextCursor::KeepAnchor);
+    c.insertText(text);
+    if (back)
+        c.movePosition(QTextCursor::Left, QTextCursor::MoveAnchor, back);
+    m_completionStart = -1;
+    m_completionDismissed = -1;
+    setTextCursor(c);
+}
+
+void Editor::setSpelling(SpellChecker *checker)
+{
+    if (m_spelling == checker)
+        return;
+    if (m_spelling)
+        disconnect(m_spelling, nullptr, this, nullptr);
+    m_spelling = checker;
+    if (m_spelling)
+        connect(m_spelling, &SpellChecker::changed, this, [this] { m_spellTimer.start(); });
+    updateSpelling();
+}
+
+void Editor::updateSpelling()
+{
+    m_misspelled.clear();
+    if (m_spelling && m_spelling->isAvailable()) {
+        const auto kind = m_transcript ? Prose::Kind::Transcript : m_markdown ? Prose::Kind::Markdown : Prose::Kind::Plain;
+        const int first = firstVisibleBlock().blockNumber();
+        const int bottom = cursorForPosition(QPoint(viewport()->width(), viewport()->height())).position();
+        // A paragraph longer than the screen: only its part in view.
+        const int top = cursorForPosition(QPoint(0, 0)).position();
+        const int typed = hasFocus() && textCursor().position() == m_typedAt ? m_typedAt : -1;
+        Prose::State state;
+        for (QTextBlock b = document()->begin(); b.isValid() && b.position() <= bottom; b = b.next()) {
+            if (b.blockNumber() < first || b.length() > 100000) {
+                Prose::skipLine(b.text(), &state, kind);
+                continue;
+            }
+            for (const Prose::Word &w : m_spelling->mistakes(b.text(), &state, kind)) {
+                const int start = b.position() + w.start, end = start + w.length;
+                if (end >= top && start <= bottom && end != typed)
+                    m_misspelled << QPair<int, int>{start, end};
+            }
+        }
+    }
+    updateExtraSelections();
+}
+
+void Editor::scrollContentsBy(int dx, int dy)
+{
+    QPlainTextEdit::scrollContentsBy(dx, dy);
+    if (dy && m_spelling)
+        m_spellTimer.start();
+    if (dy && m_completion)
+        m_completion->hide();
+}
+
+QMenu *Editor::buildMenu(const QPoint &viewportPos)
+{
+    QMenu *standard = createStandardContextMenu(viewportPos);
+    auto *menu = new QMenu(this);
+    const int at = cursorForPosition(viewportPos).position();
+    if (m_spelling) {
+        for (const auto &[start, end] : std::as_const(m_misspelled)) {
+            if (at < start || at > end || end >= document()->characterCount())
+                continue;
+            QTextCursor c(document());
+            c.setPosition(start);
+            c.setPosition(end, QTextCursor::KeepAnchor);
+            const QString word = c.selectedText();
+            const QStringList words = m_spelling->suggestions(word);
+            for (const QString &s : words) {
+                QAction *a = menu->addAction(QString(s).replace(u'&', QLatin1String("&&")), this, [this, c, s]() mutable {
+                    c.insertText(s);
+                    setTextCursor(c);
+                });
+                QFont f = a->font();
+                f.setBold(true);
+                a->setFont(f);
+            }
+            if (words.isEmpty())
+                menu->addAction(tr("No suggestions"))->setEnabled(false);
+            menu->addAction(tr("Add “%1” to the project’s dictionary").arg(word), this, [this, word] { m_spelling->addWord(word); });
+            menu->addSeparator();
+            break;
+        }
+        QTextCursor c = cursorForPosition(viewportPos);
+        c.select(QTextCursor::WordUnderCursor);
+        const QString own = c.selectedText();
+        if (!own.isEmpty() && m_spelling->isOwnWord(own)) {
+            menu->addAction(tr("Remove “%1” from the project’s dictionary").arg(own), this,
+                            [this, own] { m_spelling->removeWord(own); });
+            menu->addSeparator();
+        }
+    }
+    if (m_menuProvider) {
+        const qsizetype before = menu->actions().size();
+        m_menuProvider(menu, viewportPos);
+        if (menu->actions().size() != before)
+            menu->addSeparator();
+    }
+    const QList<QAction *> actions = standard->actions();
+    for (QAction *a : actions) {
+        a->setParent(menu);
+        menu->addAction(a);
+    }
+    delete standard;
+    return menu;
+}
+
+void Editor::contextMenuEvent(QContextMenuEvent *event)
+{
+    // Asked for with the keyboard: at the cursor, not where the mouse happens to be.
+    const bool keyboard = event->reason() == QContextMenuEvent::Keyboard;
+    const QPoint pos = keyboard ? cursorRect().center() : viewport()->mapFromGlobal(event->globalPos());
+    if (!textCursor().hasSelection()) // what the menu inserts goes where it was opened
+        setTextCursor(cursorForPosition(pos));
+    std::unique_ptr<QMenu> menu(buildMenu(pos));
+    menu->exec(keyboard ? viewport()->mapToGlobal(cursorRect().bottomLeft()) : event->globalPos());
+    event->accept();
+}
+
+void Editor::toggleAround(const QString &before, const QString &after)
+{
+    QTextCursor c = textCursor();
+    if (!c.hasSelection())
+        return;
+    const int start = c.selectionStart(), end = c.selectionEnd();
+    QTextCursor around(document());
+    around.setPosition(qMax<int>(0, start - int(before.size())));
+    around.setPosition(qMin<int>(document()->characterCount() - 1, end + int(after.size())), QTextCursor::KeepAnchor);
+    const QString inside = c.selectedText();
+    int from = start + int(before.size());
+    // "**bold**" is not italics with one mark taken away.
+    const bool there = start >= before.size() && around.selectedText() == before + inside + after
+        && !(before == QLatin1String("*") && around.selectionStart() > 0
+             && document()->characterAt(around.selectionStart() - 1) == u'*');
+    if (there) {
+        around.insertText(inside);
+        from = start - int(before.size());
+    } else {
+        c.insertText(before + inside + after);
+    }
+    c.setPosition(from);
+    c.setPosition(from + int(inside.size()), QTextCursor::KeepAnchor);
+    setTextCursor(c);
 }
 
 void Editor::setTranscriptMode(bool on)
@@ -164,6 +475,18 @@ void Editor::updateExtraSelections()
         sel.cursor = QTextCursor(document());
         sel.cursor.setPosition(qMin(m_playStart, document()->characterCount() - 1));
         sel.cursor.setPosition(qMin(m_playEnd, document()->characterCount() - 1), QTextCursor::KeepAnchor);
+        list << sel;
+    }
+    const bool dark = palette().color(QPalette::Base).lightness() < 128;
+    for (const auto &[start, end] : std::as_const(m_misspelled)) {
+        if (end >= document()->characterCount())
+            continue;
+        QTextEdit::ExtraSelection sel;
+        sel.format.setUnderlineStyle(QTextCharFormat::WaveUnderline);
+        sel.format.setUnderlineColor(dark ? QColor(0xe0, 0x6c, 0x5c) : QColor(0xc0, 0x39, 0x2b));
+        sel.cursor = QTextCursor(document());
+        sel.cursor.setPosition(start);
+        sel.cursor.setPosition(end, QTextCursor::KeepAnchor);
         list << sel;
     }
     setExtraSelections(list);
@@ -290,9 +613,10 @@ void Editor::setMarkdown(bool markdown)
 
 void Editor::setMonospace(bool mono)
 {
+    m_mono = mono;
     QFont f = mono ? QFontDatabase::systemFont(QFontDatabase::FixedFont) : QApplication::font();
     if (f.pointSizeF() > 0)
-        f.setPointSizeF(qMax(11.0, f.pointSizeF() * 1.15));
+        f.setPointSizeF(qMax(6.0, qMax(11.0, f.pointSizeF() * 1.15) + m_textSize));
     setFont(f);
     setTabStopDistance(fontMetrics().horizontalAdvance(QLatin1Char(' ')) * 4);
     updateMargins();
@@ -459,6 +783,8 @@ void Editor::mouseMoveEvent(QMouseEvent *event)
 void Editor::resizeEvent(QResizeEvent *event)
 {
     QPlainTextEdit::resizeEvent(event);
+    if (m_spelling)
+        m_spellTimer.start();
     updateMargins();
 }
 

@@ -4,6 +4,7 @@
 #include "StagesBar.h"
 #include "Themes.h"
 #include "Tools.h"
+#include "WelcomePage.h"
 #include "ViMode.h"
 #include "editor/Editor.h"
 #include "editor/FindBar.h"
@@ -15,6 +16,7 @@
 #include "sources/ImportDialog.h"
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
+#include "spell/SpellChecker.h"
 #include "sources/SourcesPanel.h"
 #include "sources/Zotero.h"
 #include "review/RemarksPanel.h"
@@ -24,6 +26,7 @@
 #include "search/SearchIndex.h"
 #include "search/SearchPanel.h"
 #include "claims/Claims.h"
+#include "check/CheckWindow.h"
 #include "claims/ClaimsPanel.h"
 #include "coding/Anchors.h"
 #include "coding/Picker.h"
@@ -66,6 +69,7 @@
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QTimer>
 #include <QStringDecoder>
 #include <QTabWidget>
 #include <QTreeView>
@@ -94,20 +98,6 @@
 #include <QtConcurrent>
 
 namespace {
-// A page label pandoc recognises in the text's language.
-// A page in a citation as the text's language writes it: "s. 12", "с. 12", "p. 12";
-// Chinese and Japanese texts give the bare number.
-QString pageLocator(const QString &lang, int page)
-{
-    const QString l = lang.left(2);
-    if (l == QLatin1String("zh") || l == QLatin1String("ja"))
-        return QString::number(page);
-    if (l == QLatin1String("pl") || l == QLatin1String("da") || l == QLatin1String("de"))
-        return QStringLiteral("s. %1").arg(page);
-    if (l == QLatin1String("ru"))
-        return QStringLiteral("с. %1").arg(page);
-    return QStringLiteral("p. %1").arg(page);
-}
 
 // A text cut to about `length` characters at a word, with "…" when it was cut.
 QString shortened(const QString &text, int length)
@@ -121,13 +111,6 @@ QString shortened(const QString &text, int length)
     return t.left(cut).trimmed() + QStringLiteral("…");
 }
 
-// What goes between a closing quotation mark and its citation: nothing after
-// Chinese and Japanese full-width marks, a space elsewhere.
-QString citationGap(const QString &lang)
-{
-    const QString l = lang.left(2);
-    return l == QLatin1String("zh") || l == QLatin1String("ja") ? QString() : QStringLiteral(" ");
-}
 
 // A rounded panel on the window background. Children keep a small inset so
 // their square corners stay inside the curve.
@@ -187,6 +170,10 @@ void MainWindow::buildUi()
     m_blocks = new LatexBlocks(this);
     m_editor = new Editor;
     m_editor->installEventFilter(this);
+    m_spell = new SpellChecker(this);
+    m_editor->setCompletionProvider([this](bool links) { return completions(links); });
+    setAcceptDrops(true);
+    m_editor->setMenuProvider([this](QMenu *menu, const QPoint &pos) { addEditorMenu(menu, pos); });
     m_preview = new PreviewPanel(m_blocks);
 
     m_model = new QFileSystemModel(this);
@@ -313,70 +300,19 @@ void MainWindow::buildUi()
     m_leftCard->setMinimumWidth(240);
     m_rightCard->setMinimumWidth(300);
 
-    // Shown until a project is open.
-    auto *welcome = new QWidget;
-    auto *wl = new QVBoxLayout(welcome);
-    wl->addStretch();
-    auto *logo = new QLabel;
-    {
-        // The icon is a dark tile: rounded like an app icon, not a black box on a light window.
-        const qreal dpr = devicePixelRatioF();
-        const QPixmap icon = QIcon(QStringLiteral(":/icons/midden.svg")).pixmap(QSize(128, 128), dpr);
-        QPixmap rounded(icon.size());
-        rounded.setDevicePixelRatio(icon.devicePixelRatio());
-        rounded.fill(Qt::transparent);
-        QPainter painter(&rounded);
-        painter.setRenderHint(QPainter::Antialiasing);
-        QPainterPath clip;
-        clip.addRoundedRect(QRectF(0, 0, 128, 128), 26, 26);
-        painter.setClipPath(clip);
-        painter.drawPixmap(0, 0, icon);
-        painter.end();
-        logo->setPixmap(rounded);
-    }
-    logo->setAlignment(Qt::AlignCenter);
-    logo->setAccessibleName(QStringLiteral("MIDDEN"));
-    wl->addWidget(logo);
-    auto *title = new QLabel(QStringLiteral("MIDDEN"));
-    QFont tf = title->font();
-    tf.setPointSizeF(tf.pointSizeF() * 2.4);
-    tf.setWeight(QFont::DemiBold);
-    title->setFont(tf);
-    title->setAlignment(Qt::AlignCenter);
-    auto *sub = new QLabel(tr("Margins, Interviews, Drafts, Data, Evidence, Notes"));
-    sub->setAlignment(Qt::AlignCenter);
-    sub->setForegroundRole(QPalette::PlaceholderText);
-    auto *newBtn = new QPushButton(tr("New project…"));
-    auto *openBtn = new QPushButton(tr("Open project…"));
-    connect(newBtn, &QPushButton::clicked, this, &MainWindow::newProject);
-    connect(openBtn, &QPushButton::clicked, this, &MainWindow::chooseProject);
-    wl->addWidget(title);
-    wl->addWidget(sub);
-    wl->addSpacing(24);
-    for (QPushButton *b : {newBtn, openBtn}) {
-        b->setMinimumWidth(220);
-        wl->addWidget(b, 0, Qt::AlignHCenter);
-    }
-    if (!Tools::exampleProject().isEmpty()) {
-        auto *exampleBtn = new QPushButton(tr("Try the example project"));
-        exampleBtn->setToolTip(tr("A short project on a classic of philosophy, with a source, codes, conclusions "
-                                  "and chapters, copied into Documents/MIDDEN"));
-        exampleBtn->setFlat(true);
-        exampleBtn->setMinimumWidth(220);
-        connect(exampleBtn, &QPushButton::clicked, this, &MainWindow::openExampleProject);
-        wl->addWidget(exampleBtn, 0, Qt::AlignHCenter);
-    }
-    // Projects opened lately, one click each.
-    m_welcomeRecentBox = new QWidget;
-    m_welcomeRecent = new QVBoxLayout(m_welcomeRecentBox);
-    m_welcomeRecent->setContentsMargins(0, 20, 0, 0);
-    m_welcomeRecent->setSpacing(2);
-    wl->addWidget(m_welcomeRecentBox, 0, Qt::AlignHCenter);
+    // Shown until a project is open, and from the Help menu.
+    m_welcome = new WelcomePage;
+    connect(m_welcome, &WelcomePage::newRequested, this, &MainWindow::newProject);
+    connect(m_welcome, &WelcomePage::openRequested, this, &MainWindow::chooseProject);
+    connect(m_welcome, &WelcomePage::exampleRequested, this, &MainWindow::openExampleProject);
+    connect(m_welcome, &WelcomePage::backRequested, this, [this] { m_stack->setCurrentIndex(1); });
+    connect(m_welcome, &WelcomePage::stepChosen, this, &MainWindow::welcomeStep);
+    m_welcomeRecentBox = m_welcome->recentBox();
+    m_welcomeRecent = m_welcome->recentLayout();
     fillWelcomeRecent();
-    wl->addStretch();
 
     m_stack = new QStackedWidget;
-    m_stack->addWidget(welcome);
+    m_stack->addWidget(m_welcome);
     auto *workspace = new QWidget;
     auto *wsl = new QVBoxLayout(workspace);
     wsl->setContentsMargins(8, 2, 8, 0);
@@ -459,6 +395,10 @@ void MainWindow::buildUi()
     });
     connect(m_sourceView, &SourceView::message, this, [this](const QString &t) { statusBar()->showMessage(t, 6000); });
     connect(m_sourceView, &SourceView::fragmentCreated, m_sources, &SourcesPanel::selectFragment);
+    connect(m_sourceView, &SourceView::menuRequested, this, [this](const QPoint &globalPos) {
+        std::unique_ptr<QMenu> menu(buildSourceMenu());
+        menu->exec(globalPos);
+    });
     connect(m_editor, &Editor::citationActivated, this, [this](const Citations::Item &item, const QString &quote) {
         openCitation(item.key, item.page, quote, item.time);
     });
@@ -649,6 +589,8 @@ void MainWindow::buildMenus()
     workDocx->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
     QAction *workOdt = file->addAction(tr("Export the whole work to OpenDocu&ment (ODT)…"), this,
                                        [this] { exportWork(QStringLiteral("odt")); });
+    QAction *check = file->addAction(tr("Chec&k the whole work…"), this, &MainWindow::checkWork);
+    check->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_K));
     QAction *remarks = file->addAction(tr("Read &remarks from a reviewed DOCX…"), this, [this] { readRemarks(); });
     QAction *showExports = file->addAction(tr("Show &exports folder"), this, [this] {
         QDir().mkpath(m_project.exportDir());
@@ -657,8 +599,10 @@ void MainWindow::buildMenus()
     file->addSeparator();
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
     quit->setMenuRole(QAction::QuitRole);
-    m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, remarks, showExports};
+    m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, check, remarks, showExports};
     auto *exportMenu = new QMenu(this);
+    exportMenu->addAction(check);
+    exportMenu->addSeparator();
     exportMenu->addActions({workDocx, workOdt});
     exportMenu->addSeparator();
     exportMenu->addActions({docx, odt});
@@ -786,6 +730,13 @@ void MainWindow::buildMenus()
     m_monoAction = view->addAction(tr("&Monospaced font"));
     m_monoAction->setCheckable(true);
     connect(m_monoAction, &QAction::toggled, m_editor, &Editor::setMonospace);
+    QAction *larger = view->addAction(tr("&Larger text"), this, [this] { m_editor->setTextSize(m_editor->textSize() + 1); });
+    // Ctrl and the "+" key itself, with or without Shift.
+    larger->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_Plus), QKeySequence(Qt::CTRL | Qt::Key_Equal)});
+    QAction *smaller = view->addAction(tr("S&maller text"), this, [this] { m_editor->setTextSize(m_editor->textSize() - 1); });
+    smaller->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Minus));
+    QAction *usual = view->addAction(tr("&Usual text size"), this, [this] { m_editor->setTextSize(0); });
+    usual->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_0));
     view->addSeparator();
     m_treeAction = view->addAction(tr("Project &files"));
     m_treeAction->setCheckable(true);
@@ -828,6 +779,7 @@ void MainWindow::buildMenus()
     buildLanguageMenu(view->addMenu(tr("&Language")));
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
+    help->addAction(tr("&How MIDDEN works"), this, &MainWindow::showWelcome);
     help->addAction(tr("&First steps"), this, &MainWindow::showFirstSteps);
     if (!Tools::exampleProject().isEmpty())
         help->addAction(tr("Open the &example project"), this, &MainWindow::openExampleProject);
@@ -837,8 +789,11 @@ void MainWindow::buildMenus()
     QAction *about = help->addAction(tr("&About MIDDEN"), this, &MainWindow::showAbout);
     about->setMenuRole(QAction::AboutRole);
 
-    for (QAction *a : m_projectActions)
+    for (QAction *a : m_projectActions) {
         a->setEnabled(false);
+        // Chosen while the start screen is shown again: what it does is behind that screen.
+        connect(a, &QAction::triggered, this, [this] { m_stack->setCurrentIndex(1); });
+    }
 }
 
 void MainWindow::buildThemeMenu(QMenu *menu)
@@ -917,8 +872,10 @@ void MainWindow::restoreSettings()
     QSettings s;
     restoreGeometry(s.value(QStringLiteral("window/geometry")).toByteArray());
     m_splitter->restoreState(s.value(QStringLiteral("window/splitter")).toByteArray());
+    m_editor->setTextSize(s.value(QStringLiteral("editor/textSize"), 0).toInt());
     m_monoAction->setChecked(s.value(QStringLiteral("editor/monospace"), false).toBool());
     m_viAction->setChecked(s.value(QStringLiteral("editor/vi"), false).toBool());
+    m_spellAction->setChecked(s.value(QStringLiteral("editor/spelling"), true).toBool());
     m_stagesAction->setChecked(s.value(QStringLiteral("view/stages"), true).toBool());
     m_menuBarAction->setChecked(s.value(QStringLiteral("view/menubar"), true).toBool());
     m_treeAction->setChecked(s.value(QStringLiteral("view/files"), true).toBool());
@@ -942,8 +899,10 @@ void MainWindow::closeEvent(QCloseEvent *event)
     QSettings s;
     s.setValue(QStringLiteral("window/geometry"), saveGeometry());
     s.setValue(QStringLiteral("window/splitter"), m_splitter->saveState());
+    s.setValue(QStringLiteral("editor/textSize"), m_editor->textSize());
     s.setValue(QStringLiteral("editor/monospace"), m_monoAction->isChecked());
     s.setValue(QStringLiteral("editor/vi"), m_viAction->isChecked());
+    s.setValue(QStringLiteral("editor/spelling"), m_spellAction->isChecked());
     s.setValue(QStringLiteral("view/stages"), m_stagesAction->isChecked());
     s.setValue(QStringLiteral("view/menubar"), m_menuBarAction->isChecked());
     s.setValue(QStringLiteral("view/files"), m_treeAction->isChecked());
@@ -987,6 +946,11 @@ bool MainWindow::openProject(const QString &root, const QString &file)
         const QString ui = QLocale().name();
         m_data->setSetting(QStringLiteral("language"), ui.startsWith(QLatin1String("zh")) ? QStringLiteral("zh_CN") : ui.left(2));
     }
+    ++m_checkRun; // a check of the project open before is of no use now
+    if (m_checkWindow)
+        m_checkWindow->hide();
+    m_spell->setLanguage(textLanguage());
+    m_spell->setWordsFile(m_project.root() + QStringLiteral("/dictionary.txt"));
     reloadBibliography();
     m_sources->setProject(m_data, &m_bib);
     m_codesPanel->setProject(m_data);
@@ -1046,11 +1010,14 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     rebuildMap();
     QSettings().setValue(QStringLiteral("project/last"), m_project.root());
     rememberProject(m_project.root());
+    explainSpelling();
     return true;
 }
 
 bool MainWindow::openFile(const QString &path)
 {
+    if (m_project.isOpen())
+        m_stack->setCurrentIndex(1);
     if (path == m_file)
         return true;
     if (!leaveText())
@@ -1382,6 +1349,12 @@ void MainWindow::exportWork(const QString &format)
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
     QPushButton *go = buttons->addButton(tr("&Export"), QDialogButtonBox::AcceptRole);
     go->setDefault(true);
+    QPushButton *check = buttons->addButton(tr("Chec&k first…"), QDialogButtonBox::ActionRole);
+    check->setToolTip(tr("Finds quotations without a source, wrong pages and links that lead nowhere"));
+    connect(check, &QPushButton::clicked, &dialog, [this, &dialog] {
+        dialog.reject();
+        QTimer::singleShot(0, this, &MainWindow::checkWork);
+    });
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     connect(list, &QListWidget::itemChanged, go, [list, go] {
@@ -1440,7 +1413,7 @@ Exporter::Options MainWindow::exportOptions() const
                 if (f.timeStart >= 0)
                     items << QStringLiteral("@%1 %2").arg(f.source, Transcript::formatShort(f.timeStart));
                 else if (f.page > 0)
-                    items << QStringLiteral("@%1, %2").arg(f.source, pageLocator(lang, f.page));
+                    items << QStringLiteral("@%1, %2").arg(f.source, Citations::pageLocator(lang, f.page));
                 else
                     items << u'@' + f.source;
             }
@@ -1511,9 +1484,12 @@ void MainWindow::updateTitle()
 
 void MainWindow::showAbout()
 {
-    const QString tools = tr("pandoc: %1<br/>TeX engine: %2")
+    QString tools = tr("pandoc: %1<br/>TeX engine: %2")
                               .arg(Tools::pandoc().isEmpty() ? tr("not found") : Tools::pandoc(),
                                    LatexBlocks::engine().isEmpty() ? tr("not found") : LatexBlocks::engine());
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
+    tools += QStringLiteral("<br/>") + tr("Spelling: %1").arg(QStringLiteral("Hunspell (MPL 1.1 / GPL 2 / LGPL 2.1)"));
+#endif
     QMessageBox::about(
         this, tr("About MIDDEN"),
         tr("<h3>MIDDEN %1</h3>"
@@ -1566,6 +1542,8 @@ void MainWindow::buildProjectMenu(QMenu *menu)
     m_languageMenu->setToolTip(tr("Used for quotation marks, OCR and citation formatting in exports"));
     connect(group, &QActionGroup::triggered, this, [this](QAction *a) {
         m_data->setSetting(QStringLiteral("language"), a->data().toString());
+        m_spell->setLanguage(textLanguage());
+        explainSpelling();
         m_indexTimer.start();
     });
     menu->addSeparator();
@@ -1774,13 +1752,13 @@ void MainWindow::insertQuote(const QString &fragmentId)
     const QString lang = textLanguage();
     const auto [open, close] = Citations::quoteMarks(lang);
     if (f.timeStart >= 0) { // an interview: the moment in the recording
-        m_editor->insertAtCursor(QStringLiteral("%1%2%3%4[@%5 %6]").arg(open, f.quote, close, citationGap(lang), f.source,
+        m_editor->insertAtCursor(QStringLiteral("%1%2%3%4[@%5 %6]").arg(open, f.quote, close, Citations::gap(lang), f.source,
                                                                           Transcript::formatShort(f.timeStart)));
         m_editor->setFocus();
         return;
     }
     m_editor->insertAtCursor(QStringLiteral("%1%2%3%4[@%5, %6]")
-                                 .arg(open, f.quote, close, citationGap(lang), f.source, pageLocator(lang, f.page)));
+                                 .arg(open, f.quote, close, Citations::gap(lang), f.source, Citations::pageLocator(lang, f.page)));
     m_editor->setFocus();
 }
 
@@ -1809,7 +1787,13 @@ void MainWindow::importPdf()
     const QString file = QFileDialog::getOpenFileName(
         this, tr("Import a source"), QString(),
         tr("PDFs and texts (%1)").arg(patterns.join(u' ')) + QStringLiteral(";;") + tr("PDF files (*.pdf)"));
-    if (file.isEmpty())
+    if (!file.isEmpty())
+        importSourceFile(file);
+}
+
+void MainWindow::importSourceFile(const QString &file)
+{
+    if (!m_project.isOpen())
         return;
     // ODT, DOCX and plain text are printed to PDF first, so citations get real pages.
     QTemporaryDir printed;
@@ -1955,10 +1939,30 @@ void MainWindow::rebuildMap()
     m_mapStale = false;
 }
 
+void MainWindow::showWelcome()
+{
+    m_welcome->setProjectOpen(m_project.isOpen());
+    m_stack->setCurrentIndex(0);
+}
+
+void MainWindow::welcomeStep(StagesBar::Stage stage)
+{
+    if (!m_project.isOpen())
+        openExampleProject();
+    if (!m_project.isOpen()) // not copied, or the user thought better of it
+        return;
+    m_stack->setCurrentIndex(1);
+    if (stage == StagesBar::Export)
+        QTimer::singleShot(0, this, [this] { m_stagesBar->tile(StagesBar::Export)->showMenu(); });
+    else
+        goToStage(stage);
+}
+
 void MainWindow::goToStage(StagesBar::Stage stage)
 {
     if (!m_project.isOpen())
         return;
+    m_stack->setCurrentIndex(1);
     // Both side panels are part of every stage.
     m_treeAction->setChecked(true);
     m_previewAction->setChecked(true);
@@ -2067,7 +2071,13 @@ void MainWindow::addInterviewDialog()
     const QString audio = QFileDialog::getOpenFileName(
         this, tr("Add an interview recording"), QString(),
         tr("Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)"));
-    if (audio.isEmpty())
+    if (!audio.isEmpty())
+        addRecording(audio);
+}
+
+void MainWindow::addRecording(const QString &audio)
+{
+    if (!m_project.isOpen())
         return;
     QStringList taken;
     for (const ProjectData::Source &s : m_data->sources())
@@ -3017,6 +3027,15 @@ void MainWindow::buildEditMenu()
     previous->setShortcut(QKeySequence::FindPrevious);
     QAction *replace = edit->addAction(tr("R&eplace…"), this, [this] { m_findBar->showReplace(); });
     replace->setShortcut(QKeySequence::Replace);
+    edit->addSeparator();
+    m_spellAction = edit->addAction(tr("Check &spelling"));
+    m_spellAction->setCheckable(true);
+    connect(m_spellAction, &QAction::toggled, this, &MainWindow::setSpelling);
+    connect(m_spellAction, &QAction::triggered, this, [this](bool on) {
+        m_spellExplained.clear();
+        if (on)
+            explainSpelling();
+    });
     m_projectActions << find << next << previous << replace;
 }
 
@@ -3256,7 +3275,8 @@ void MainWindow::showFirstSteps()
         "takes a book or an article from your Zotero library.</li>"
         "<li><b>Mark fragments:</b> select words in a source and press Ctrl+K to code them or Ctrl+L to make them "
         "evidence for a conclusion.</li>"
-        "<li><b>Cite:</b> [@key, p. 12] in the text; Ctrl+click opens the source at that page. Ctrl+Shift+L "
+        "<li><b>Cite:</b> [@key, p. 12] in the text; Ctrl+click opens the source at that page. "
+        "A right click on a quotation you selected finds its page. Ctrl+Shift+L "
         "inserts a conclusion or a fragment.</li>"
         "<li><b>Link notes:</b> [[name]] opens or creates a note; the Map tab shows how the notes connect.</li>"
         "<li><b>Keep versions:</b> Versions → Keep version history; Ctrl+Alt+S then saves a version with a "

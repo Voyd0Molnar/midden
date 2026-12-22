@@ -524,7 +524,7 @@ private slots:
         int commands = 0;
         for (QAction *a : menu->actions())
             commands += a->isSeparator() ? 0 : 1;
-        QCOMPARE(commands, 6); // with reading remarks from the reviewed DOCX
+        QCOMPARE(commands, 7); // with the check of the work and reading remarks from the reviewed DOCX
         QVERIFY(!bar->tile(StagesBar::Export)->isCheckable());
 
         // View → Stages of the work hides the row.

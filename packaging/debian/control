@@ -17,6 +17,7 @@ Build-Depends: debhelper-compat (= 13),
                libgit2-dev,
                libmd4c-dev,
                libstemmer-dev,
+               libhunspell-dev,
                libtinyxml2-dev,
                desktop-file-utils,
                appstream,
@@ -29,7 +30,7 @@ Package: midden
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, libqt6sql6-sqlite, qt6-svg-plugins
 Recommends: pandoc
-Suggests: libreoffice-writer, tesseract-ocr, tesseract-ocr-pol, ffmpeg, texlive-latex-base
+Suggests: hunspell-dictionary, libreoffice-writer, tesseract-ocr, tesseract-ocr-pol, ffmpeg, texlive-latex-base
 Description: writing environment for the humanities
  MIDDEN is a local-first writing environment for the humanities. Texts are
  Markdown files in a plain folder kept in git; sources, PDFs, interview

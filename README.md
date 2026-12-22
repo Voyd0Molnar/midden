@@ -98,6 +98,36 @@ Conclusions (*Conclusions* tab on the right, Ctrl+3):
   footnotes with the evidence* each marker becomes a footnote, *See (Anna, 1:08)*, citing the
   conclusion's fragments
 
+Spelling (*Edit → Check spelling*):
+
+- misspelled words are underlined in the language of the project's texts (*Project → Text
+  language*); a right click offers corrections. Citations, code, math, links and quotations
+  followed by a citation are left alone: a source is quoted as it was written
+- the dictionaries are the system's: Hunspell on Linux and the BSDs (packages such as `hunspell-pl`
+  or `hunspell-en_gb`), the system's own checker on Windows and macOS. Nothing is sent anywhere
+- *Add to the project's dictionary* keeps names and terms in `dictionary.txt`, one per line, in
+  the project folder
+
+A right click on selected words:
+
+- in the text, *Give the page* finds the words in the sources and writes the citation after them,
+  or the time in the recording for an interview; on a citation that is there already it checks the
+  page and corrects it. The words can also start a conclusion, a search, or a link to a note
+- in a source, *Quote in the text* puts them at the cursor with their page; they can be coded, made
+  evidence for a conclusion, or copied together with the citation
+
+Writing and checking:
+
+- `@` offers the sources (found by key, author or title) and `[[` the notes and conclusions;
+  arrows choose, Enter or Tab writes, Esc closes
+- *File → Check the whole work* (Ctrl+Shift+K) compares every quotation in the chapters with its
+  source and lists wrong or missing pages, longer quotations without a source, citations that are
+  not in the bibliography and links that lead nowhere. A click shows the place; where MIDDEN knows
+  the page it can write it. Words not found in the source are listed last: they were changed, or
+  are your own translation
+- a PDF, a document or a recording dropped on the window is imported, a project folder is opened
+- Ctrl and + or − (or the mouse wheel) change the size of the text, Ctrl+0 brings it back
+
 Search and asking the sources (*Search* tab on the left, Ctrl+Shift+F):
 
 - every source text, transcript, text and conclusion is indexed in `.midden/search.db` (SQLite
@@ -137,7 +167,7 @@ For Fitch-style proofs use a TeX Live package such as `lplfitch` (`fitch.sty` is
 
 Requirements: Qt ≥ 6.5 (Widgets, Pdf, PdfWidgets, Sql with SQLite, Concurrent, Multimedia, Network, LinguistTools), KF6 SyntaxHighlighting,
 md4c, tinyxml2, the Snowball stemmers (`libstemmer`; 3.1 or newer has the Polish one, with older
-ones Polish searches match the beginnings of words), libgit2, CMake, Ninja.
+ones Polish searches match the beginnings of words), libgit2, Hunspell (not on Windows and macOS), CMake, Ninja.
 
 ```bash
 git submodule update --init
@@ -245,7 +275,8 @@ commands. The tile of the stage the panels show is marked; *View → Stages of t
 hides the row, *View → Menu bar* (Ctrl+Shift+M) the menu bar; both shortcuts work with the menu bar
 hidden, and a right click on the tiles has both switches.
 
-*Help → First steps* is a short guide and *Help → Keyboard shortcuts* (Ctrl+/) lists every
+*Help → How MIDDEN works* shows the start screen again, with the way of one quotation from its
+source to the finished text; *Help → First steps* is a short guide and *Help → Keyboard shortcuts* (Ctrl+/) lists every
 command with its keys. *Edit* has find and replace in the open text (Ctrl+F; replace is Ctrl+H or Ctrl+R, as the desktop has it; Enter
 and Shift+Enter move between matches, Esc closes the bar); *Search* looks through the whole
 project. *File → Recent projects* and the start screen open the projects used lately, and the

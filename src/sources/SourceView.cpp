@@ -105,6 +105,14 @@ SourceView::SourceView(QWidget *parent)
     });
     connect(m_textView, &QPlainTextEdit::cursorPositionChanged, this, &SourceView::updateHeader);
 
+    for (QWidget *w : {static_cast<QWidget *>(m_pdfView), static_cast<QWidget *>(m_textView)}) {
+        w->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(w, &QWidget::customContextMenuRequested, this, [this, w](const QPoint &pos) {
+            if (!m_key.isEmpty())
+                emit menuRequested(w->mapToGlobal(pos));
+        });
+    }
+
     m_empty = new QLabel(tr("No source open.\nImport a PDF from the Sources tab, or Ctrl+click a citation in the text."));
     m_empty->setAlignment(Qt::AlignCenter);
     m_empty->setWordWrap(true);
@@ -328,6 +336,21 @@ ProjectData::Fragment SourceView::fragmentForSelection() const
         f.page = PdfImport::pageForOffset(m_text, f.start) + m_source.pageShift;
     }
     return f;
+}
+
+void SourceView::citedPlace(int *page, qint64 *time) const
+{
+    *page = 0;
+    *time = -1;
+    if (m_source.isInterview())
+        *time = Transcript::timeAt(m_text, m_segments, m_words, m_textView->textCursor().selectionStart(), m_source.duration);
+    else
+        *page = currentPdfPage() + 1 + m_source.pageShift;
+}
+
+QString SourceView::selectedQuote() const
+{
+    return hasSelection() ? fragmentForSelection().quote : QString();
 }
 
 QString SourceView::fragmentFromSelection(QString *error)
