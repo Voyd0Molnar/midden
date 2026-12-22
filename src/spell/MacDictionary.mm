@@ -4,6 +4,8 @@
 
 #import <AppKit/AppKit.h>
 
+#include <utility>
+
 namespace {
 
 class MacDictionary : public SpellDictionary
@@ -54,7 +56,9 @@ SpellDictionaries openSystemDictionaries(const QString &language)
         for (NSString *s in available)
             names << QString::fromNSString(s);
         // "en_GB" where the variant has its own dictionary, else the bare "pl".
-        for (const QString &name : dictionaryNames(language) << language.left(2)) {
+        QStringList wanted = dictionaryNames(language);
+        wanted << language.left(2); // not inside the for: the list would be gone before the loop
+        for (const QString &name : std::as_const(wanted)) {
             if (!names.contains(name))
                 continue;
             out.push_back(std::make_unique<MacDictionary>(name));

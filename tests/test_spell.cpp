@@ -216,6 +216,17 @@ private slots:
         QVERIFY(s.isCorrect(QStringLiteral("quotation")));
         QVERIFY(!s.isCorrect(QStringLiteral("quottation")));
         QVERIFY(s.suggestions(QStringLiteral("quottation")).contains(QStringLiteral("quotation")));
+        // Every language of the menu opens, or says it has no dictionary.
+        for (const char *code : {"pl", "ru", "da", "de", "fr", "en", "ja"}) {
+            s.setLanguage(QLatin1String(code));
+            if (s.isAvailable())
+                s.isCorrect(QStringLiteral("quotation"));
+        }
+        s.setLanguage(QStringLiteral("pl"));
+        if (s.isAvailable()) {
+            QVERIFY(s.isCorrect(QStringLiteral("góra")));
+            QVERIFY(!s.isCorrect(QStringLiteral("gurra")));
+        }
 #else
         SpellChecker s;
         s.setLanguage(QStringLiteral("pl"));
