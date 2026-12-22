@@ -63,7 +63,7 @@
 
   <Capabilities>
     <!-- Only when the user asks: the Zotero connection, models for the
-         transcription and search, a local llama.cpp server. -->
+         transcription and search, the whisper.cpp program, a local llama.cpp server. -->
     <Capability Name="internetClient" />
     <!-- A desktop program (Win32): it runs pandoc, LibreOffice and whisper.cpp
          and works on project folders the user picks. -->

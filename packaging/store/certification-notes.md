@@ -11,10 +11,11 @@ certification on the Packages page.
 >
 > 1. runs separate programs on the user's request: pandoc (shipped in the
 >    package, bin\tools\pandoc.exe) to export DOCX/ODT and to read
->    reviewers' comments and tracked changes from DOCX files; and, when the
+>    reviewers' comments and tracked changes from DOCX files; when the
 >    user has installed them, LibreOffice (to convert ODT/DOCX/RTF sources to
->    PDF), whisper.cpp (to transcribe interview recordings on the computer)
->    and Tesseract (OCR for scanned PDFs);
+>    PDF) and Tesseract (OCR for scanned PDFs); and whisper.cpp (to
+>    transcribe interview recordings on the computer), which the user either
+>    has or lets MIDDEN download (see the notes for certification);
 > 2. works on project folders the user chooses anywhere on their drives:
 >    plain Markdown, PDF and BibTeX files that the user keeps with their own
 >    backups and version control and opens again in later sessions;
@@ -24,7 +25,8 @@ certification on the Packages page.
 > It installs no services or drivers, changes no system settings, starts
 > nothing at sign-in, and connects to the network only when the user asks:
 > to their own Zotero on 127.0.0.1, to download a transcription or search
-> model from huggingface.co, or to a local llama.cpp server on 127.0.0.1.
+> model from huggingface.co and the whisper.cpp program from github.com, or
+> to a local llama.cpp server on 127.0.0.1.
 
 ## Notes for certification
 
@@ -51,12 +53,21 @@ certification on the Packages page.
 >
 > Optional features need programs that are not in the package and are
 > named in the app where they are used: LibreOffice (importing ODT/DOCX/RTF
-> as sources), whisper.cpp (transcribing interviews), Tesseract (OCR),
-> llama.cpp (questions in Search). Without them MIDDEN says what is missing
-> and everything else works.
+> as sources), Tesseract (OCR), llama.cpp (questions in Search). Without them
+> MIDDEN says what is missing and everything else works.
+>
+> Transcribing interviews needs whisper.cpp, an open-source program (MIT
+> licence), and a speech model. The first time a recording is added, a window
+> explains this and offers to download both, about 580 MB; nothing is
+> downloaded unless the user presses the button. The program is one fixed
+> release from github.com/ggml-org/whisper.cpp; MIDDEN compares its SHA-256
+> with the value built into the app and refuses any other file. It is kept in
+> MIDDEN's own data folder, runs only while a recording is transcribed, and
+> changes nothing in MIDDEN itself. The listing says so. To test: drop a
+> sound file on the window and press "Download both".
 >
 > No account, no sign-in, no purchases inside the app, no network access
-> needed to test.
+> needed to test anything but transcription.
 
 ## Certification kit
 

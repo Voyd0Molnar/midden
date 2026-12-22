@@ -65,7 +65,8 @@ Stage 3 — interviews and coding:
   All of it happens **on this computer** with whisper.cpp, in the background; nothing is sent
   anywhere. The names of the dropped files stay in `private/`, as they often are people's names
 - the first time one window helps with the two things that are needed: the whisper.cpp program
-  (a command to paste, or the page to download it from) and a speech model, chosen for the free
+  (on Windows MIDDEN downloads it with the model in one click; elsewhere a command to paste or
+  the page to download it from) and a speech model, chosen for the free
   memory. When both are there the waiting transcription begins by itself. *Interview → Speech
   models…* has 18 models to choose from, from 32 MB to 3 GB (`large-v3-turbo-q5_0`, 574 MB, is
   recommended). Without them you type the transcript while listening

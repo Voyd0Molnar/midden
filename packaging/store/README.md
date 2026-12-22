@@ -87,7 +87,7 @@ tools/store-screenshots.sh <build> <folder>
 ```
 
 It needs Python 3 and the fonts Noto (Sans, Serif, Math, Symbols) and Source
-Han Sans CN and JP. The pictures are not kept in git; the set of 0.2.0
-(22 December 2026) is in `~/Projects/midden-pkg-0.2.0/store-shots/<language>/`.
+Han Sans CN and JP. The pictures are not kept in git; the set of 0.3.0
+(22 December 2026) is in `~/Projects/midden-pkg-0.3.0/store-shots/<language>/`.
 No personal names, e-mail addresses or files of the user in sight: only the
 example projects.

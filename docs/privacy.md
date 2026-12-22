@@ -32,6 +32,7 @@ Only when you ask it to, and only to these places:
 |---|---|---|
 | Cite from Zotero | Zotero on your own computer (`127.0.0.1:23119`) | Your search words, to your local Zotero |
 | Download a transcription model (Interviews) or a search model (Search) | `huggingface.co`, where the models are published | An ordinary download request for that file |
+| Download the transcription program (Interviews, on Windows) | `github.com`, where the makers of whisper.cpp publish it | An ordinary download request for that file |
 | Ask a question in Search with a local model | A llama.cpp server MIDDEN starts on your own computer (`127.0.0.1`) | Your question and passages from your sources, to that local server only |
 
 Transcription (whisper.cpp), document conversion (pandoc, LibreOffice) and

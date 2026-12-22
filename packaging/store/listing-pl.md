@@ -22,7 +22,9 @@ Zanim oddasz pracę, sprawdź ją całą: MIDDEN wymieni cytaty z błędną stro
 
 Wszystko zostaje Twoje. Projekt to zwykły folder z plikami tekstowymi, PDF-ami i bibliografią BibTeX, który możesz archiwizować, synchronizować i otwierać innymi programami. Nie ma konta, chmury ani telemetrii; MIDDEN działa bez internetu.
 
-W zestawie: pandoc do eksportu. Opcjonalnie, jeśli je zainstalujesz: LibreOffice (import ODT, DOCX i RTF jako źródeł), whisper.cpp (transkrypcja wywiadów na Twoim komputerze), Tesseract (odczyt skanów PDF), llama.cpp (wyszukiwanie po znaczeniu i pytania do źródeł z lokalnymi modelami).
+W zestawie: pandoc do eksportu. Opcjonalnie, jeśli je zainstalujesz: LibreOffice (import ODT, DOCX i RTF jako źródeł), Tesseract (odczyt skanów PDF), llama.cpp (wyszukiwanie po znaczeniu i pytania do źródeł z lokalnymi modelami).
+
+Upuść nagranie wywiadu na okno, a zamieni się w tekst, na Twoim komputerze. Potrzebny jest do tego whisper.cpp, osobny program open source, i model mowy: za pierwszym razem MIDDEN proponuje pobranie obu (około 580 MB).
 
 Interfejs jest po polsku, angielsku, rosyjsku, duńsku, chińsku (uproszczonym) i japońsku.
 
@@ -41,7 +43,7 @@ Pierwsze wydanie w Microsoft Store.
 - Kontrola całej pracy: błędne strony, zmienione cytaty, brakujące źródła
 - Import PDF-ów oraz tekstów ODT, DOCX i RTF przez LibreOffice
 - Cytowanie z biblioteki Zotero
-- Transkrypcja wywiadów na komputerze przez whisper.cpp i ich kodowanie
+- Nagranie wywiadu upuszczone na okno zamienia się w tekst na Twoim komputerze (whisper.cpp), gotowy do kodowania
 - Kodowanie fragmentów i zbieranie ich jako dowodów do wniosków
 - Mapa notatek, źródeł i wniosków, która pokazuje luki i sprzeczności
 - Wyszukiwanie pełnotekstowe w źródłach, wywiadach i rozdziałach, także po znaczeniu

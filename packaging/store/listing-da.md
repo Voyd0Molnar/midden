@@ -22,7 +22,9 @@ Kontrollér hele arbejdet, før du afleverer: MIDDEN viser citater med forkert s
 
 Alt forbliver dit. Et projekt er en almindelig mappe med tekstfiler, PDF'er og en BibTeX-litteraturliste, som du kan tage backup af, synkronisere og åbne med andre programmer. Ingen konto, ingen sky og ingen telemetri; MIDDEN virker uden internet.
 
-Medfølger: pandoc til eksport. Valgfrit, hvis du installerer dem: LibreOffice (import af ODT, DOCX og RTF som kilder), whisper.cpp (transskription af interviews på din computer), Tesseract (læsning af scannede PDF'er), llama.cpp (søgning efter betydning og spørgsmål til dine kilder med lokale modeller).
+Medfølger: pandoc til eksport. Valgfrit, hvis du installerer dem: LibreOffice (import af ODT, DOCX og RTF som kilder), Tesseract (læsning af scannede PDF'er), llama.cpp (søgning efter betydning og spørgsmål til dine kilder med lokale modeller).
+
+Slip en interviewoptagelse på vinduet, og den bliver transskriberet på din computer. Det kræver whisper.cpp, et separat open source-program, og en talemodel: første gang tilbyder MIDDEN at hente begge dele (cirka 580 MB).
 
 Brugerfladen findes på dansk, engelsk, polsk, russisk, kinesisk (forenklet) og japansk.
 
@@ -41,7 +43,7 @@ Første udgivelse i Microsoft Store.
 - Kontrol af hele arbejdet: forkerte sider, ændrede citater, manglende kilder
 - Importér PDF'er samt ODT-, DOCX- og RTF-tekster via LibreOffice
 - Citér fra dit Zotero-bibliotek
-- Transskribér interviews på din computer med whisper.cpp, og kod dem
+- Slip en interviewoptagelse på vinduet: den transskriberes på din computer med whisper.cpp og er klar til kodning
 - Kod passager, og saml dem som belæg for dine konklusioner
 - Et kort over noter, kilder og konklusioner, der viser huller og modsigelser
 - Fritekstsøgning i kilder, interviews og kapitler, også efter betydning

@@ -33,6 +33,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-12-22">
+      <description>
+        <p>A recording dropped on the window is transcribed by itself, on this computer, in the language it is spoken in. Eighteen speech models to choose from, with the one that suits the computer recommended, and one window that sets up what transcription needs. Long turns are cut into sentences, and several recordings wait their turn.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-22">
       <description>
         <p>Spelling with the dictionaries of the system, context menus that find the page of a quotation, completion of citations and links, a check of the whole work before export, a start page that explains the way of working, files dropped on the window, text size and keyboard shortcuts of your own.</p>

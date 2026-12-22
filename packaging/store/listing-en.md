@@ -22,7 +22,9 @@ Before you hand it in, check the whole work: MIDDEN lists quotations cited with 
 
 Everything stays yours. A project is an ordinary folder of text files, PDFs and a BibTeX bibliography, which you can back up, sync and open with other programs. There is no account, no cloud and no telemetry; MIDDEN works offline.
 
-Included: pandoc for export. Optional, if you install them: LibreOffice (import ODT, DOCX and RTF as sources), whisper.cpp (transcribe interviews on your computer), Tesseract (read scanned PDFs), llama.cpp (search by meaning and questions to your sources, with local models).
+Included: pandoc for export. Optional, if you install them: LibreOffice (import ODT, DOCX and RTF as sources), Tesseract (read scanned PDFs), llama.cpp (search by meaning and questions to your sources, with local models).
+
+Drop a recording of an interview on the window and it is transcribed, on your computer. This needs whisper.cpp, a separate open-source program, and a speech model: the first time, MIDDEN offers to download both (about 580 MB).
 
 The interface is in English, Polish, Russian, Danish, Chinese (Simplified) and Japanese.
 
@@ -41,7 +43,7 @@ First release in the Microsoft Store.
 - A check of the whole work: wrong pages, changed quotations, missing sources
 - Import PDFs, and ODT, DOCX and RTF texts through LibreOffice
 - Cite from your Zotero library
-- Transcribe interviews on your computer with whisper.cpp and code them
+- Drop an interview recording on the window: it is transcribed on your computer with whisper.cpp, ready to be coded
 - Code passages and collect them as evidence for your conclusions
 - A map of notes, sources and conclusions that shows gaps and contradictions
 - Full-text search across sources, interviews and chapters, also by meaning
