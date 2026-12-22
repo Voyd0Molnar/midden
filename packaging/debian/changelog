@@ -1,3 +1,11 @@
+midden (0.2.0-1) unstable; urgency=medium
+
+  * Spelling is checked with the dictionaries of the system.
+  * Context menus, completion of citations and links, a check of the whole work.
+  * A start page, dropped files, text size and keyboard shortcuts of your own.
+
+ -- re-v0 <re-v0@users.noreply.github.com>  Tue, 22 Dec 2026 06:00:00 +0100
+
 midden (0.1.1-1) unstable; urgency=medium
 
   * Files are not damaged when saved: no-break spaces, other encodings.

@@ -349,6 +349,13 @@ ShortcutsDialog::~ShortcutsDialog()
     m_edit->disconnect(this);
 }
 
+void ShortcutsDialog::showEvent(QShowEvent *event)
+{
+    QDialog::showEvent(event);
+    // The rows were measured before the window had its style (they were too low on Windows).
+    m_tree->doItemsLayout();
+}
+
 QString ShortcutsDialog::message() const
 {
     return m_message->text();

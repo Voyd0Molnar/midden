@@ -87,6 +87,9 @@ public:
     QPushButton *allButton() const { return m_all; }
     QString message() const;
 
+protected:
+    void showEvent(QShowEvent *event) override;
+
 private:
     void fill();
     void showRows();
