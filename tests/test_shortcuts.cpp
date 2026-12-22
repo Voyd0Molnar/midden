@@ -247,8 +247,12 @@ private slots:
         d.takeButton()->click();
         QCOMPARE(keysOf(w, "conclusions.evidence"), k("Ctrl+L"));
 
-        // The vi mode has its own Ctrl+D.
+        // The vi mode has its own keys with Ctrl; on a Mac that is the Control key, not Command.
+#ifdef Q_OS_MACOS
+        press(Qt::Key_R, Qt::MetaModifier);
+#else
         press(Qt::Key_D, Qt::ControlModifier);
+#endif
         QTRY_VERIFY2(d.message().contains(QStringLiteral("vi mode")), qPrintable(d.message()));
         d.noneButton()->click();
         QCOMPARE(keysOf(w, "file.save"), Keys());
@@ -345,7 +349,9 @@ private slots:
 
     void viKeys()
     {
-#ifndef Q_OS_MACOS
+#ifdef Q_OS_MACOS
+        QVERIFY(ViMode::takes(k("Meta+D").first()) && !ViMode::takes(k("Ctrl+D").first()));
+#else
         QVERIFY(ViMode::takes(k("Ctrl+D").first()));
 #endif
         QVERIFY(!ViMode::takes(k("Ctrl+K").first()) && !ViMode::takes(k("F9").first()) && !ViMode::takes({}));
