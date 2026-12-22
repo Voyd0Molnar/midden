@@ -71,7 +71,7 @@ add_library(midden_core STATIC
     src/app/StagesBar.cpp src/app/StagesBar.h
     src/app/StandardButtons.cpp src/app/StandardButtons.h
     src/app/MainWindow.cpp src/app/MainWindow.h
-    src/app/ContextMenus.cpp src/app/WorkTools.cpp
+    src/app/ContextMenus.cpp src/app/WorkTools.cpp src/app/Transcription.cpp
     src/check/WorkCheck.cpp src/check/WorkCheck.h src/check/CheckWindow.cpp src/check/CheckWindow.h
     src/editor/CompletionList.cpp src/editor/CompletionList.h
     src/app/WelcomePage.cpp src/app/WelcomePage.h
@@ -95,7 +95,9 @@ add_library(midden_core STATIC
     src/interviews/Transcript.cpp src/interviews/Transcript.h
     src/interviews/Whisper.cpp src/interviews/Whisper.h
     src/interviews/PlayerBar.cpp src/interviews/PlayerBar.h
+    src/interviews/ModelDownload.cpp src/interviews/ModelDownload.h
     src/interviews/ModelsDialog.cpp src/interviews/ModelsDialog.h
+    src/interviews/SetupDialog.cpp src/interviews/SetupDialog.h
     src/interviews/InterviewDialog.cpp src/interviews/InterviewDialog.h
     src/coding/Anchors.cpp src/coding/Anchors.h
     src/coding/Picker.cpp src/coding/Picker.h

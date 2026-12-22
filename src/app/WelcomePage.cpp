@@ -463,6 +463,11 @@ WelcomePage::WelcomePage(QWidget *parent)
     begin->addWidget(m_recentBox, 0, Qt::AlignTop);
     begin->addStretch();
     page->addWidget(m_begin);
+    m_drop = new QLabel(tr("Have a recording to transcribe? Drop it anywhere in this window."));
+    m_drop->setAlignment(Qt::AlignHCenter);
+    m_drop->setWordWrap(true);
+    m_drop->setContentsMargins(0, 0, 0, 16);
+    page->addWidget(m_drop);
     page->addStretch(3);
 
     setProjectOpen(false);
@@ -475,7 +480,7 @@ void WelcomePage::tint()
     // Quieter than the text, but readable: some themes' placeholder colour is not.
     QPalette pal = palette();
     pal.setColor(QPalette::WindowText, mix(pal.color(QPalette::WindowText), pal.color(QPalette::Window), 0.68));
-    for (QLabel *l : {m_name, m_hint})
+    for (QLabel *l : {m_name, m_hint, m_drop})
         l->setPalette(pal);
 }
 

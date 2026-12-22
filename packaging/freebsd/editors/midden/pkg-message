@@ -3,7 +3,7 @@
   message: <<EOM
 MIDDEN finds these programs when they are installed (none is required):
 
-  misc/whisper.cpp    transcription of interviews (whisper-cli)
+  audio/whisper.cpp   transcription of interviews (whisper-cli)
   misc/llama-cpp      search by meaning and asking the sources (llama-server)
   multimedia/ffmpeg   reading recordings in any format
   print/tectonic      LaTeX blocks in the preview and exports

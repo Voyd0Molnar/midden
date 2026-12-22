@@ -117,6 +117,8 @@ void SourcesPanel::refresh()
         item->setText(0, label);
         item->setToolTip(0, s.isInterview() ? tr("Interview @%1; double-click to correct the transcript").arg(s.key)
                                             : QStringLiteral("@%1 · %2").arg(s.key, tr("%n page(s)", nullptr, s.pageCount)));
+        if (s.isInterview() && m_recordingNames.contains(s.key))
+            item->setToolTip(0, item->toolTip(0) + u'\n' + tr("Recording: %1").arg(m_recordingNames.value(s.key)));
         item->setData(0, KeyRole, s.key);
         for (const ProjectData::Fragment &f : m_data->fragments(s.key)) {
             auto *child = new QTreeWidgetItem(item);
@@ -131,6 +133,12 @@ void SourcesPanel::refresh()
         }
         item->setExpanded(expanded.contains(s.key));
     }
+}
+
+void SourcesPanel::setRecordingNames(const QHash<QString, QString> &names)
+{
+    m_recordingNames = names;
+    refresh();
 }
 
 void SourcesPanel::selectFragment(const QString &id)
@@ -165,7 +173,8 @@ void SourcesPanel::showMenu(const QPoint &pos)
             if (m_data && m_data->source(key).isInterview()) {
                 menu.addAction(tr("Correct the transcript"), this, [this, key] { emit transcriptRequested(key); });
                 menu.addAction(tr("Show beside the text"), this, [this, key] { emit sourceActivated(key); });
-                menu.addAction(tr("Transcribe again…"), this, [this, key] { emit transcribeRequested(key); });
+                menu.addAction(tr("Transcribe…"), this, [this, key] { emit transcribeRequested(key); });
+                menu.addAction(tr("Name, language and speakers…"), this, [this, key] { emit detailsRequested(key); });
             } else {
                 menu.addAction(tr("Open"), this, [this, key] { emit sourceActivated(key); });
             }

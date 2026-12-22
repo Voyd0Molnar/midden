@@ -6,6 +6,7 @@
 #include "check/CheckWindow.h"
 #include "claims/Claims.h"
 #include "editor/Editor.h"
+#include "interviews/Whisper.h"
 #include "map/LinkGraph.h"
 #include "sources/DocumentConvert.h"
 
@@ -16,6 +17,7 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QMimeData>
+#include <QPainter>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTimer>
@@ -155,12 +157,6 @@ void MainWindow::fixProblem(const WorkCheck::Problem &problem)
 
 namespace {
 
-const QStringList &recordings()
-{
-    static const QStringList suffixes = QStringLiteral("opus ogg oga mp3 m4a aac wav flac webm mp4 mkv").split(u' ');
-    return suffixes;
-}
-
 QStringList localFiles(const QMimeData *data)
 {
     QStringList out;
@@ -175,23 +171,82 @@ bool isProject(const QString &path)
     return QFileInfo(path).isDir() && QFileInfo::exists(path + QStringLiteral("/project.sql"));
 }
 
+// Over the whole window while a file is held above it: what letting go will do.
+class DropHint : public QWidget
+{
+public:
+    explicit DropHint(QWidget *parent) : QWidget(parent) { setAttribute(Qt::WA_TransparentForMouseEvents); }
+    void showOver(QWidget *area, const QString &title, const QString &note)
+    {
+        m_title = title;
+        m_note = note;
+        setGeometry(QRect(area->mapTo(parentWidget(), QPoint(0, 0)), area->size()));
+        raise();
+        show();
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        QColor veil = palette().color(QPalette::Window);
+        veil.setAlphaF(0.92f);
+        p.fillRect(rect(), veil);
+        QPen pen(palette().color(QPalette::Highlight), 3, Qt::DashLine, Qt::RoundCap);
+        p.setPen(pen);
+        p.drawRoundedRect(QRectF(rect()).adjusted(24, 24, -24, -24), 18, 18);
+        p.setPen(palette().color(QPalette::WindowText));
+        QFont f = font();
+        f.setPointSizeF(f.pointSizeF() * 2);
+        p.setFont(f);
+        const QRect text = rect().adjusted(60, 60, -60, -60);
+        const QRect at = p.boundingRect(text, Qt::AlignCenter | Qt::TextWordWrap, m_title);
+        p.drawText(text, Qt::AlignCenter | Qt::TextWordWrap, m_title);
+        p.setFont(font());
+        p.drawText(QRect(text.left(), at.bottom() + 12, text.width(), 60), Qt::AlignHCenter | Qt::AlignTop, m_note);
+    }
+
+private:
+    QString m_title;
+    QString m_note;
+};
+
 } // namespace
 
 void MainWindow::dragEnterEvent(QDragEnterEvent *event)
 {
     for (const QString &f : localFiles(event->mimeData())) {
-        const QString suffix = QFileInfo(f).suffix().toLower();
-        if (isProject(f) || suffix == QLatin1String("pdf") || DocumentConvert::canConvert(f) || recordings().contains(suffix)) {
+        const bool recording = Whisper::isRecording(f), project = isProject(f);
+        if (project || recording || QFileInfo(f).suffix().toLower() == QLatin1String("pdf") || DocumentConvert::canConvert(f)) {
             event->setDropAction(Qt::CopyAction);
             event->accept();
+            if (!m_dropHint)
+                m_dropHint = new DropHint(this);
+            static_cast<DropHint *>(m_dropHint)
+                ->showOver(centralWidget(),
+                           project     ? tr("Drop to open the project")
+                           : recording ? tr("Drop to transcribe the recording")
+                                       : tr("Drop to add the source"),
+                           recording && !project ? tr("It stays on this computer") : QString());
             return;
         }
     }
     event->ignore();
 }
 
+void MainWindow::dragLeaveEvent(QDragLeaveEvent *event)
+{
+    if (m_dropHint)
+        m_dropHint->hide();
+    QMainWindow::dragLeaveEvent(event);
+}
+
 void MainWindow::dropEvent(QDropEvent *event)
 {
+    if (m_dropHint)
+        m_dropHint->hide();
     const QStringList files = localFiles(event->mimeData());
     event->setDropAction(Qt::CopyAction); // never a move: the file stays where it was
     event->accept();
@@ -207,16 +262,22 @@ void MainWindow::openDropped(const QStringList &files)
             openProject(f);
             return;
         }
+    QStringList recordings, others;
+    for (const QString &f : files) {
+        if (Whisper::isRecording(f))
+            recordings << f;
+        else if (QFileInfo(f).suffix().toLower() == QLatin1String("pdf") || DocumentConvert::canConvert(f))
+            others << f;
+    }
+    if (!recordings.isEmpty())
+        addRecordings(recordings);
+    if (others.isEmpty())
+        return;
     if (!m_project.isOpen()) {
         statusBar()->showMessage(tr("Open or create a project first, then drop the source on it"), 8000);
         return;
     }
     m_stack->setCurrentIndex(1);
-    for (const QString &f : files) {
-        const QString suffix = QFileInfo(f).suffix().toLower();
-        if (recordings().contains(suffix))
-            addRecording(f);
-        else if (suffix == QLatin1String("pdf") || DocumentConvert::canConvert(f))
-            importSourceFile(f);
-    }
+    for (const QString &f : std::as_const(others))
+        importSourceFile(f);
 }

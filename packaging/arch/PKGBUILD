@@ -24,7 +24,7 @@ optdepends=('pandoc-cli: export to DOCX and ODT'
             'tesseract: text from scanned PDFs'
             'tesseract-data-pol: Polish text from scanned PDFs'
             'ffmpeg: interviews recorded in any format'
-            'whisper.cpp: transcription of interviews (AUR)'
+            'whisper-cpp: transcription of interviews'
             'llama.cpp: searching by meaning and asking the sources (AUR)')
 source=("git+https://github.com/Voyd0Molnar/midden.git#tag=v${pkgver}"
         'git+https://github.com/NanoMichael/MicroTeX.git')

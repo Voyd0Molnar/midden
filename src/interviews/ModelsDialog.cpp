@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ModelsDialog.h"
 
+#include "ModelDownload.h"
 #include "Whisper.h"
 
 #include <QDialogButtonBox>
@@ -9,14 +10,13 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
-#include <QLocale>
 #include <QMessageBox>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+
+#include <utility>
 
 namespace {
 ModelCatalogue speechCatalogue()
@@ -29,8 +29,11 @@ ModelCatalogue speechCatalogue()
     c.dir = Whisper::modelsDir();
     c.recommended = Whisper::recommendedModel();
     for (const Whisper::Model &m : Whisper::catalogue())
-        c.models.append({m.id, m.file, m.url(), m.bytes, m.memoryMb, m.note, QString()});
+        c.models.append({m.id, m.file, m.url(), m.bytes, m.memoryMb, m.note,
+                         m.englishOnly ? ModelsDialog::tr("English only") : ModelsDialog::tr("all languages")});
     c.hardwareProblem = [](const ModelCatalogue::Entry &e) { return Whisper::hardwareProblem(Whisper::model(e.id)); };
+    c.inUse = [](const ModelCatalogue::Entry &e) { return Whisper::defaultModel() == e.id; };
+    c.use = [](const ModelCatalogue::Entry &e) { Whisper::chooseModel(e.id); };
     return c;
 }
 } // namespace
@@ -49,7 +52,7 @@ ModelsDialog::ModelsDialog(const ModelCatalogue &catalogue, QWidget *parent)
     , m_download(new QPushButton(tr("Download")))
     , m_remove(new QPushButton(tr("Delete")))
     , m_cancel(new QPushButton(tr("Stop download")))
-    , m_net(new QNetworkAccessManager(this))
+    , m_net(new ModelDownload(this))
 {
     setWindowTitle(m_catalogue.title);
     auto *intro = new QLabel(m_catalogue.intro);
@@ -62,7 +65,8 @@ ModelsDialog::ModelsDialog(const ModelCatalogue &catalogue, QWidget *parent)
     m_list->setColumnHidden(1, !purposes);
     m_list->setRootIsDecorated(false);
     m_list->header()->setStretchLastSection(true);
-    m_list->setMinimumWidth(640);
+    m_list->setMinimumSize(760, 200);
+    resize(860, m_catalogue.models.size() > 8 ? 640 : 460);
     m_status->setWordWrap(true);
     m_progress->setVisible(false);
     m_cancel->setVisible(false);
@@ -102,6 +106,20 @@ ModelsDialog::ModelsDialog(const ModelCatalogue &catalogue, QWidget *parent)
     connect(close, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(m_download, &QPushButton::clicked, this, [this] { download(selectedId()); });
     connect(m_cancel, &QPushButton::clicked, this, &ModelsDialog::cancelDownload);
+    connect(m_net, &ModelDownload::progress, this, [this](qint64 got, qint64 total) {
+        m_progress->setRange(0, 1000);
+        m_progress->setValue(int(got * 1000 / qMax<qint64>(1, total)));
+        m_status->setText(tr("Downloading %1: %2 of %3")
+                              .arg(m_downloading, modelSize(got), modelSize(total)));
+    });
+    connect(m_net, &ModelDownload::finished, this, [this](bool ok, const QString &problem) {
+        const QString id = std::exchange(m_downloading, QString());
+        m_progress->setVisible(false);
+        refresh();
+        m_status->setText(ok ? tr("%1 is ready.").arg(id) : problem);
+        emit modelsChanged();
+        emit downloadFinished(id, ok);
+    });
     connect(m_remove, &QPushButton::clicked, this, [this] {
         const ModelCatalogue::Entry m = entry(selectedId());
         if (m.id.isEmpty())
@@ -120,10 +138,7 @@ ModelsDialog::ModelsDialog(const ModelCatalogue &catalogue, QWidget *parent)
             m_list->setCurrentItem(m_list->topLevelItem(i));
 }
 
-ModelsDialog::~ModelsDialog()
-{
-    cancelDownload();
-}
+ModelsDialog::~ModelsDialog() = default; // a download under way stops with the window
 
 void ModelsDialog::setUrlOverride(const QString &id, const QUrl &url)
 {
@@ -158,14 +173,13 @@ void ModelsDialog::refresh()
     const QString keep = selectedId();
     m_list->blockSignals(true);
     m_list->clear();
-    const QLocale loc;
     for (const ModelCatalogue::Entry &m : m_catalogue.models) {
         auto *item = new QTreeWidgetItem(m_list);
         item->setText(0, m.id);
         item->setData(0, Qt::UserRole, m.id);
         item->setText(1, m.purpose);
-        item->setText(2, loc.formattedDataSize(m.bytes, 0));
-        item->setText(3, tr("about %1").arg(loc.formattedDataSize(qint64(m.memoryMb) * 1024 * 1024, 1)));
+        item->setText(2, modelSize(m.bytes));
+        item->setText(3, tr("about %1").arg(modelSize(qint64(m.memoryMb) * 1000 * 1000)));
         QString state = installed(m) ? tr("installed") : m.note;
         if (installed(m) && m_catalogue.inUse && m_catalogue.inUse(m))
             state = tr("in use");
@@ -180,7 +194,7 @@ void ModelsDialog::refresh()
         m_list->resizeColumnToContents(c);
     m_list->blockSignals(false);
     const QString id = selectedId();
-    const bool busy = m_reply;
+    const bool busy = isDownloading();
     const ModelCatalogue::Entry e = entry(id);
     m_download->setEnabled(!busy && !id.isEmpty() && !installed(e));
     m_remove->setEnabled(!busy && installed(e));
@@ -193,74 +207,23 @@ void ModelsDialog::refresh()
     }
 }
 
+bool ModelsDialog::isDownloading() const { return m_net->isRunning(); }
+
 void ModelsDialog::download(const QString &id)
 {
     const ModelCatalogue::Entry m = entry(id);
-    if (m.id.isEmpty() || m_reply)
+    if (m.id.isEmpty() || isDownloading())
         return;
-    QDir().mkpath(m_catalogue.dir);
-    const QString part = pathOf(m) + QStringLiteral(".part");
-    m_file = new QFile(part, this);
-    if (!m_file->open(QIODevice::WriteOnly)) {
-        m_status->setText(tr("Cannot write %1").arg(part));
-        delete m_file;
-        m_file = nullptr;
+    QString error;
+    // A model from its own address must be whole.
+    if (!m_net->start(m_overrides.value(id, QUrl(m.url)), pathOf(m), m_overrides.contains(id) ? 0 : m.bytes, &error)) {
+        m_status->setText(error);
         return;
     }
     m_downloading = id;
-    QNetworkRequest req(m_overrides.value(id, QUrl(m.url)));
-    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    m_reply = m_net->get(req);
     m_progress->setVisible(true);
     m_progress->setRange(0, 0);
-    const QLocale loc;
-    connect(m_reply, &QNetworkReply::readyRead, this, [this] {
-        if (m_file && m_reply)
-            m_file->write(m_reply->readAll());
-    });
-    connect(m_reply, &QNetworkReply::downloadProgress, this, [this, loc, m](qint64 got, qint64 total) {
-        if (total <= 0)
-            total = m.bytes;
-        m_progress->setRange(0, 1000);
-        m_progress->setValue(int(got * 1000 / qMax<qint64>(1, total)));
-        m_status->setText(tr("Downloading %1: %2 of %3").arg(m.id, loc.formattedDataSize(got, 1), loc.formattedDataSize(total, 1)));
-    });
-    connect(m_reply, &QNetworkReply::finished, this, [this, m, part] {
-        QNetworkReply *reply = m_reply;
-        const bool ok = reply->error() == QNetworkReply::NoError;
-        if (m_file) {
-            m_file->write(reply->readAll());
-            m_file->close();
-        }
-        const QString err = reply->errorString();
-        reply->deleteLater();
-        m_reply = nullptr;
-        delete m_file;
-        m_file = nullptr;
-        m_downloading.clear();
-        m_progress->setVisible(false);
-        QString message;
-        // A model from its own address must be whole; a cut connection leaves a short file.
-        const bool whole = m_overrides.contains(m.id) || QFileInfo(part).size() == m.bytes;
-        if (ok && QFileInfo(part).size() > 0 && whole) {
-            QFile::remove(pathOf(m));
-            QFile::rename(part, pathOf(m));
-            message = tr("%1 is ready.").arg(m.id);
-        } else {
-            QFile::remove(part);
-            message = !ok ? (err.isEmpty() ? tr("Download stopped.") : tr("Download failed: %1").arg(err))
-                          : tr("Download failed: the file is incomplete. Try again.");
-        }
-        refresh();
-        m_status->setText(message);
-        emit modelsChanged();
-        emit downloadFinished(m.id, ok && installed(m));
-    });
     refresh();
 }
 
-void ModelsDialog::cancelDownload()
-{
-    if (m_reply)
-        m_reply->abort();
-}
+void ModelsDialog::cancelDownload() { m_net->cancel(); }

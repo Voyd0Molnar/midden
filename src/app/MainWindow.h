@@ -8,6 +8,7 @@
 #include "sources/Bibliography.h"
 #include "sources/Citations.h"
 #include "interviews/Transcript.h"
+#include "interviews/Whisper.h"
 #include "review/Remarks.h"
 
 #include <atomic>
@@ -17,6 +18,8 @@
 #include "check/WorkCheck.h"
 #include "editor/CompletionList.h"
 
+#include <QElapsedTimer>
+#include <QFutureWatcher>
 #include <QJsonObject>
 #include <QMainWindow>
 #include <QTimer>
@@ -36,6 +39,7 @@ class RemarksPanel;
 class SearchIndex;
 class LocalModels;
 class QProgressBar;
+class QPushButton;
 class QTabWidget;
 class QFileSystemModel;
 class QFileSystemWatcher;
@@ -139,7 +143,14 @@ public:
     bool addInterview(const QString &audio, const QString &key, const QString &label, const QString &language,
                       const QString &speakers, const QString &modelId);
     bool openTranscript(const QString &key);
-    void transcribe(const QString &key, const QString &modelId);
+    // Recordings into the project under the next free keys, without questions, and to transcription.
+    // Without a project they go to one for interviews, made in Documents/MIDDEN.
+    void addRecordings(const QStringList &files);
+    // Waits its turn when another is running. An empty model means the usual one.
+    void transcribe(const QString &key, const QString &modelId = QString());
+    // The same, helping first with whatever transcription still needs on this computer.
+    void transcribeWhenReady(const QStringList &keys, const QString &modelId = QString());
+    void stopTranscription(const QString &key);
     bool isTranscribing() const { return m_transcribing; }
     // Ctrl+K: codes the selection in the transcript, a source's text or the source panel.
     void codeSelection();
@@ -187,6 +198,7 @@ public:
 
 protected:
     void dragEnterEvent(QDragEnterEvent *event) override;
+    void dragLeaveEvent(QDragLeaveEvent *event) override;
     void dropEvent(QDropEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -203,6 +215,13 @@ private:
     void addRecording(const QString &audio);
     void addInterviewDialog();
     void transcribeDialog(const QString &key);
+    void interviewDetails(const QString &key);
+    bool openInterviewsProject();
+    void startNextTranscription();
+    void transcriptionFinished(const Whisper::Result &r);
+    void updateTranscribeStrip();
+    void loadRecordingNames();
+    void rememberRecording(const QString &key, const QString &fileName);
     void updateTranscriptState();
     void reanchorFragments();
     QString interviewQuoteCitation(const ProjectData::Fragment &f) const;
@@ -293,7 +312,21 @@ private:
     QList<QAction *> m_transcriptActions;
     bool m_transcribing = false;
     std::shared_ptr<std::atomic_bool> m_cancelTranscription;
-    QWidget *m_transcribeBox = nullptr;
+    // Paths are whole: a transcription goes on when another project is opened.
+    struct TranscriptionJob {
+        QString root, key, audio, textPath, model, language;
+        QString before; // the transcript when it began
+    };
+    QList<TranscriptionJob> m_transcriptionJobs; // the first one is running
+    QFutureWatcher<Whisper::Result> *m_transcriptionWatcher = nullptr;
+    QElapsedTimer m_transcriptionTime;
+    QString m_transcriptionStage;
+    // Over a transcript that is still empty, waiting or being made.
+    QWidget *m_transcribeStrip = nullptr;
+    QLabel *m_transcribeText = nullptr;
+    QProgressBar *m_transcribeProgress = nullptr;
+    QPushButton *m_transcribeButton = nullptr;
+    QWidget *m_dropHint = nullptr;
     bool m_mapStale = true;
     QFileSystemWatcher *m_watcher = nullptr;
 

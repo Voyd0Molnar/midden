@@ -3,14 +3,22 @@
 
 #include "Tools.h"
 
+#include <QAudioBuffer>
+#include <QAudioDecoder>
+#include <QDataStream>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTimer>
 
 #if defined(Q_OS_MACOS) || defined(Q_OS_FREEBSD)
 #include <sys/sysctl.h>
@@ -31,16 +39,86 @@ QString Whisper::Model::url() const
 
 QList<Whisper::Model> Whisper::catalogue()
 {
-    return {
-        {QStringLiteral("large-v3-turbo-q5_0"), QStringLiteral("ggml-large-v3-turbo-q5_0.bin"), 574041195, 1600,
-         tr("Recommended: almost as accurate as the full model for Polish, a third of its size")},
-        {QStringLiteral("large-v3-turbo"), QStringLiteral("ggml-large-v3-turbo.bin"), 1624555275, 2600,
-         tr("The most accurate; needs more memory")},
-        {QStringLiteral("small"), QStringLiteral("ggml-small.bin"), 487601967, 1000,
-         tr("For weaker computers; noticeably more mistakes")},
-        {QStringLiteral("base"), QStringLiteral("ggml-base.bin"), 147951465, 500,
-         tr("Very fast and rough; for a first look only")},
+    // Sizes as published at huggingface.co/ggerganov/whisper.cpp. From the most to the least
+    // accurate within each group; q5 and q8 are the same models stored in fewer bits.
+    const auto m = [](const char *id, qint64 bytes, int memoryMb, const QString &note, bool english = false) {
+        const QString name = QString::fromLatin1(id);
+        return Model{name, QStringLiteral("ggml-%1.bin").arg(name), bytes, memoryMb, note, english};
     };
+    return {
+        m("large-v3-turbo-q5_0", 574041195, 1600, tr("Best for most computers: accurate and quick for its size")),
+        m("large-v3-turbo-q8_0", 874188075, 1900, tr("As above, a little closer to the full turbo model")),
+        m("large-v3-turbo", 1624555275, 2600, tr("The full turbo model; needs more memory")),
+        m("large-v3", 3095033483, 3900, tr("The largest and most careful; several times slower than turbo")),
+        m("large-v3-q5_0", 1081140203, 2100, tr("The largest model in a third of its size; slow")),
+        m("large-v2", 3094623691, 3900, tr("The previous large model; try it when v3 repeats itself or makes words up")),
+        m("large-v2-q5_0", 1080732091, 2100, tr("The previous large model in a third of its size; slow")),
+        m("medium", 1533763059, 2100, tr("Between small and large; turbo is usually better")),
+        m("medium-q5_0", 539212467, 1200, tr("Medium in a third of its size")),
+        m("small", 487601967, 1000, tr("For weaker computers; noticeably more mistakes")),
+        m("small-q5_1", 190085487, 700, tr("Small in less than half its size; for weaker computers")),
+        m("base", 147951465, 500, tr("Very fast and rough; for a first look only")),
+        m("base-q5_1", 59707625, 400, tr("Base in less than half its size")),
+        m("tiny", 77691713, 300, tr("The fastest; only to check that everything works")),
+        m("tiny-q5_1", 32152673, 250, tr("The smallest download of all")),
+        m("medium.en-q5_0", 539225533, 1200, tr("Only for recordings in English"), true),
+        m("small.en-q5_1", 190098681, 700, tr("Only for recordings in English; for weaker computers"), true),
+        m("base.en-q5_1", 59721011, 400, tr("Only for recordings in English; fast and rough"), true),
+    };
+}
+
+QString Whisper::recommendedModel()
+{
+    const qint64 free = availableMemoryMb();
+    const QStringList ladder = {QStringLiteral("large-v3-turbo-q5_0"), QStringLiteral("small-q5_1"), QStringLiteral("base-q5_1")};
+    for (const QString &id : ladder)
+        if (free < 0 || free >= model(id).memoryMb + 300)
+            return id;
+    return ladder.last();
+}
+
+QString Whisper::defaultModel(const QString &language)
+{
+    const auto fits = [&](const QString &id) {
+        return isInstalled(id) && (!model(id).englishOnly || language == QLatin1String("en"));
+    };
+    // The one chosen by hand counts also when the language is still to be recognised.
+    const QString chosen = QSettings().value(QStringLiteral("interview/model")).toString();
+    if (fits(chosen) || (language.isEmpty() && isInstalled(chosen)))
+        return chosen;
+    if (fits(recommendedModel()))
+        return recommendedModel();
+    QString any;
+    for (const Model &m : catalogue()) {
+        if (!fits(m.id))
+            continue;
+        if (hardwareProblem(m).isEmpty())
+            return m.id;
+        any = m.id; // the smallest of those too big for now
+    }
+    return any;
+}
+
+void Whisper::chooseModel(const QString &id)
+{
+    QSettings().setValue(QStringLiteral("interview/model"), id);
+}
+
+const QStringList &Whisper::recordingSuffixes()
+{
+    static const QStringList suffixes =
+        QStringLiteral("opus ogg oga mp3 m4a m4b aac wav flac wma amr aif aiff caf mka webm mp4 m4v mov mkv 3gp avi").split(u' ');
+    return suffixes;
+}
+
+bool Whisper::isRecording(const QString &path)
+{
+    return recordingSuffixes().contains(QFileInfo(path).suffix().toLower());
+}
+
+QString Whisper::recordingPatterns()
+{
+    return QStringLiteral("*.") + recordingSuffixes().join(QStringLiteral(" *."));
 }
 
 Whisper::Model Whisper::model(const QString &id)
@@ -84,12 +162,54 @@ QString Whisper::executable()
     const QByteArray env = qgetenv("MIDDEN_WHISPER");
     if (!env.isEmpty())
         return QString::fromLocal8Bit(env);
+    const QFileInfo shown(QSettings().value(QStringLiteral("interview/whisper")).toString());
+    if (shown.isFile() && shown.isExecutable())
+        return shown.absoluteFilePath();
     for (const char *name : {"whisper-cli", "whisper.cpp", "whisper-cpp"}) {
         const QString path = Tools::findExecutable(QString::fromLatin1(name));
         if (!path.isEmpty())
             return path;
     }
     return {};
+}
+
+void Whisper::setExecutable(const QString &path)
+{
+    QSettings().setValue(QStringLiteral("interview/whisper"), path);
+}
+
+QString Whisper::installCommand()
+{
+#if defined(Q_OS_MACOS)
+    return QStringLiteral("brew install whisper.cpp");
+#elif defined(Q_OS_FREEBSD)
+    return QStringLiteral("sudo pkg install whisper.cpp");
+#elif defined(Q_OS_LINUX)
+    QFile f(qEnvironmentVariable("MIDDEN_OS_RELEASE", QStringLiteral("/etc/os-release")));
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    QHash<QString, QString> os;
+    for (const QString &line : QString::fromUtf8(f.readAll()).split(u'\n')) {
+        QString value = line.section(u'=', 1);
+        value.remove(u'"');
+        os.insert(line.section(u'=', 0, 0), value);
+    }
+    const QString id = os.value(QStringLiteral("ID"));
+    const QStringList family = (id + u' ' + os.value(QStringLiteral("ID_LIKE"))).split(u' ', Qt::SkipEmptyParts);
+    if (family.contains(QLatin1String("arch")))
+        return QStringLiteral("sudo pacman -S whisper-cpp");
+    // In Debian since 14; its testing and unstable name no version. (Fedora's package has only
+    // the library, without the program.)
+    const QString version = os.value(QStringLiteral("VERSION_ID"));
+    if (id == QLatin1String("debian") && (version.isEmpty() || version.toInt() >= 14))
+        return QStringLiteral("sudo apt install whisper.cpp-tools");
+#endif
+    return {};
+}
+
+QUrl Whisper::downloadPage()
+{
+    return QUrl(QStringLiteral("https://github.com/ggml-org/whisper.cpp/releases"));
 }
 
 QString Whisper::ffmpeg()
@@ -170,6 +290,96 @@ qint64 Whisper::duration(const QString &audio)
            + m.captured(4).toLongLong() * 10;
 }
 
+bool Whisper::toWav(const QString &audio, const QString &wav, const std::atomic_bool *cancel, QString *error)
+{
+    const QString ff = ffmpeg();
+    if (ff.isEmpty())
+        return decodeWithQt(audio, wav, cancel, error);
+    QProcess p;
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.start(ff, {QStringLiteral("-hide_banner"), QStringLiteral("-nostdin"), QStringLiteral("-y"), QStringLiteral("-i"),
+                 audio, QStringLiteral("-vn"), QStringLiteral("-ar"), QStringLiteral("16000"), QStringLiteral("-ac"),
+                 QStringLiteral("1"), QStringLiteral("-c:a"), QStringLiteral("pcm_s16le"), wav});
+    while (!p.waitForFinished(200)) {
+        if (cancel && cancel->load()) {
+            p.kill();
+            p.waitForFinished();
+            *error = tr("Transcription cancelled");
+            return false;
+        }
+        if (p.state() == QProcess::NotRunning)
+            break;
+    }
+    if (p.error() == QProcess::FailedToStart || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        *error = tr("ffmpeg could not read the recording: %1").arg(QString::fromUtf8(p.readAll()).trimmed().right(400));
+        return false;
+    }
+    return true;
+}
+
+bool Whisper::decodeWithQt(const QString &audio, const QString &wav, const std::atomic_bool *cancel, QString *error)
+{
+    QFile out(wav);
+    if (!out.open(QIODevice::WriteOnly)) {
+        *error = tr("Cannot write %1").arg(wav);
+        return false;
+    }
+    out.write(QByteArray(44, '\0')); // the header, once the length is known
+    QAudioFormat format;
+    format.setSampleRate(16000);
+    format.setChannelCount(1);
+    format.setSampleFormat(QAudioFormat::Int16);
+    QAudioDecoder decoder;
+    decoder.setAudioFormat(format);
+    decoder.setSource(QUrl::fromLocalFile(audio));
+    QEventLoop loop;
+    bool ok = false;
+    QString problem;
+    QElapsedTimer quiet; // since the last piece of sound
+    quiet.start();
+    QObject::connect(&decoder, &QAudioDecoder::bufferReady, &loop, [&] {
+        const QAudioBuffer b = decoder.read();
+        out.write(b.constData<char>(), b.byteCount());
+        quiet.restart();
+    });
+    QObject::connect(&decoder, &QAudioDecoder::finished, &loop, [&] {
+        ok = true;
+        loop.quit();
+    });
+    QObject::connect(&decoder, qOverload<QAudioDecoder::Error>(&QAudioDecoder::error), &loop, [&] {
+        problem = decoder.errorString();
+        loop.quit();
+    });
+    QTimer watch;
+    QObject::connect(&watch, &QTimer::timeout, &loop, [&] {
+        if ((cancel && cancel->load()) || quiet.elapsed() > 60000)
+            loop.quit();
+    });
+    watch.start(200);
+    QTimer::singleShot(0, &decoder, &QAudioDecoder::start);
+    loop.exec();
+    decoder.stop();
+    if (cancel && cancel->load()) {
+        *error = tr("Transcription cancelled");
+        return false;
+    }
+    const quint32 bytes = quint32(out.size() - 44);
+    if (!ok || bytes == 0) {
+        *error = tr("The recording could not be read. Installing ffmpeg may help. %1").arg(problem).trimmed();
+        return false;
+    }
+    out.seek(0);
+    QDataStream h(&out);
+    h.setByteOrder(QDataStream::LittleEndian);
+    h.writeRawData("RIFF", 4);
+    h << quint32(36 + bytes);
+    h.writeRawData("WAVEfmt ", 8);
+    h << quint32(16) << quint16(1) << quint16(1) << quint32(16000) << quint32(32000) << quint16(2) << quint16(16);
+    h.writeRawData("data", 4);
+    h << bytes;
+    return true;
+}
+
 Whisper::Result Whisper::transcribe(const QString &audio, const QString &modelFile, const QString &language,
                                     const std::function<void(int, const QString &)> &progress,
                                     const std::atomic_bool *cancel)
@@ -196,34 +406,10 @@ Whisper::Result Whisper::transcribe(const QString &audio, const QString &modelFi
     };
 
     // whisper.cpp reads 16 kHz mono WAV.
-    QString wav = audio;
-    if (!audio.endsWith(QLatin1String(".wav"), Qt::CaseInsensitive) || !qEnvironmentVariableIsEmpty("MIDDEN_ALWAYS_CONVERT")) {
-        const QString ff = ffmpeg();
-        if (ff.isEmpty()) {
-            r.error = tr("ffmpeg is needed to read %1").arg(QFileInfo(audio).fileName());
-            return r;
-        }
-        report(0, tr("Preparing the recording…"));
-        wav = tmp.filePath(QStringLiteral("audio.wav"));
-        QProcess p;
-        p.setProcessChannelMode(QProcess::MergedChannels);
-        p.start(ff, {QStringLiteral("-hide_banner"), QStringLiteral("-nostdin"), QStringLiteral("-y"), QStringLiteral("-i"),
-                     audio, QStringLiteral("-ar"), QStringLiteral("16000"), QStringLiteral("-ac"), QStringLiteral("1"),
-                     QStringLiteral("-c:a"), QStringLiteral("pcm_s16le"), wav});
-        while (!p.waitForFinished(200)) {
-            if (cancelled()) {
-                p.kill();
-                p.waitForFinished();
-                r.error = tr("Transcription cancelled");
-                return r;
-            }
-        }
-        if (p.exitCode() != 0) {
-            r.error = tr("ffmpeg could not read the recording: %1").arg(QString::fromUtf8(p.readAll()).right(400));
-            return r;
-        }
-    }
-
+    report(0, tr("Preparing the recording…"));
+    const QString wav = tmp.filePath(QStringLiteral("audio.wav"));
+    if (!toWav(audio, wav, cancel, &r.error))
+        return r;
     if (cancelled()) {
         r.error = tr("Transcription cancelled");
         return r;
@@ -232,7 +418,8 @@ Whisper::Result Whisper::transcribe(const QString &audio, const QString &modelFi
     QProcess p;
     p.setProcessChannelMode(QProcess::MergedChannels);
     const int threads = qBound(1, QThread::idealThreadCount() - 1, 16);
-    p.start(exe, {QStringLiteral("-m"), modelFile, QStringLiteral("-f"), wav, QStringLiteral("-l"), language,
+    p.start(exe, {QStringLiteral("-m"), modelFile, QStringLiteral("-f"), wav, QStringLiteral("-l"),
+                  language.isEmpty() ? QStringLiteral("auto") : language,
                   QStringLiteral("-t"), QString::number(threads), QStringLiteral("-ojf"), QStringLiteral("-of"), outBase,
                   QStringLiteral("-pp")});
     if (!p.waitForStarted(10000)) {

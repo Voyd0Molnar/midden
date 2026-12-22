@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <QHash>
 #include <QWidget>
 
 class Bibliography;
@@ -17,6 +18,8 @@ public:
 
     void setProject(ProjectData *data, const Bibliography *bib);
     void refresh();
+    // The files the recordings came from, by key; shown only here, on the screen.
+    void setRecordingNames(const QHash<QString, QString> &names);
     void selectFragment(const QString &id);
 
 signals:
@@ -24,6 +27,7 @@ signals:
     void interviewRequested();
     void transcriptRequested(const QString &key); // open for correcting in the editor
     void transcribeRequested(const QString &key);
+    void detailsRequested(const QString &key); // an interview's name, language and speakers
     void sourceActivated(const QString &key);
     void fragmentActivated(const QString &id);
     void insertQuoteRequested(const QString &fragmentId);
@@ -37,4 +41,5 @@ private:
     ProjectData *m_data = nullptr;
     const Bibliography *m_bib = nullptr;
     QTreeWidget *m_tree;
+    QHash<QString, QString> m_recordingNames;
 };

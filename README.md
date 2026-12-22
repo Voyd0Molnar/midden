@@ -58,11 +58,19 @@ Notes and the map:
 
 Stage 3 — interviews and coding:
 
-- *Interview → Add interview…* copies a recording (opus, mp3, m4a, wav, flac…) to
-  `sources/<key>.<ext>` and transcribes it **on this computer** with whisper.cpp, in the
-  background; nothing is sent anywhere. *Interview → Speech models…* downloads a model once
-  for all projects (`large-v3-turbo-q5_0` is recommended for Polish: about 570 MB, 1.6 GB of
-  memory). Without whisper.cpp the transcript starts empty and you type it while listening
+- **drop a recording on the window and it is transcribed** — sound or video, one or many
+  (opus, mp3, m4a, wav, flac, wma, amr, mp4, mkv…). It is copied to `sources/<key>.<ext>`, the
+  spoken language is recognised, and the text appears when it is ready; several recordings wait
+  their turn. With no project open they go to a project of their own in `Documents/MIDDEN`.
+  All of it happens **on this computer** with whisper.cpp, in the background; nothing is sent
+  anywhere. The names of the dropped files stay in `private/`, as they often are people's names
+- the first time one window helps with the two things that are needed: the whisper.cpp program
+  (a command to paste, or the page to download it from) and a speech model, chosen for the free
+  memory. When both are there the waiting transcription begins by itself. *Interview → Speech
+  models…* has 18 models to choose from, from 32 MB to 3 GB (`large-v3-turbo-q5_0`, 574 MB, is
+  recommended). Without them you type the transcript while listening
+- *Interview → Add interview…* asks for the key, pseudonym, language, speakers and model first;
+  *Name, language and speakers…* in the menu of an interview changes them later
 - the transcript is `sources/<key>.txt`, one line per turn: `[00:12:34.5 Anna] text`. Correct
   it in the main editor with the player above it: F9 (or Ctrl+Space) play/pause, F7 / F8
   five seconds back / forward, Ctrl+click a word to play from it, Ctrl+Return starts a new line at the playing
@@ -185,7 +193,7 @@ Optional programs, found at run time:
   on import, so citations get the pages of a real printout
 - `tesseract` with language data (e.g. `tesseract-data-pol`) — OCR of scanned PDFs
 - `whisper-cli` from whisper.cpp — transcription of interviews; `ffmpeg` — reading recordings
-  in any format (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
+  in any format; without it Qt's own decoder is tried (set `MIDDEN_WHISPER` to use a whisper-cli elsewhere)
 - `llama-server` from llama.cpp — searching by meaning and asking the sources
   (`MIDDEN_LLAMA_SERVER` points at another one)
 

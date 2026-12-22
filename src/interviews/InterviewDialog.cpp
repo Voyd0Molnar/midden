@@ -2,6 +2,7 @@
 #include "InterviewDialog.h"
 
 #include "ModelsDialog.h"
+#include "SetupDialog.h"
 #include "Whisper.h"
 
 #include <QCheckBox>
@@ -11,25 +12,47 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QLocale>
 #include <QPushButton>
 #include <QRegularExpressionValidator>
 #include <QVBoxLayout>
 
-InterviewDialog::InterviewDialog(const QString &audio, const QStringList &takenKeys, const QString &language,
-                                 QWidget *parent)
+InterviewDialog::InterviewDialog(const QString &audio, const QStringList &takenKeys, QWidget *parent)
     : QDialog(parent)
     , m_taken(takenKeys)
-    , m_key(new QLineEdit(suggestKey(takenKeys)))
-    , m_label(new QLineEdit)
-    , m_language(new QComboBox)
-    , m_speakers(new QLineEdit(tr("Researcher; Interviewee")))
-    , m_transcribe(new QCheckBox(tr("Transcribe now with whisper.cpp")))
-    , m_model(new QComboBox)
-    , m_models(new QPushButton(tr("Models…")))
-    , m_note(new QLabel)
 {
-    setWindowTitle(tr("Add interview"));
-    auto *file = new QLabel(QFileInfo(audio).fileName());
+    build(QFileInfo(audio).fileName(), QString());
+    m_key->setText(suggestKey(takenKeys));
+    m_speakers->setText(defaultSpeakers());
+    updateState();
+}
+
+InterviewDialog::InterviewDialog(const ProjectData::Source &source, const QString &recording, QWidget *parent)
+    : QDialog(parent)
+    , m_adding(false)
+{
+    build(recording, source.language);
+    m_key->setText(source.key);
+    m_key->setEnabled(false); // citations in the texts use it
+    m_label->setText(source.label);
+    m_speakers->setText(QString(source.speakers).replace(u';', QStringLiteral("; ")));
+    updateState();
+}
+
+QString InterviewDialog::defaultSpeakers() { return tr("Researcher; Interviewee"); }
+
+void InterviewDialog::build(const QString &recording, const QString &language)
+{
+    m_key = new QLineEdit;
+    m_label = new QLineEdit;
+    m_language = new QComboBox;
+    m_speakers = new QLineEdit;
+    m_transcribe = new QCheckBox(tr("Transcribe now"));
+    m_model = new QComboBox;
+    m_models = new QPushButton(tr("Models…"));
+    m_note = new QLabel;
+    setWindowTitle(m_adding ? tr("Add interview") : tr("Interview details"));
+    auto *file = new QLabel(recording);
     file->setForegroundRole(QPalette::PlaceholderText);
     m_key->setValidator(new QRegularExpressionValidator(QRegularExpression(QStringLiteral("[A-Za-z0-9_:.-]+")), this));
     m_label->setPlaceholderText(tr("pseudonym, e.g. Anna"));
@@ -39,12 +62,16 @@ InterviewDialog::InterviewDialog(const QString &audio, const QStringList &takenK
         {QStringLiteral("pl"), QStringLiteral("Polski")},   {QStringLiteral("en"), QStringLiteral("English")},
         {QStringLiteral("ru"), QStringLiteral("Русский")}, {QStringLiteral("da"), QStringLiteral("Dansk")},
         {QStringLiteral("de"), QStringLiteral("Deutsch")}, {QStringLiteral("fr"), QStringLiteral("Français")},
+        {QStringLiteral("es"), QStringLiteral("Español")},  {QStringLiteral("it"), QStringLiteral("Italiano")},
+        {QStringLiteral("uk"), QStringLiteral("Українська")}, {QStringLiteral("cs"), QStringLiteral("Čeština")},
         {QStringLiteral("zh"), QStringLiteral("中文")},     {QStringLiteral("ja"), QStringLiteral("日本語")},
     };
+    m_language->addItem(tr("Recognise from the recording"), QString());
     for (const auto &[code, name] : langs)
         m_language->addItem(name, code);
-    const int li = m_language->findData(Whisper::languageCode(language));
-    m_language->setCurrentIndex(li < 0 ? 0 : li);
+    if (!language.isEmpty() && m_language->findData(language) < 0) // another of Whisper's languages
+        m_language->addItem(QLocale(language).nativeLanguageName(), language);
+    m_language->setCurrentIndex(m_language->findData(language));
     m_note->setWordWrap(true);
     m_note->setMinimumWidth(420);
 
@@ -58,12 +85,19 @@ InterviewDialog::InterviewDialog(const QString &audio, const QStringList &takenK
     form->addRow(tr("Shown as:"), m_label);
     form->addRow(tr("Spoken language:"), m_language);
     form->addRow(tr("Speakers:"), m_speakers);
-    form->addRow(QString(), m_transcribe);
-    form->addRow(tr("Model:"), modelRow);
+    if (m_adding) {
+        form->addRow(QString(), m_transcribe);
+        form->addRow(tr("Model:"), modelRow);
+    } else {
+        for (QWidget *w : std::initializer_list<QWidget *>{m_transcribe, m_model, m_models}) {
+            w->setParent(this);
+            w->hide();
+        }
+    }
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     m_ok = buttons->button(QDialogButtonBox::Ok);
-    m_ok->setText(tr("Add"));
+    m_ok->setText(m_adding ? tr("Add") : tr("Save"));
     auto *l = new QVBoxLayout(this);
     l->addLayout(form);
     l->addWidget(m_note);
@@ -81,8 +115,7 @@ InterviewDialog::InterviewDialog(const QString &audio, const QStringList &takenK
         updateState();
     });
     fillModels();
-    m_transcribe->setChecked(!Whisper::executable().isEmpty() && m_model->count() > 0);
-    updateState();
+    m_transcribe->setChecked(m_adding);
 }
 
 QString InterviewDialog::suggestKey(const QStringList &taken)
@@ -101,29 +134,22 @@ void InterviewDialog::fillModels()
     m_model->clear();
     for (const QString &id : Whisper::installedModels())
         m_model->addItem(id, id);
-    const int i = m_model->findData(keep.isEmpty() ? Whisper::recommendedModel() : keep);
+    const int i = m_model->findData(keep.isEmpty() ? Whisper::defaultModel() : keep);
     if (i >= 0)
         m_model->setCurrentIndex(i);
 }
 
 void InterviewDialog::updateState()
 {
-    const bool haveWhisper = !Whisper::executable().isEmpty();
-    const bool haveModel = m_model->count() > 0;
-    m_transcribe->setEnabled(haveWhisper && haveModel);
-    if (!m_transcribe->isEnabled())
-        m_transcribe->setChecked(false);
-    m_model->setEnabled(m_transcribe->isChecked());
     QStringList notes;
-    if (!haveWhisper)
-        notes << tr("whisper.cpp is not installed, so the transcript starts empty and you can type it while "
-                    "listening. Install whisper.cpp to transcribe automatically.");
-    else if (!haveModel)
-        notes << tr("No speech model yet: open Models… to download one (once, for all projects).");
-    else if (m_transcribe->isChecked()) {
-        const QString problem = Whisper::hardwareProblem(Whisper::model(modelId()));
-        notes << (problem.isEmpty() ? tr("Transcription runs in the background on this computer; you can keep working.")
-                                    : problem);
+    m_model->setEnabled(m_transcribe->isChecked() && m_model->count() > 0);
+    if (m_adding && m_transcribe->isChecked()) {
+        const QString problem = m_model->count() ? Whisper::hardwareProblem(Whisper::model(modelId())) : QString();
+        if (SetupDialog::isNeeded())
+            notes << tr("The next window helps with what transcription still needs on this computer.");
+        else
+            notes << (problem.isEmpty() ? tr("Transcription runs in the background on this computer; you can keep working.")
+                                        : problem);
     }
     const QString k = key();
     const bool taken = m_taken.contains(k, Qt::CaseInsensitive);

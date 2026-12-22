@@ -73,6 +73,7 @@ private:
     QGridLayout *m_grid;
     QLabel *m_name = nullptr;
     QLabel *m_hint = nullptr;
+    QLabel *m_drop = nullptr;
     QLabel *m_headline;
     QPushButton *m_back;
     QPushButton *m_example = nullptr;

@@ -159,6 +159,11 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    if (m_transcriptionWatcher) {
+        m_transcriptionWatcher->disconnect(this);
+        m_cancelTranscription->store(true);
+        m_transcriptionWatcher->waitForFinished();
+    }
     m_indexTimer.stop();
     waitForIndex(); // a background update holds its own connection: let it finish first
     m_editor->document()->disconnect(this);
@@ -254,6 +259,29 @@ void MainWindow::buildUi()
     ebl->setContentsMargins(0, 0, 0, 0);
     ebl->setSpacing(2);
     ebl->addWidget(m_player);
+    m_transcribeStrip = new QWidget;
+    auto *strip = new QHBoxLayout(m_transcribeStrip);
+    strip->setContentsMargins(10, 4, 10, 6);
+    strip->setSpacing(12);
+    m_transcribeText = new QLabel;
+    m_transcribeText->setWordWrap(true);
+    m_transcribeProgress = new QProgressBar;
+    m_transcribeProgress->setMaximumWidth(220);
+    m_transcribeButton = new QPushButton;
+    strip->addWidget(m_transcribeText, 1);
+    strip->addWidget(m_transcribeProgress);
+    strip->addWidget(m_transcribeButton);
+    m_transcribeStrip->setVisible(false);
+    connect(m_transcribeButton, &QPushButton::clicked, this, [this] {
+        const QString key = m_transcriptKey;
+        for (const TranscriptionJob &j : std::as_const(m_transcriptionJobs))
+            if (j.key == key && j.root == m_project.root()) {
+                stopTranscription(key);
+                return;
+            }
+        transcribeWhenReady({key});
+    });
+    ebl->addWidget(m_transcribeStrip);
     // Shown over a file in private/ (real names): it stays out of exports and history.
     m_privateBanner = new QLabel(tr("Private file: real names stay here. It is kept out of version history and "
                                     "the preview is off; mind it when sharing your screen."));
@@ -439,6 +467,7 @@ void MainWindow::buildUi()
     connect(m_sources, &SourcesPanel::interviewRequested, this, &MainWindow::addInterviewDialog);
     connect(m_sources, &SourcesPanel::transcriptRequested, this, &MainWindow::openTranscript);
     connect(m_sources, &SourcesPanel::transcribeRequested, this, &MainWindow::transcribeDialog);
+    connect(m_sources, &SourcesPanel::detailsRequested, this, &MainWindow::interviewDetails);
     connect(m_codesPanel, &CodesPanel::fragmentActivated, this, &MainWindow::showFragment);
     connect(m_codesPanel, &CodesPanel::insertQuoteRequested, this, &MainWindow::insertQuote);
     connect(m_codesPanel, &CodesPanel::message, this, [this](const QString &t) { statusBar()->showMessage(t, 6000); });
@@ -930,6 +959,21 @@ void MainWindow::restoreSettings()
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
+    if (m_transcribing) {
+        QMessageBox ask(QMessageBox::Question, tr("Transcription is running"),
+                        tr("A recording is still being transcribed. If you close MIDDEN now, it has to start again from "
+                           "the beginning."), QMessageBox::NoButton, this);
+        ask.addButton(tr("Close anyway"), QMessageBox::DestructiveRole);
+        QPushButton *stay = ask.addButton(tr("Keep transcribing"), QMessageBox::RejectRole);
+        ask.setDefaultButton(stay);
+        ask.setEscapeButton(stay);
+        ask.exec();
+        // It may have finished while the question was open.
+        if (ask.clickedButton() == stay) {
+            event->ignore();
+            return;
+        }
+    }
     if (m_dirty && !save()) {
         const auto answer = QMessageBox::warning(this, tr("Unsaved text"),
                                                  tr("The text could not be saved. Close anyway?"),
@@ -997,6 +1041,7 @@ bool MainWindow::openProject(const QString &root, const QString &file)
     m_spell->setLanguage(textLanguage());
     m_spell->setWordsFile(m_project.root() + QStringLiteral("/dictionary.txt"));
     reloadBibliography();
+    loadRecordingNames();
     m_sources->setProject(m_data, &m_bib);
     m_codesPanel->setProject(m_data);
     m_claimsPanel->setProject(m_data);
@@ -1117,6 +1162,7 @@ bool MainWindow::openFile(const QString &path)
         m_words = Transcript::loadWords(Transcript::wordsPath(m_file));
         updateTranscriptState();
     }
+    updateTranscribeStrip();
     m_map->setCurrentNote(LinkGraph::noteId(m_project.textDir(), m_file));
     m_mapTimer.start();
     m_editor->setFocus();
@@ -1234,6 +1280,7 @@ void MainWindow::closeText()
     m_loading = false;
     m_dirty = false;
     m_privateBanner->setVisible(false);
+    updateTranscribeStrip();
     updatePreview({});
     updateStatus();
 }
@@ -1818,8 +1865,11 @@ void MainWindow::removeSource(const QString &key)
     if (answer != QMessageBox::Yes)
         return;
     QString error;
+    stopTranscription(key);
     if (!m_data->removeSource(key, &error))
         QMessageBox::warning(this, tr("Remove source"), error);
+    else
+        rememberRecording(key, QString());
     if (m_sourceView->currentKey() == key)
         m_sourceView->clear();
 }
@@ -2111,195 +2161,12 @@ bool MainWindow::openNote(const QString &target)
 
 // --- interviews and coding ------------------------------------------------------
 
-void MainWindow::addInterviewDialog()
-{
-    if (!m_project.isOpen())
-        return;
-    const QString audio = QFileDialog::getOpenFileName(
-        this, tr("Add an interview recording"), QString(),
-        tr("Recordings (*.opus *.ogg *.oga *.mp3 *.m4a *.aac *.wav *.flac *.webm *.mp4 *.mkv);;All files (*)"));
-    if (!audio.isEmpty())
-        addRecording(audio);
-}
-
-void MainWindow::addRecording(const QString &audio)
-{
-    if (!m_project.isOpen())
-        return;
-    QStringList taken;
-    for (const ProjectData::Source &s : m_data->sources())
-        taken << s.key;
-    InterviewDialog d(audio, taken, textLanguage(), this);
-    if (d.exec() != QDialog::Accepted)
-        return;
-    addInterview(audio, d.key(), d.label(), d.language(), d.speakers(), d.transcribe() ? d.modelId() : QString());
-}
-
-bool MainWindow::addInterview(const QString &audio, const QString &key, const QString &label, const QString &language,
-                              const QString &speakers, const QString &modelId)
-{
-    const QString safe = QString(key).replace(QRegularExpression(QStringLiteral("[^\\w.-]")), QStringLiteral("_"));
-    QDir().mkpath(m_project.root() + QStringLiteral("/sources"));
-    const QString suffix = QFileInfo(audio).suffix().toLower();
-    const QString relAudio = QStringLiteral("sources/%1.%2").arg(safe, suffix.isEmpty() ? QStringLiteral("audio") : suffix);
-    const QString relText = QStringLiteral("sources/%1.txt").arg(safe);
-    const QString absAudio = m_project.root() + u'/' + relAudio;
-    if (QFileInfo(audio).absoluteFilePath() != QFileInfo(absAudio).absoluteFilePath()) {
-        QFile::remove(absAudio);
-        if (!QFile::copy(audio, absAudio)) {
-            QMessageBox::warning(this, tr("Add interview"), tr("Cannot copy %1 into the project").arg(audio));
-            return false;
-        }
-    }
-    const QString absText = m_project.root() + u'/' + relText;
-    if (!QFileInfo::exists(absText)) {
-        // Ready for typing by hand; a transcription replaces it.
-        QFile t(absText);
-        if (t.open(QIODevice::WriteOnly)) {
-            const QString first = speakers.section(u';', 0, 0).section(u'=', 0, 0).trimmed();
-            t.write((Transcript::line(0, first, QString()) + u'\n').toUtf8());
-        }
-    }
-    ProjectData::Source s;
-    s.key = key;
-    s.kind = QStringLiteral("interview");
-    s.file = relAudio;
-    s.textFile = relText;
-    s.label = label;
-    s.language = language;
-    s.speakers = speakers;
-    s.duration = Whisper::duration(absAudio);
-    QString error;
-    if (!m_data->saveSource(s, &error)) {
-        QMessageBox::warning(this, tr("Add interview"), error);
-        return false;
-    }
-    m_leftTabs->setCurrentWidget(m_sources);
-    openTranscript(key);
-    if (!modelId.isEmpty())
-        transcribe(key, modelId);
-    return true;
-}
-
-bool MainWindow::openTranscript(const QString &key)
-{
-    const ProjectData::Source s = m_data->source(key);
-    if (!s.isInterview())
-        return false;
-    return openFile(m_project.root() + u'/' + s.textFile);
-}
-
-void MainWindow::transcribeDialog(const QString &key)
-{
-    const QStringList models = Whisper::installedModels();
-    if (Whisper::executable().isEmpty() || models.isEmpty()) {
-        QMessageBox::information(this, tr("Transcribe"),
-                                 Whisper::executable().isEmpty()
-                                     ? tr("whisper.cpp is not installed. Install it (the whisper-cli program) to transcribe on this computer.")
-                                     : tr("No speech model yet: Interview → Speech models… downloads one."));
-        return;
-    }
-    bool ok = false;
-    const int def = qMax(0, int(models.indexOf(Whisper::recommendedModel())));
-    const QString id = QInputDialog::getItem(this, tr("Transcribe again"),
-                                             tr("Model (the current transcript is replaced; corrections are lost):"), models,
-                                             def, false, &ok);
-    if (ok)
-        transcribe(key, id);
-}
-
-void MainWindow::transcribe(const QString &key, const QString &modelId)
-{
-    if (m_transcribing) {
-        statusBar()->showMessage(tr("A transcription is already running"), 5000);
-        return;
-    }
-    const ProjectData::Source s = m_data->source(key);
-    const Whisper::Model model = Whisper::model(modelId);
-    const QString problem = Whisper::hardwareProblem(model);
-    if (!problem.isEmpty()
-        && QMessageBox::question(this, tr("Transcribe"), problem + u'\n' + u'\n' + tr("Try anyway?")) != QMessageBox::Yes)
-        return;
-    m_transcribing = true;
-    m_cancelTranscription = std::make_shared<std::atomic_bool>(false);
-    if (!m_transcribeBox) {
-        m_transcribeBox = new QWidget;
-        auto *l = new QHBoxLayout(m_transcribeBox);
-        l->setContentsMargins(0, 0, 0, 0);
-        auto *stop = new QToolButton;
-        stop->setText(tr("Stop"));
-        stop->setToolTip(tr("Stop the transcription"));
-        connect(stop, &QToolButton::clicked, this, [this] {
-            if (m_cancelTranscription)
-                m_cancelTranscription->store(true);
-        });
-        l->addWidget(stop);
-        statusBar()->addPermanentWidget(m_transcribeBox);
-    }
-    m_transcribeBox->setVisible(true);
-    m_progress->setRange(0, 100);
-    m_progress->setValue(0);
-    m_progress->setVisible(true);
-    statusBar()->showMessage(tr("Transcribing %1…").arg(key));
-    const QString audio = m_project.root() + u'/' + s.file;
-    const QString textPath = m_project.root() + u'/' + s.textFile;
-    const QString modelFile = Whisper::modelPath(model);
-    const QString lang = s.language.isEmpty() ? Whisper::languageCode(textLanguage()) : s.language;
-    auto cancel = m_cancelTranscription;
-    QPointer<QProgressBar> bar = m_progress;
-    QPointer<QStatusBar> status = statusBar();
-    auto *watcher = new QFutureWatcher<Whisper::Result>(this);
-    connect(watcher, &QFutureWatcher<Whisper::Result>::finished, this, [this, watcher, key, textPath] {
-        const Whisper::Result r = watcher->result();
-        watcher->deleteLater();
-        m_transcribing = false;
-        m_progress->setVisible(false);
-        m_transcribeBox->setVisible(false);
-        if (!r.ok) {
-            statusBar()->showMessage(r.error, 10000);
-            if (!m_cancelTranscription || !m_cancelTranscription->load())
-                QMessageBox::warning(this, tr("Transcribe"), r.error);
-            return;
-        }
-        QSaveFile f(textPath);
-        if (!f.open(QIODevice::WriteOnly)) {
-            QMessageBox::warning(this, tr("Transcribe"), tr("Cannot write %1").arg(textPath));
-            return;
-        }
-        f.write(r.recognised.text.toUtf8());
-        f.commit();
-        Transcript::saveWords(Transcript::wordsPath(textPath), r.recognised.words);
-        ProjectData::Source s = m_data->source(key);
-        if (r.recognised.duration > s.duration)
-            s.duration = r.recognised.duration;
-        m_data->saveSource(s);
-        // Show the new text if the transcript is open.
-        if (QFileInfo(textPath).absoluteFilePath() == m_file) {
-            m_dirty = false;
-            m_file.clear();
-            openFile(textPath);
-        }
-        if (m_sourceView->currentKey() == key)
-            m_sourceView->reload();
-        statusBar()->showMessage(tr("%1 transcribed: %n line(s)", nullptr, int(Transcript::parse(r.recognised.text).size())).arg(key), 10000);
-    });
-    watcher->setFuture(QtConcurrent::run([audio, modelFile, lang, cancel, bar, status, key] {
-        return Whisper::transcribe(audio, modelFile, lang, [bar, status, key](int percent, const QString &stage) {
-            QMetaObject::invokeMethod(bar, [bar, status, key, percent, stage] {
-                if (bar)
-                    bar->setValue(percent);
-                if (status)
-                    status->showMessage(QStringLiteral("%1 %2: %3%").arg(stage, key).arg(percent));
-            });
-        }, cancel.get());
-    }));
-}
-
 void MainWindow::updateTranscriptState()
 {
     m_transcriptTimer.stop();
     if (m_transcriptKey.isEmpty())
         return;
+    updateTranscribeStrip();
     const QString text = m_editor->toPlainText();
     m_segments = Transcript::parse(text);
     // Coding stripes: each fragment found again in the current text.

@@ -218,6 +218,57 @@ qint64 timeAt(const QString &text, const QList<Segment> &segments, const QList<W
     return qBound(seg.time, ta + (tb - ta) * (k - ia) / qMax(1, ib - ia), next);
 }
 
+namespace {
+// Some models give half a minute as one segment, with a question and its answer together.
+// Such a segment is cut after sentences, at the times of the tokens that begin them.
+QList<QPair<qint64, QString>> sentences(const QJsonObject &segment, qint64 from, qint64 to, const QString &whole)
+{
+    const QList<QPair<qint64, QString>> uncut = {{from, whole}};
+    if (to - from < 8000)
+        return uncut;
+    static const QRegularExpression ended(QStringLiteral("[.?!…。？！][\"'”’»」』)]*$"));
+    QList<QPair<qint64, QString>> out;
+    QString all, current;
+    qint64 start = from;
+    for (const QJsonValue &v : segment.value(QLatin1String("tokens")).toArray()) {
+        const QJsonObject t = v.toObject();
+        const QString piece = t.value(QLatin1String("text")).toString();
+        if (piece.startsWith(QLatin1String("[_")) || piece.startsWith(QLatin1String("<|")))
+            continue;
+        const qint64 at = t.value(QLatin1String("offsets")).toObject().value(QLatin1String("from")).toInteger();
+        const QString word = piece.trimmed();
+        // "np. w pracy" goes on; a new sentence begins with a capital, a digit, a dash or a quotation mark.
+        const bool begins = !word.isEmpty() && !word.at(0).isLower()
+                            && (piece.at(0).isSpace() || word.at(0).script() == QChar::Script_Han
+                                || word.at(0).script() == QChar::Script_Hiragana || word.at(0).script() == QChar::Script_Katakana);
+        if (begins && at - start >= 2000 && at < to && ended.match(current.trimmed()).hasMatch()) {
+            out.append({start, current.trimmed()});
+            current.clear();
+            start = at;
+        }
+        current += piece;
+        all += piece;
+    }
+    // A character broken between two tokens does not come back whole: then the segment stays as it is.
+    if (all.trimmed() != whole)
+        return uncut;
+    if (!current.trimmed().isEmpty())
+        out.append({start, current.trimmed()});
+    return out;
+}
+} // namespace
+
+bool isBlank(const QString &text)
+{
+    const QList<Segment> segments = parse(text);
+    if (segments.isEmpty())
+        return text.trimmed().isEmpty();
+    for (const Segment &s : segments)
+        if (!QStringView(text).mid(s.textStart, s.end - s.textStart).trimmed().isEmpty())
+            return false;
+    return QStringView(text).left(segments.first().lineStart).trimmed().isEmpty();
+}
+
 bool fromWhisperJson(const QByteArray &json, Recognised *out, QString *error)
 {
     QJsonParseError pe;
@@ -229,6 +280,7 @@ bool fromWhisperJson(const QByteArray &json, Recognised *out, QString *error)
                          .arg(pe.errorString());
         return false;
     }
+    out->language = doc.object().value(QLatin1String("result")).toObject().value(QLatin1String("language")).toString();
     QStringList lines;
     out->words.clear();
     out->duration = 0;
@@ -240,7 +292,8 @@ bool fromWhisperJson(const QByteArray &json, Recognised *out, QString *error)
         out->duration = qMax(out->duration, to);
         if (text.isEmpty())
             continue;
-        lines << line(from, QString(), text);
+        for (const auto &[time, sentence] : sentences(s, from, to, text))
+            lines << line(time, QString(), sentence);
         // Tokens are pieces of words; a leading space starts a new word.
         Word current;
         bool open = false;

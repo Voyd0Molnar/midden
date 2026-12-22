@@ -2,18 +2,16 @@
 #pragma once
 
 #include <QDialog>
-#include <QNetworkReply>
-#include <QPointer>
+#include <QHash>
+#include <QUrl>
 
 #include <functional>
 
-class QNetworkAccessManager;
-class QNetworkReply;
+class ModelDownload;
 class QTreeWidget;
 class QProgressBar;
 class QPushButton;
 class QLabel;
-class QFile;
 
 // A set of downloadable models: speech models for whisper.cpp, language models for llama.cpp.
 struct ModelCatalogue {
@@ -49,7 +47,7 @@ public:
 
     // For tests: where downloads come from (default: the model's own URL).
     void setUrlOverride(const QString &id, const QUrl &url);
-    bool isDownloading() const { return m_reply; }
+    bool isDownloading() const;
 
 public slots:
     void download(const QString &id);
@@ -75,9 +73,7 @@ private:
     QPushButton *m_download;
     QPushButton *m_remove;
     QPushButton *m_cancel;
-    QNetworkAccessManager *m_net;
-    QPointer<QNetworkReply> m_reply;
-    QFile *m_file = nullptr;
+    ModelDownload *m_net;
     QString m_downloading;
     QHash<QString, QUrl> m_overrides;
 };

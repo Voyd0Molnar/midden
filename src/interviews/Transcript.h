@@ -46,6 +46,9 @@ QString formatShort(qint64 ms);
 qint64 parseTime(const QString &s);
 QString line(qint64 ms, const QString &speaker, const QString &text);
 
+// Nothing said yet: only stamps, or nothing at all.
+bool isBlank(const QString &text);
+
 // The segment containing a character offset, or the one playing at a time; -1 if none.
 int segmentAt(const QList<Segment> &segments, qsizetype offset);
 int segmentAtTime(const QList<Segment> &segments, qint64 ms);
@@ -58,6 +61,7 @@ struct Recognised {
     QString text;
     QList<Word> words;
     qint64 duration = 0;
+    QString language; // as recognised, "pl"
 };
 // whisper.cpp's full JSON output (-ojf): segments with token timings.
 bool fromWhisperJson(const QByteArray &json, Recognised *out, QString *error = nullptr);

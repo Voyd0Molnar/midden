@@ -8,6 +8,7 @@
 #include "export/Exporter.h"
 #include "interviews/InterviewDialog.h"
 #include "interviews/ModelsDialog.h"
+#include "interviews/SetupDialog.h"
 #include "interviews/PlayerBar.h"
 #include "interviews/Transcript.h"
 #include "interviews/Whisper.h"
@@ -17,6 +18,8 @@
 #include "sources/SourceView.h"
 
 #include <QApplication>
+#include <QAudioDecoder>
+#include <QComboBox>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
@@ -25,6 +28,9 @@
 #include <QPlainTextEdit>
 #include <QStatusBar>
 #include <QProcess>
+#include <QPushButton>
+#include <QSettings>
+#include <QTimer>
 #include <QRandomGenerator>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -64,7 +70,7 @@ QByteArray whisperJson(const QList<QPair<qint64, QStringList>> &segments, qint64
                                          {"text", u' ' + words.join(u' ')},
                                          {"tokens", tokens}});
     }
-    return QJsonDocument(QJsonObject{{"transcription", transcription}}).toJson();
+    return QJsonDocument(QJsonObject{{"result", QJsonObject{{"language", "pl"}}}, {"transcription", transcription}}).toJson();
 }
 
 const QList<QPair<qint64, QStringList>> kInterview = {
@@ -111,12 +117,14 @@ private slots:
         QVERIFY(script.open(QIODevice::WriteOnly));
         script.write("#!/bin/sh\n"
                      "out=''\n"
+                     "echo \"$@\" >> \"$MIDDEN_FAKE_JSON.log\"\n"
                      "while [ $# -gt 0 ]; do\n"
                      "  case \"$1\" in -of) out=\"$2\"; shift;; -f) [ -f \"$2\" ] || exit 3; shift;; esac\n"
                      "  shift\n"
                      "done\n"
                      "echo 'whisper_print_progress_callback: progress =  30%'\n"
                      "echo 'whisper_print_progress_callback: progress =  80%'\n"
+                     "sleep ${MIDDEN_FAKE_SLEEP:-0}\n"
                      "cat \"$MIDDEN_FAKE_JSON\" > \"$out.json\"\n");
         script.close();
         script.setPermissions(script.permissions() | QFileDevice::ExeOwner);
@@ -396,10 +404,8 @@ private slots:
         QCOMPARE(Whisper::executable(), m_fake);
 
         QList<int> progress;
-        qputenv("MIDDEN_ALWAYS_CONVERT", "1"); // through ffmpeg, as for .opus or .mp3
         const auto r = Whisper::transcribe(wav, Whisper::modelPath(m), QStringLiteral("pl"),
                                            [&](int p, const QString &) { progress << p; });
-        qunsetenv("MIDDEN_ALWAYS_CONVERT");
         QVERIFY2(r.ok, qPrintable(r.error));
         QCOMPARE(Transcript::parse(r.recognised.text).size(), 3);
         QCOMPARE(progress.last(), 100);
@@ -445,6 +451,291 @@ private slots:
         QVERIFY(!Whisper::isInstalled(QStringLiteral("large-v3-turbo")));
 
         QCOMPARE(InterviewDialog::suggestKey({"W01", "W02", "kant"}), QStringLiteral("W03"));
+    }
+
+    void modelsToChooseFrom()
+    {
+        QStringList ids, files;
+        for (const Whisper::Model &m : Whisper::catalogue()) {
+            ids << m.id;
+            files << m.file;
+            QVERIFY(m.bytes > 0 && m.memoryMb > 0 && !m.note.isEmpty());
+            QCOMPARE(m.file, QStringLiteral("ggml-%1.bin").arg(m.id));
+            QCOMPARE(m.englishOnly, m.id.contains(QLatin1String(".en")));
+        }
+        QVERIFY(ids.size() >= 15);
+        QCOMPARE(ids.removeDuplicates(), 0);
+        // Those of the versions before keep their names, so a downloaded model is still found.
+        for (const char *old : {"large-v3-turbo-q5_0", "large-v3-turbo", "small", "base"})
+            QVERIFY(ids.contains(QLatin1String(old)));
+
+        // The recommended model follows the free memory.
+        QCOMPARE(Whisper::recommendedModel(), QStringLiteral("large-v3-turbo-q5_0"));
+        qputenv("MIDDEN_MEMORY_MB", "1500");
+        QCOMPARE(Whisper::recommendedModel(), QStringLiteral("small-q5_1"));
+        qputenv("MIDDEN_MEMORY_MB", "300");
+        QCOMPARE(Whisper::recommendedModel(), QStringLiteral("base-q5_1"));
+        qputenv("MIDDEN_MEMORY_MB", "8000");
+
+        // Which one is used when none is named.
+        const QByteArray usual = qgetenv("MIDDEN_MODELS_DIR");
+        QTemporaryDir models;
+        qputenv("MIDDEN_MODELS_DIR", QFile::encodeName(models.path()));
+        const auto put = [](const char *id) {
+            QFile f(Whisper::modelPath(Whisper::model(QLatin1String(id))));
+            return f.open(QIODevice::WriteOnly) && f.write("fake") == 4;
+        };
+        QCOMPARE(Whisper::defaultModel(), QString());
+        QVERIFY(put("small.en-q5_1"));
+        QCOMPARE(Whisper::defaultModel(QStringLiteral("pl")), QString()); // it knows no Polish
+        QCOMPARE(Whisper::defaultModel(), QString());
+        QCOMPARE(Whisper::defaultModel(QStringLiteral("en")), QStringLiteral("small.en-q5_1"));
+        QVERIFY(put("base"));
+        QCOMPARE(Whisper::defaultModel(QStringLiteral("pl")), QStringLiteral("base"));
+        QVERIFY(put("large-v3-turbo-q5_0"));
+        QCOMPARE(Whisper::defaultModel(), QStringLiteral("large-v3-turbo-q5_0"));
+        Whisper::chooseModel(QStringLiteral("small.en-q5_1"));
+        QCOMPARE(Whisper::defaultModel(), QStringLiteral("small.en-q5_1"));
+        QCOMPARE(Whisper::defaultModel(QStringLiteral("pl")), QStringLiteral("large-v3-turbo-q5_0"));
+        Whisper::chooseModel(QString());
+        qputenv("MIDDEN_MODELS_DIR", usual);
+    }
+
+    void howToGetWhisper()
+    {
+#ifdef Q_OS_LINUX
+        QTemporaryDir dir;
+        const auto on = [&](const QByteArray &release) {
+            QFile f(dir.filePath(QStringLiteral("os-release")));
+            if (!f.open(QIODevice::WriteOnly))
+                return QString();
+            f.write(release);
+            f.close();
+            qputenv("MIDDEN_OS_RELEASE", QFile::encodeName(f.fileName()));
+            const QString command = Whisper::installCommand();
+            qunsetenv("MIDDEN_OS_RELEASE");
+            return command;
+        };
+        QCOMPARE(on("NAME=\"CachyOS Linux\"\nID=cachyos\nID_LIKE=arch\n"), QStringLiteral("sudo pacman -S whisper-cpp"));
+        QCOMPARE(on("ID=debian\nVERSION_ID=\"14\"\n"), QStringLiteral("sudo apt install whisper.cpp-tools"));
+        QCOMPARE(on("ID=debian\nVERSION_ID=\"13\"\n"), QString()); // no such package there
+        QCOMPARE(on("ID=fedora\nVERSION_ID=44\n"), QString());      // the package has no program
+#endif
+        QCOMPARE(Whisper::downloadPage().host(), QStringLiteral("github.com"));
+    }
+
+    void longSegmentsAreCutIntoSentences()
+    {
+        const QStringList said = {"Od", "kiedy?", "Od", "roku", "1990,", "np.", "w", "fabryce.", "Tak.", "Potem", "ją", "zamknięto."};
+        Transcript::Recognised r;
+        QVERIFY(Transcript::fromWhisperJson(whisperJson({{0, said}}, 24000), &r));
+        // Every word two seconds; "np. w" does not end a sentence.
+        QCOMPARE(r.text, QStringLiteral("[00:00:00.0] Od kiedy?\n[00:00:04.0] Od roku 1990, np. w fabryce.\n"
+                                        "[00:00:16.0] Tak.\n[00:00:18.0] Potem ją zamknięto.\n"));
+        QCOMPARE(r.words.size(), said.size());
+        // A short one stays together.
+        QVERIFY(Transcript::fromWhisperJson(whisperJson({{0, said}}, 6000), &r));
+        QCOMPARE(Transcript::parse(r.text).size(), 1);
+        // And one whose pieces do not make up its text.
+        QByteArray broken = whisperJson({{0, said}}, 24000);
+        broken.replace("\" Tak.\"", "\" T\xEF\xBF\xBDk.\"");
+        QVERIFY(Transcript::fromWhisperJson(broken, &r));
+        QCOMPARE(Transcript::parse(r.text).size(), 1);
+        QVERIFY(r.text.contains(QStringLiteral("Tak.")));
+    }
+
+    void blankTranscripts()
+    {
+        QVERIFY(Transcript::isBlank(QString()));
+        QVERIFY(Transcript::isBlank(QStringLiteral("\n")));
+        QVERIFY(Transcript::isBlank(Transcript::line(0, QStringLiteral("Anna"), QString()) + u'\n'));
+        QVERIFY(!Transcript::isBlank(Transcript::line(0, QStringLiteral("Anna"), QStringLiteral("Tak."))));
+        QVERIFY(!Transcript::isBlank(QStringLiteral("notatka")));
+        QVERIFY(!Transcript::isBlank(QStringLiteral("notatka\n[00:00:01.0 Anna] ")));
+    }
+
+    void recordingWithoutFfmpeg()
+    {
+        if (!m_hasFfmpeg)
+            QSKIP("ffmpeg is not installed"); // it makes the recording
+        QTemporaryDir dir;
+        const QString mp3 = dir.filePath(QStringLiteral("a.ogg")), wav = dir.filePath(QStringLiteral("a.wav"));
+        QVERIFY(makeTone(mp3, 5));
+        QString error;
+        if (!QAudioDecoder().isSupported())
+            QSKIP("no audio decoder here");
+        QVERIFY2(Whisper::decodeWithQt(mp3, wav, nullptr, &error), qPrintable(error));
+        QVERIFY(qAbs(QFileInfo(wav).size() - 5 * 32000) < 6000);
+        QVERIFY(qAbs(Whisper::duration(wav) - 5000) < 200); // a WAV others can read
+        // Something that is no recording is refused with a reason.
+        const QString bad = dir.filePath(QStringLiteral("bad.mp3"));
+        QFile f(bad);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("this is not sound");
+        f.close();
+        error.clear();
+        QVERIFY(!Whisper::decodeWithQt(bad, wav, nullptr, &error));
+        QVERIFY(!error.isEmpty());
+        error.clear();
+        QVERIFY(!Whisper::toWav(bad, wav, nullptr, &error));
+        QVERIFY(!error.isEmpty());
+    }
+
+    // A recording let go over the window is all it takes.
+    void dropAndNothingElse()
+    {
+        if (!m_hasFfmpeg)
+            QSKIP("ffmpeg is not installed");
+        installModel();
+        QTemporaryDir home;
+        const QByteArray usual = qgetenv("HOME");
+        qputenv("HOME", QFile::encodeName(home.path()));
+        const QString a = home.filePath(QStringLiteral("Anna Nowak.ogg")), b = home.filePath(QStringLiteral("drugi.wav"));
+        QVERIFY(makeTone(a, 12));
+        QVERIFY(makeTone(b, 12));
+        QFile::remove(m_json + QStringLiteral(".log"));
+        qputenv("MIDDEN_FAKE_SLEEP", "1");
+        QString root;
+        {
+            MainWindow w;
+            w.resize(1300, 800);
+            w.show();
+            bool asked = false;
+            QTimer watch;
+            connect(&watch, &QTimer::timeout, this, [&] {
+                if (QWidget *d = QApplication::activeModalWidget()) {
+                    asked = true;
+                    d->close();
+                }
+            });
+            watch.start(50);
+            // No project is open: one for interviews is made.
+            w.openDropped({a, b});
+            root = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/MIDDEN/Interviews");
+            QVERIFY(root.startsWith(home.path()));
+            QVERIFY(QFileInfo::exists(root + QStringLiteral("/sources/W01.ogg")));
+            QVERIFY(QFileInfo::exists(root + QStringLiteral("/sources/W02.wav")));
+            QVERIFY(QFileInfo::exists(a)); // copied, not taken
+            QCOMPARE(w.transcriptKey(), QStringLiteral("W01"));
+            QVERIFY(w.isTranscribing());
+            // Typed in the meantime.
+            w.editor()->setPlainText(QStringLiteral("[00:00:01.0] moja notatka\n"));
+            QTRY_VERIFY_WITH_TIMEOUT(!w.isTranscribing(), 20000);
+            QVERIFY(!asked);
+            QVERIFY(w.editor()->toPlainText().contains(QStringLiteral("Pracowałam w fabryce")));
+            QVERIFY(read(root + QStringLiteral("/sources/W02.txt")).contains(QStringLiteral("Pracowałam w fabryce")));
+            QVERIFY(read(root + QStringLiteral("/sources/W01-typed.txt")).contains(QStringLiteral("moja notatka")));
+            // The language came from the recording and is remembered.
+            QVERIFY(read(m_json + QStringLiteral(".log")).contains(QStringLiteral("-l auto")));
+            ProjectData *live = w.findChild<ProjectData *>();
+            QCOMPARE(live->source(QStringLiteral("W01")).language, QStringLiteral("pl"));
+            // The file's name can be a person's: only in private/, never in what is shared.
+            QVERIFY(live->source(QStringLiteral("W01")).label.isEmpty());
+            QVERIFY(!read(root + QStringLiteral("/project.sql")).contains(QStringLiteral("Nowak")));
+            QVERIFY(read(root + QStringLiteral("/private/recordings.txt")).contains(QStringLiteral("W01\tAnna Nowak.ogg")));
+            QVERIFY(read(root + QStringLiteral("/.gitignore")).contains(QStringLiteral("private/")));
+        }
+        {
+            // The next time the same project is used, with the next key.
+            MainWindow w;
+            w.openDropped({b});
+            QCOMPARE(w.transcriptKey(), QStringLiteral("W03"));
+            QVERIFY(QFileInfo::exists(root + QStringLiteral("/sources/W03.wav")));
+            // Closing the window object stops the work instead of waiting for it.
+            QVERIFY(w.isTranscribing());
+        }
+        qunsetenv("MIDDEN_FAKE_SLEEP");
+        qputenv("HOME", usual);
+    }
+
+    void stopAndTryAgain()
+    {
+        if (!m_hasFfmpeg)
+            QSKIP("ffmpeg is not installed");
+        installModel();
+        QTemporaryDir dir;
+        QString first, error;
+        QVERIFY(Project::create(dir.path(), &error, &first));
+        const QString wav = m_home.filePath(QStringLiteral("stop.wav"));
+        QVERIFY(makeTone(wav, 5));
+        MainWindow w;
+        w.resize(1300, 800);
+        QVERIFY(w.openProject(dir.path(), first));
+        w.show();
+        qputenv("MIDDEN_FAKE_SLEEP", "30");
+        w.openDropped({wav, wav});
+        QVERIFY(w.isTranscribing());
+        w.stopTranscription(QStringLiteral("W02")); // it was waiting
+        QTest::qWait(300);
+        w.stopTranscription(QStringLiteral("W01")); // it is running
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isTranscribing(), 5000);
+        qunsetenv("MIDDEN_FAKE_SLEEP");
+        // The empty transcript offers a button.
+        QPushButton *button = nullptr;
+        for (QPushButton *b : w.findChildren<QPushButton *>())
+            if (b->isVisible() && b->text() == QLatin1String("Transcribe now"))
+                button = b;
+        QVERIFY(button);
+        button->click();
+        QVERIFY(w.isTranscribing());
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isTranscribing(), 20000);
+        QVERIFY(w.editor()->toPlainText().contains(QStringLiteral("Pracowałam w fabryce")));
+        QVERIFY(!button->isVisible());
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("sources/W01-typed.txt"))));
+        // A recording of a removed source is not overwritten by the next one.
+        ProjectData *live = w.findChild<ProjectData *>();
+        QVERIFY(live->removeSource(QStringLiteral("W02"), &error));
+        w.openDropped({wav});
+        QCOMPARE(w.transcriptKey(), QStringLiteral("W03"));
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isTranscribing(), 20000);
+    }
+
+    // With nothing installed one window helps, and then the work begins by itself.
+    void firstTime()
+    {
+        if (!m_hasFfmpeg)
+            QSKIP("ffmpeg is not installed");
+        const QByteArray usual = qgetenv("MIDDEN_MODELS_DIR");
+        QTemporaryDir models, dir;
+        qputenv("MIDDEN_MODELS_DIR", QFile::encodeName(models.path()));
+        const QString model = m_home.filePath(QStringLiteral("model.bin"));
+        QFile f(model);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QByteArray(200000, 'm'));
+        f.close();
+        const QString wav = m_home.filePath(QStringLiteral("first.wav"));
+        QVERIFY(makeTone(wav, 5));
+        QString first, error;
+        QVERIFY(Project::create(dir.path(), &error, &first));
+        MainWindow w;
+        QVERIFY(w.openProject(dir.path(), first));
+        w.show();
+        QVERIFY(SetupDialog::isNeeded());
+        // "Not now": the recording is kept, nothing runs.
+        QTimer::singleShot(300, this, [] {
+            if (auto *d = qobject_cast<SetupDialog *>(QApplication::activeModalWidget()))
+                d->reject();
+        });
+        w.openDropped({wav});
+        QVERIFY(!w.isTranscribing());
+        QCOMPARE(w.transcriptKey(), QStringLiteral("W01"));
+        bool offered = false;
+        QTimer::singleShot(300, this, [&] {
+            auto *d = qobject_cast<SetupDialog *>(QApplication::activeModalWidget());
+            if (!d)
+                return;
+            offered = d->models()->currentData().toString() == Whisper::recommendedModel();
+            d->setUrlOverride(QUrl::fromLocalFile(model));
+            d->downloadButton()->click();
+        });
+        w.openDropped({wav});
+        QVERIFY(offered);
+        QVERIFY(w.isTranscribing()); // no further click
+        QTRY_VERIFY_WITH_TIMEOUT(!w.isTranscribing(), 20000);
+        QVERIFY(w.editor()->toPlainText().contains(QStringLiteral("Pracowałam w fabryce")));
+        QCOMPARE(Whisper::defaultModel(), Whisper::recommendedModel());
+        Whisper::chooseModel(QString());
+        qputenv("MIDDEN_MODELS_DIR", usual);
     }
 
     void player()
@@ -594,6 +885,19 @@ private slots:
     }
 
 private:
+    static QString read(const QString &path)
+    {
+        QFile f(path);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    }
+    static void installModel()
+    {
+        QDir().mkpath(Whisper::modelsDir());
+        QFile f(Whisper::modelPath(Whisper::model(QStringLiteral("base"))));
+        if (f.open(QIODevice::WriteOnly))
+            f.write("fake");
+    }
+
     QTemporaryDir m_home;
     QString m_fake, m_json;
     bool m_hasFfmpeg = false;
