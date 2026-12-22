@@ -53,6 +53,20 @@ public:
     // How to get whisper-cli here: a command for the terminal, empty when the system has no package.
     static QString installCommand();
     static QUrl downloadPage();
+
+    // The whisper.cpp program for a system without a package of it (Windows): one published
+    // archive, known by its checksum. Its url is empty elsewhere.
+    struct Archive {
+        QUrl url;
+        qint64 bytes = 0;
+        QByteArray sha256; // hex
+    };
+    static Archive programArchive();
+    // Where MIDDEN keeps the program it fetched; executable() looks there last.
+    static QString programDir();
+    // Checks the archive, unpacks the program from it and tries it. The program appears in
+    // programDir() only when it runs; `zip` is left alone. Slow: not for the window's thread.
+    static bool installProgram(const QString &zip, const QByteArray &sha256, QString *error);
     static QString ffmpeg();
     static qint64 availableMemoryMb();
     // Empty if this computer can run the model; otherwise a plain explanation.

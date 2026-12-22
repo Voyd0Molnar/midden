@@ -243,6 +243,7 @@ if (WIN32)
     # The Visual C++ runtime beside the program, for computers without the redistributable
     # (a Store package gets it from the VCLibs framework instead).
     set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+    set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE) # for the whisper.cpp program MIDDEN sets up
     include(InstallRequiredSystemLibraries)
     file(TO_CMAKE_PATH "$ENV{SystemRoot}/System32" MIDDEN_SYSTEM32)
     set(MIDDEN_DLL_DIRS "$<TARGET_FILE_DIR:Qt6::Core>" "$<TARGET_FILE_DIR:KF6::SyntaxHighlighting>" "${MIDDEN_SYSTEM32}")

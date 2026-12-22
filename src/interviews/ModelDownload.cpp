@@ -37,7 +37,7 @@ bool ModelDownload::start(const QUrl &url, const QString &path, qint64 bytes, QS
     QDir().mkpath(dir);
     const QStorageInfo disk(dir);
     if (disk.isValid() && disk.bytesAvailable() >= 0 && disk.bytesAvailable() < bytes) {
-        *error = tr("There is not enough room on the disk: the model takes %1 and %2 are free.")
+        *error = tr("There is not enough room on the disk: the download takes %1 and %2 are free.")
                      .arg(modelSize(bytes), modelSize(disk.bytesAvailable()));
         return false;
     }

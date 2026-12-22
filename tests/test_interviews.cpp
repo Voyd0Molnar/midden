@@ -20,11 +20,13 @@
 #include <QApplication>
 #include <QAudioDecoder>
 #include <QComboBox>
+#include <QCryptographicHash>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLayout>
 #include <QPlainTextEdit>
 #include <QStatusBar>
 #include <QProcess>
@@ -32,6 +34,7 @@
 #include <QSettings>
 #include <QTimer>
 #include <QRandomGenerator>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -736,6 +739,121 @@ private slots:
         QCOMPARE(Whisper::defaultModel(), Whisper::recommendedModel());
         Whisper::chooseModel(QString());
         qputenv("MIDDEN_MODELS_DIR", usual);
+    }
+
+    // An archive shaped like whisper.cpp's for Windows: the program in a folder, among others.
+    Whisper::Archive makeArchive(const QString &dir, const QByteArray &script)
+    {
+        QDir().mkpath(dir + QStringLiteral("/Release"));
+        for (const char *name : {"whisper-cli", "bench"}) {
+            QFile f(dir + QStringLiteral("/Release/") + QLatin1String(name));
+            if (!f.open(QIODevice::WriteOnly))
+                return {};
+            f.write(script);
+            f.setPermissions(f.permissions() | QFileDevice::ExeOwner);
+        }
+        QProcess p;
+        p.setWorkingDirectory(dir);
+        p.start(QStringLiteral("bsdtar"), {QStringLiteral("-a"), QStringLiteral("-cf"), QStringLiteral("w.zip"),
+                                           QStringLiteral("Release")});
+        p.waitForFinished();
+        QFile zip(dir + QStringLiteral("/w.zip"));
+        if (!zip.open(QIODevice::ReadOnly))
+            return {};
+        const QByteArray data = zip.readAll();
+        return {QUrl::fromLocalFile(zip.fileName()), data.size(),
+                QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex()};
+    }
+
+    void programFromItsArchive()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("bsdtar")).isEmpty())
+            QSKIP("bsdtar is not installed");
+        const QByteArray usual = qgetenv("MIDDEN_MODELS_DIR");
+        const auto back = qScopeGuard([&] { qputenv("MIDDEN_MODELS_DIR", usual); });
+        QTemporaryDir tmp;
+        const QString models = tmp.filePath(QStringLiteral("Łucja Жук/models"));
+        QDir().mkpath(models);
+        qputenv("MIDDEN_MODELS_DIR", QFile::encodeName(models));
+        const Whisper::Archive good = makeArchive(tmp.filePath(QStringLiteral("good")), "#!/bin/sh\nexit 0\n");
+        QVERIFY(good.bytes > 0);
+        QString error;
+        // Not the file it should be: not even unpacked.
+        QVERIFY(!Whisper::installProgram(good.url.toLocalFile(), QByteArray(64, '0'), &error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(QDir(models).isEmpty());
+        // Unpacked but unable to start: nothing is left that would be found later.
+        const Whisper::Archive bad = makeArchive(tmp.filePath(QStringLiteral("bad")), "#!/bin/sh\nexit 53\n");
+        error.clear();
+        QVERIFY(!Whisper::installProgram(bad.url.toLocalFile(), bad.sha256, &error));
+        QVERIFY(error.contains(QStringLiteral("35"))); // the exit code, as Windows writes them
+        QVERIFY(QDir(models).isEmpty());
+        error.clear();
+        QVERIFY2(Whisper::installProgram(good.url.toLocalFile(), good.sha256, &error), qPrintable(error));
+        QCOMPARE(QDir(Whisper::programDir()).entryList(QDir::Files), QStringList{QStringLiteral("whisper-cli")});
+        QCOMPARE(QDir(models).entryList(QDir::AllEntries | QDir::NoDotAndDotDot), QStringList{QStringLiteral("whisper.cpp")});
+        // Again over the one that is there.
+        QVERIFY2(Whisper::installProgram(good.url.toLocalFile(), good.sha256, &error), qPrintable(error));
+    }
+
+    // Where MIDDEN can fetch the program, one click brings both parts.
+    void oneClickBringsBoth()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("bsdtar")).isEmpty())
+            QSKIP("bsdtar is not installed");
+        const QByteArray usual = qgetenv("MIDDEN_MODELS_DIR"), whisper = qgetenv("MIDDEN_WHISPER");
+        const auto back = qScopeGuard([&] {
+            qputenv("MIDDEN_MODELS_DIR", usual);
+            qputenv("MIDDEN_WHISPER", whisper);
+            Whisper::chooseModel(QString());
+        });
+        QTemporaryDir tmp;
+        qputenv("MIDDEN_MODELS_DIR", QFile::encodeName(tmp.filePath(QStringLiteral("models"))));
+        const Whisper::Archive good = makeArchive(tmp.filePath(QStringLiteral("good")), "#!/bin/sh\nexit 0\n");
+        const QString model = tmp.filePath(QStringLiteral("model.bin"));
+        QFile f(model);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(QByteArray(5000, 'm')) == 5000);
+        f.close();
+        // A computer without whisper-cli.
+        qputenv("MIDDEN_WHISPER", "none");
+        QVERIFY(Whisper::executable().isEmpty());
+
+        SetupDialog d;
+        d.setUrlOverride(QUrl::fromLocalFile(model));
+        // A wrong checksum: said plainly, nothing kept, and the button works again.
+        Whisper::Archive wrong = good;
+        wrong.sha256 = QByteArray(64, '0');
+        d.setArchiveOverride(wrong);
+        d.show();
+        QVERIFY(d.height() >= d.layout()->totalHeightForWidth(d.width()));
+        d.downloadButton()->click();
+        QTRY_VERIFY(d.downloadButton()->isEnabled() && d.downloadButton()->text() != QStringLiteral("Stop download"));
+        QVERIFY(Whisper::executable().isEmpty());
+        QVERIFY(Whisper::installedModels().isEmpty());
+        QVERIFY(d.isVisible());
+        QVERIFY(d.height() >= d.layout()->totalHeightForWidth(d.width())); // the whole message shows
+
+        d.setArchiveOverride(good);
+        QCOMPARE(d.downloadButton()->text(), QStringLiteral("Download both"));
+        QSignalSpy accepted(&d, &QDialog::accepted);
+        d.downloadButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(accepted.size(), 1, 10000);
+        QCOMPARE(Whisper::executable(), Whisper::programDir() + QStringLiteral("/whisper-cli"));
+        QCOMPARE(Whisper::installedModels(), QStringList{Whisper::recommendedModel()});
+        QVERIFY(!QFile::exists(Whisper::programDir() + QStringLiteral(".zip")));
+        QVERIFY(!SetupDialog::isNeeded());
+
+        // The model is there, the program went missing: the same button brings only it.
+        QVERIFY(QDir(Whisper::programDir()).removeRecursively());
+        SetupDialog again;
+        again.setArchiveOverride(good);
+        again.show();
+        QVERIFY(again.downloadButton()->isVisible());
+        QVERIFY(!again.models()->isVisible());
+        QSignalSpy done(&again, &QDialog::accepted);
+        again.downloadButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 10000);
+        QVERIFY(!Whisper::executable().isEmpty());
     }
 
     void player()

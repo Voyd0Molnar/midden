@@ -2,7 +2,6 @@
 #include "SetupDialog.h"
 
 #include "ModelDownload.h"
-#include "Whisper.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -18,6 +17,7 @@
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QVBoxLayout>
+#include <QtConcurrentRun>
 
 #include <utility>
 
@@ -55,6 +55,7 @@ SetupDialog::SetupDialog(QWidget *parent)
     , m_progress(new QProgressBar)
     , m_note(words())
     , m_net(new ModelDownload(this))
+    , m_archive(Whisper::programArchive())
 {
     setWindowTitle(tr("Before the first transcription"));
     auto *intro = words();
@@ -68,10 +69,10 @@ SetupDialog::SetupDialog(QWidget *parent)
     tools->setSpacing(8);
     if (m_command->text().isEmpty()) {
         m_command->hide();
-        auto *page = new QPushButton(tr("Open the download page"));
-        page->setToolTip(Whisper::downloadPage().toString());
-        connect(page, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(Whisper::downloadPage()); });
-        tools->addWidget(page);
+        m_page = new QPushButton(tr("Open the download page"));
+        m_page->setToolTip(Whisper::downloadPage().toString());
+        connect(m_page, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(Whisper::downloadPage()); });
+        tools->addWidget(m_page);
     } else {
         auto *copy = new QPushButton(tr("Copy"));
         connect(copy, &QPushButton::clicked, this, [this, copy] {
@@ -94,11 +95,13 @@ SetupDialog::SetupDialog(QWidget *parent)
     m_model->setCurrentIndex(m_model->findData(best));
     connect(m_model, &QComboBox::currentIndexChanged, this, &SetupDialog::describeModel);
     connect(m_download, &QPushButton::clicked, this, &SetupDialog::toggleDownload);
+    m_download->setDefault(true);
     m_progress->setVisible(false);
     auto *modelRow = new QHBoxLayout;
     modelRow->setSpacing(8);
     modelRow->addWidget(m_model, 1);
     modelRow->addWidget(m_download);
+    modelRow->addStretch(); // keeps the button small when the models are hidden
 
     auto *later = new QPushButton(tr("Not now"));
     later->setToolTip(tr("The recording stays in the project; its transcript can be typed by hand or made later"));
@@ -134,19 +137,37 @@ SetupDialog::SetupDialog(QWidget *parent)
         m_progress->setValue(int(got * 1000 / qMax<qint64>(1, total)));
         m_note->setText(tr("%1 of %2").arg(modelSize(got), modelSize(total)));
     });
-    connect(m_net, &ModelDownload::finished, this, [this](bool ok, const QString &problem) {
-        const QString id = std::exchange(m_downloading, QString());
-        if (ok)
-            Whisper::chooseModel(id);
-        m_progress->setVisible(false);
-        refresh();
-        if (!ok)
-            m_note->setText(problem);
+    connect(m_net, &ModelDownload::finished, this, &SetupDialog::fetched);
+    connect(&m_install, &QFutureWatcher<QString>::finished, this, [this] {
+        QFile::remove(m_zip);
+        m_unpacking = false;
+        QString error = m_install.result();
+        if (error.isEmpty() && Whisper::installedModels().isEmpty())
+            fetchNext(&error);
+        if (error.isEmpty() && m_net->isRunning())
+            refresh();
+        else
+            stopped(error);
     });
     // The program is installed outside MIDDEN: look for it while the window is open.
     connect(&m_look, &QTimer::timeout, this, &SetupDialog::refresh);
     m_look.start(1500);
     describeModel();
+    refresh();
+}
+
+SetupDialog::~SetupDialog()
+{
+    m_install.disconnect(this);
+    if (m_install.isRunning()) {
+        m_install.waitForFinished(); // seconds; it writes files that must not be left half done
+        QFile::remove(m_zip);
+    }
+}
+
+void SetupDialog::setArchiveOverride(const Whisper::Archive &a)
+{
+    m_archive = a;
     refresh();
 }
 
@@ -162,28 +183,32 @@ void SetupDialog::refresh()
     m_programMark->setText(program ? QStringLiteral("✓") : QStringLiteral("1"));
     m_modelMark->setText(model ? QStringLiteral("✓") : QStringLiteral("2"));
     m_programTools->setVisible(!program);
+    if (m_page)
+        m_page->setVisible(!canFetchProgram());
     if (program)
         m_program->setText(tr("The whisper.cpp program is there."));
+    else if (canFetchProgram())
+        m_program->setText(tr("The whisper.cpp program, which turns speech into text. MIDDEN downloads it from its "
+                              "makers on GitHub (%1).").arg(modelSize(m_archive.bytes)));
     else if (!m_command->text().isEmpty())
         m_program->setText(tr("The whisper.cpp program. Paste this command into a terminal; MIDDEN notices by itself when it is done."));
     else
-#ifdef Q_OS_WIN
-        m_program->setText(tr("The whisper.cpp program. Download whisper-bin-x64.zip, unpack it and show MIDDEN the "
-                              "whisper-cli.exe file inside."));
-#else
         m_program->setText(tr("The whisper.cpp program. Download the archive for your system, unpack it and show MIDDEN "
                               "the whisper-cli file inside."));
-#endif
     m_modelText->setText(model ? tr("A speech model is there.")
                                : tr("A speech model: what the program knows about speech. The recommended one is chosen "
                                     "for this computer."));
-    const bool busy = m_net->isRunning();
+    const bool busy = m_net->isRunning() || m_unpacking;
+    m_programTools->setEnabled(!busy);
     m_model->setVisible(!model);
     m_model->setEnabled(!busy);
-    m_download->setVisible(!model);
-    m_download->setText(busy ? tr("Stop download") : tr("Download"));
-    m_note->setVisible(!model);
-    if (program && model)
+    const bool both = !model && !program && canFetchProgram();
+    m_download->setVisible(!model || (!program && canFetchProgram()));
+    m_download->setEnabled(!m_unpacking);
+    m_download->setText(busy ? tr("Stop download") : both ? tr("Download both") : tr("Download"));
+    m_note->setVisible(m_download->isVisibleTo(this));
+    fit();
+    if (program && model && !busy)
         accept();
 }
 
@@ -200,16 +225,76 @@ void SetupDialog::toggleDownload()
         m_net->cancel();
         return;
     }
-    const Whisper::Model m = Whisper::model(m_model->currentData().toString());
     QString error;
-    if (!m_net->start(m_url.isEmpty() ? QUrl(m.url()) : m_url, Whisper::modelPath(m), m_url.isEmpty() ? m.bytes : 0, &error)) {
-        m_note->setText(error);
-        return;
+    if (!fetchNext(&error))
+        stopped(error);
+}
+
+bool SetupDialog::fetchNext(QString *error)
+{
+    if (canFetchProgram() && Whisper::executable().isEmpty()) {
+        m_downloading.clear();
+        m_zip = Whisper::programDir() + QStringLiteral(".zip");
+        if (!m_net->start(m_archive.url, m_zip, m_archive.bytes, error))
+            return false;
+    } else {
+        const Whisper::Model m = Whisper::model(m_model->currentData().toString());
+        if (!m_net->start(m_url.isEmpty() ? QUrl(m.url()) : m_url, Whisper::modelPath(m), m_url.isEmpty() ? m.bytes : 0, error))
+            return false;
+        m_downloading = m.id;
     }
-    m_downloading = m.id;
     m_progress->setRange(0, 0);
     m_progress->setVisible(true);
     refresh();
+    return true;
+}
+
+void SetupDialog::fetched(bool ok, const QString &problem)
+{
+    const QString id = std::exchange(m_downloading, QString());
+    if (!ok) {
+        stopped(problem);
+        return;
+    }
+    if (!id.isEmpty()) {
+        Whisper::chooseModel(id);
+        stopped({});
+        return;
+    }
+    m_progress->setRange(0, 0);
+    m_note->setText(tr("Setting up the program…"));
+    m_unpacking = true;
+    m_install.setFuture(QtConcurrent::run([zip = m_zip, sum = m_archive.sha256] {
+        QString error;
+        Whisper::installProgram(zip, sum, &error);
+        return error;
+    }));
+    refresh();
+}
+
+void SetupDialog::stopped(const QString &problem)
+{
+    m_progress->setVisible(false);
+    describeModel();
+    refresh();
+    if (!problem.isEmpty())
+        m_note->setText(problem);
+    fit();
+}
+
+void SetupDialog::fit()
+{
+    // Wrapped text must not be cut off: the window grows to hold it.
+    layout()->activate();
+    const int needed = layout()->totalHeightForWidth(width());
+    if (height() < needed)
+        resize(width(), needed);
+}
+
+void SetupDialog::showEvent(QShowEvent *e)
+{
+    QDialog::showEvent(e);
+    fit();
 }
 
 void SetupDialog::chooseProgram()

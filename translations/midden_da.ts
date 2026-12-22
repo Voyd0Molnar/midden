@@ -2647,8 +2647,8 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
     <name>ModelDownload</name>
     <message>
         <location filename="../src/interviews/ModelDownload.cpp" line="40"/>
-        <source>There is not enough room on the disk: the model takes %1 and %2 are free.</source>
-        <translation>Der er ikke plads nok på disken: modellen fylder %1, og %2 er ledige.</translation>
+        <source>There is not enough room on the disk: the download takes %1 and %2 are free.</source>
+        <translation>Der er ikke plads nok på disken: filen fylder %1, og %2 er ledige.</translation>
     </message>
     <message>
         <location filename="../src/interviews/ModelDownload.cpp" line="46"/>
@@ -3204,107 +3204,117 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
 <context>
     <name>SetupDialog</name>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="59"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="60"/>
         <source>Before the first transcription</source>
         <translation>Før den første transskription</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="61"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="62"/>
         <source>Two things are needed, once for all projects. Then every recording you drop on the window is transcribed by itself. It happens on this computer; recordings are not sent anywhere.</source>
         <translation>Der skal bruges to ting, én gang for alle projekter. Derefter bliver hver optagelse, du slipper på vinduet, transskriberet af sig selv. Det sker på denne computer; optagelserne sendes ingen steder hen.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="71"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="72"/>
         <source>Open the download page</source>
         <translation>Åbn hentningssiden</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="76"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="77"/>
         <source>Copy</source>
         <translation>Kopiér</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="79"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="80"/>
         <source>Copied</source>
         <translation>Kopieret</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="84"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="85"/>
         <source>I have it: show where…</source>
         <translation>Jeg har det: vis hvor…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="92"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="93"/>
         <source>%1 (%2, recommended)</source>
         <translation>%1 (%2, anbefales)</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="92"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="93"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="103"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="105"/>
         <source>Not now</source>
         <translation>Ikke nu</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="104"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="106"/>
         <source>The recording stays in the project; its transcript can be typed by hand or made later</source>
         <translation>Optagelsen bliver i projektet; transskriptionen kan skrives i hånden eller laves senere</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="135"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="137"/>
         <source>%1 of %2</source>
         <translation>%1 af %2</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="166"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="187"/>
         <source>The whisper.cpp program is there.</source>
         <translation>Programmet whisper.cpp er på plads.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="168"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="189"/>
+        <source>The whisper.cpp program, which turns speech into text. MIDDEN downloads it from its makers on GitHub (%1).</source>
+        <translation>Programmet whisper.cpp, som laver tale om til tekst. MIDDEN henter det fra dets udviklere på GitHub (%1).</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/SetupDialog.cpp" line="192"/>
         <source>The whisper.cpp program. Paste this command into a terminal; MIDDEN notices by itself when it is done.</source>
         <translation>Programmet whisper.cpp. Indsæt denne kommando i en terminal; MIDDEN opdager selv, når det er klaret.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="171"/>
-        <source>The whisper.cpp program. Download whisper-bin-x64.zip, unpack it and show MIDDEN the whisper-cli.exe file inside.</source>
-        <translation>Programmet whisper.cpp. Hent whisper-bin-x64.zip, pak den ud, og vis MIDDEN filen whisper-cli.exe i den.</translation>
-    </message>
-    <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="174"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="194"/>
         <source>The whisper.cpp program. Download the archive for your system, unpack it and show MIDDEN the whisper-cli file inside.</source>
         <translation>Programmet whisper.cpp. Hent arkivet til dit system, pak det ud, og vis MIDDEN filen whisper-cli i det.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="177"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="196"/>
         <source>A speech model is there.</source>
         <translation>En talemodel er på plads.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="178"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="197"/>
         <source>A speech model: what the program knows about speech. The recommended one is chosen for this computer.</source>
         <translation>En talemodel: det, programmet ved om tale. Den anbefalede er valgt til denne computer.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="184"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
         <source>Stop download</source>
         <translation>Stop download</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="184"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
         <source>Download</source>
         <translation>Hent</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="222"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
+        <source>Download both</source>
+        <translation>Hent begge dele</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/SetupDialog.cpp" line="263"/>
+        <source>Setting up the program…</source>
+        <translation>Gør programmet klar…</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/SetupDialog.cpp" line="288"/>
         <source>Where is whisper-cli?</source>
         <translation>Hvor er whisper-cli?</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="227"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="293"/>
         <source>%1 is not a program that can be run.</source>
         <translation>%1 er ikke et program, der kan køres.</translation>
     </message>
@@ -3893,7 +3903,7 @@ Importér en PDF under fanen Kilder, eller Ctrl+klik på et citat i teksten.</tr
 <context>
     <name>Transcript</name>
     <message>
-        <location filename="../src/interviews/Transcript.cpp" line="239"/>
+        <location filename="../src/interviews/Transcript.cpp" line="279"/>
         <source>The recogniser&apos;s output could not be read: %1</source>
         <translation>Genkenderens resultat kunne ikke læses: %1</translation>
     </message>
@@ -3992,167 +4002,185 @@ Importér en PDF under fanen Kilder, eller Ctrl+klik på et citat i teksten.</tr
 <context>
     <name>Whisper</name>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="58"/>
+        <location filename="../src/interviews/Whisper.cpp" line="70"/>
         <source>For weaker computers; noticeably more mistakes</source>
         <translation>Til svagere computere; mærkbart flere fejl</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="60"/>
+        <location filename="../src/interviews/Whisper.cpp" line="72"/>
         <source>Very fast and rough; for a first look only</source>
         <translation>Meget hurtig og grov; kun til et første kig</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="264"/>
+        <location filename="../src/interviews/Whisper.cpp" line="379"/>
         <source>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. Interview recordings are personal data, so MIDDEN does not offer to send them to an online service.</source>
         <translation>Din computer er for svag til modellen %1 lige nu: den kræver ca. %2 MB ledig hukommelse, og %3 MB er ledige. Luk andre programmer, eller vælg en mindre model. Interviewoptagelser er personoplysninger, så MIDDEN tilbyder ikke at sende dem til en onlinetjeneste.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="390"/>
+        <location filename="../src/interviews/Whisper.cpp" line="505"/>
         <source>whisper.cpp is not installed (the whisper-cli program).</source>
         <translation>whisper.cpp er ikke installeret (programmet whisper-cli).</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="394"/>
+        <location filename="../src/interviews/Whisper.cpp" line="509"/>
         <source>The speech model is missing: %1</source>
         <translation>Talemodellen mangler: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="399"/>
+        <location filename="../src/interviews/Whisper.cpp" line="514"/>
         <source>Cannot create a temporary folder</source>
         <translation>Kan ikke oprette en midlertidig mappe</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="409"/>
+        <location filename="../src/interviews/Whisper.cpp" line="524"/>
         <source>Preparing the recording…</source>
         <translation>Forbereder optagelsen…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="307"/>
-        <location filename="../src/interviews/Whisper.cpp" line="363"/>
-        <location filename="../src/interviews/Whisper.cpp" line="414"/>
-        <location filename="../src/interviews/Whisper.cpp" line="436"/>
+        <location filename="../src/interviews/Whisper.cpp" line="422"/>
+        <location filename="../src/interviews/Whisper.cpp" line="478"/>
+        <location filename="../src/interviews/Whisper.cpp" line="529"/>
+        <location filename="../src/interviews/Whisper.cpp" line="551"/>
         <source>Transcription cancelled</source>
         <translation>Transskription annulleret</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="49"/>
+        <location filename="../src/interviews/Whisper.cpp" line="61"/>
         <source>Best for most computers: accurate and quick for its size</source>
         <translation>Bedst til de fleste computere: præcis og hurtig i forhold til størrelsen</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="50"/>
+        <location filename="../src/interviews/Whisper.cpp" line="62"/>
         <source>As above, a little closer to the full turbo model</source>
         <translation>Som ovenfor, lidt tættere på den fulde turbomodel</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="51"/>
+        <location filename="../src/interviews/Whisper.cpp" line="63"/>
         <source>The full turbo model; needs more memory</source>
         <translation>Den fulde turbomodel; kræver mere hukommelse</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="52"/>
+        <location filename="../src/interviews/Whisper.cpp" line="64"/>
         <source>The largest and most careful; several times slower than turbo</source>
         <translation>Den største og grundigste; flere gange langsommere end turbo</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="53"/>
+        <location filename="../src/interviews/Whisper.cpp" line="65"/>
         <source>The largest model in a third of its size; slow</source>
         <translation>Den største model i en tredjedel af størrelsen; langsom</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="54"/>
+        <location filename="../src/interviews/Whisper.cpp" line="66"/>
         <source>The previous large model; try it when v3 repeats itself or makes words up</source>
         <translation>Den forrige store model; prøv den, når v3 gentager sig selv eller finder på ord</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="55"/>
+        <location filename="../src/interviews/Whisper.cpp" line="67"/>
         <source>The previous large model in a third of its size; slow</source>
         <translation>Den forrige store model i en tredjedel af størrelsen; langsom</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="56"/>
+        <location filename="../src/interviews/Whisper.cpp" line="68"/>
         <source>Between small and large; turbo is usually better</source>
         <translation>Mellem small og large; turbo er som regel bedre</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="57"/>
+        <location filename="../src/interviews/Whisper.cpp" line="69"/>
         <source>Medium in a third of its size</source>
         <translation>Medium i en tredjedel af størrelsen</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="59"/>
+        <location filename="../src/interviews/Whisper.cpp" line="71"/>
         <source>Small in less than half its size; for weaker computers</source>
         <translation>Small i under halvdelen af størrelsen; til svagere computere</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="61"/>
+        <location filename="../src/interviews/Whisper.cpp" line="73"/>
         <source>Base in less than half its size</source>
         <translation>Base i under halvdelen af størrelsen</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="62"/>
+        <location filename="../src/interviews/Whisper.cpp" line="74"/>
         <source>The fastest; only to check that everything works</source>
         <translation>Den hurtigste; kun til at se, om alt virker</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="63"/>
+        <location filename="../src/interviews/Whisper.cpp" line="75"/>
         <source>The smallest download of all</source>
         <translation>Den mindste at hente</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="64"/>
+        <location filename="../src/interviews/Whisper.cpp" line="76"/>
         <source>Only for recordings in English</source>
         <translation>Kun til optagelser på engelsk</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="65"/>
+        <location filename="../src/interviews/Whisper.cpp" line="77"/>
         <source>Only for recordings in English; for weaker computers</source>
         <translation>Kun til optagelser på engelsk; til svagere computere</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="66"/>
+        <location filename="../src/interviews/Whisper.cpp" line="78"/>
         <source>Only for recordings in English; fast and rough</source>
         <translation>Kun til optagelser på engelsk; hurtig og grov</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="314"/>
+        <location filename="../src/interviews/Whisper.cpp" line="254"/>
+        <source>The downloaded program is not the one expected, so it was not used. Try again.</source>
+        <translation>Det hentede program er ikke det forventede og blev derfor ikke brugt. Prøv igen.</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/Whisper.cpp" line="268"/>
+        <source>The whisper.cpp program could not be set up: %1</source>
+        <translation>Programmet whisper.cpp kunne ikke gøres klar: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/Whisper.cpp" line="316"/>
+        <source>it does not start on this computer (%1)</source>
+        <translation>det starter ikke på denne computer (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/interviews/Whisper.cpp" line="429"/>
         <source>ffmpeg could not read the recording: %1</source>
         <translation>ffmpeg kunne ikke læse optagelsen: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="324"/>
+        <location filename="../src/interviews/Whisper.cpp" line="263"/>
+        <location filename="../src/interviews/Whisper.cpp" line="282"/>
+        <location filename="../src/interviews/Whisper.cpp" line="327"/>
+        <location filename="../src/interviews/Whisper.cpp" line="439"/>
         <source>Cannot write %1</source>
         <translation>Kan ikke skrive %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="368"/>
+        <location filename="../src/interviews/Whisper.cpp" line="483"/>
         <source>The recording could not be read. Installing ffmpeg may help. %1</source>
         <translation>Optagelsen kunne ikke læses. Det kan hjælpe at installere ffmpeg. %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="426"/>
+        <location filename="../src/interviews/Whisper.cpp" line="541"/>
         <source>whisper.cpp did not start: %1</source>
         <translation>whisper.cpp startede ikke: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="429"/>
-        <location filename="../src/interviews/Whisper.cpp" line="446"/>
-        <location filename="../src/interviews/Whisper.cpp" line="456"/>
+        <location filename="../src/interviews/Whisper.cpp" line="544"/>
+        <location filename="../src/interviews/Whisper.cpp" line="561"/>
+        <location filename="../src/interviews/Whisper.cpp" line="571"/>
         <source>Transcribing…</source>
         <translation>Transskriberer…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="459"/>
+        <location filename="../src/interviews/Whisper.cpp" line="574"/>
         <source>whisper.cpp failed: %1</source>
         <translation>whisper.cpp fejlede: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="464"/>
+        <location filename="../src/interviews/Whisper.cpp" line="579"/>
         <source>whisper.cpp wrote no result</source>
         <translation>whisper.cpp skrev intet resultat</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="472"/>
+        <location filename="../src/interviews/Whisper.cpp" line="587"/>
         <source>Done</source>
         <translation>Færdig</translation>
     </message>

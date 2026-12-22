@@ -34,7 +34,8 @@ pandoc (bin\tools\pandoc.exe, a separate program MIDDEN runs for export and impo
   licenses\pandoc\).  Source of this exact version: https://github.com/jgm/pandoc/releases
   (the version is printed by "bin\tools\pandoc.exe --version").
 
-Microsoft Visual C++ runtime (vcruntime140*.dll, msvcp140*.dll, concrt140.dll)
+Microsoft Visual C++ runtime (vcruntime140*.dll, msvcp140*.dll, concrt140.dll,
+vcomp140.dll)
   Distributed under the Visual Studio redistributable licence.
 
 Anyone who received this program may ask for the source of the GPL and LGPL parts

@@ -5,6 +5,7 @@
 
 #include <QAudioBuffer>
 #include <QAudioDecoder>
+#include <QCryptographicHash>
 #include <QDataStream>
 #include <QDir>
 #include <QElapsedTimer>
@@ -31,6 +32,17 @@
 #define NOMINMAX
 #include <windows.h>
 #endif
+
+namespace {
+QString programName()
+{
+#ifdef Q_OS_WIN
+    return QStringLiteral("whisper-cli.exe");
+#else
+    return QStringLiteral("whisper-cli");
+#endif
+}
+} // namespace
 
 QString Whisper::Model::url() const
 {
@@ -160,16 +172,22 @@ QStringList Whisper::installedModels()
 QString Whisper::executable()
 {
     const QByteArray env = qgetenv("MIDDEN_WHISPER");
-    if (!env.isEmpty())
+    const bool pretendNone = env == "none"; // tests: only what MIDDEN itself fetched
+    if (!env.isEmpty() && !pretendNone)
         return QString::fromLocal8Bit(env);
     const QFileInfo shown(QSettings().value(QStringLiteral("interview/whisper")).toString());
     if (shown.isFile() && shown.isExecutable())
         return shown.absoluteFilePath();
     for (const char *name : {"whisper-cli", "whisper.cpp", "whisper-cpp"}) {
+        if (pretendNone)
+            break;
         const QString path = Tools::findExecutable(QString::fromLatin1(name));
         if (!path.isEmpty())
             return path;
     }
+    const QFileInfo fetched(programDir() + u'/' + programName());
+    if (fetched.isFile() && fetched.isExecutable())
+        return fetched.absoluteFilePath();
     return {};
 }
 
@@ -210,6 +228,104 @@ QString Whisper::installCommand()
 QUrl Whisper::downloadPage()
 {
     return QUrl(QStringLiteral("https://github.com/ggml-org/whisper.cpp/releases"));
+}
+
+Whisper::Archive Whisper::programArchive()
+{
+#ifdef Q_OS_WIN
+    // A fixed release, so that the checksum can be known. whisper.cpp publishes its Windows
+    // programs with the numbered builds, not with the versions.
+    return {QUrl(QStringLiteral("https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip")),
+            9168428, QByteArrayLiteral("ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b")};
+#else
+    return {};
+#endif
+}
+
+QString Whisper::programDir()
+{
+    return modelsDir() + QStringLiteral("/whisper.cpp");
+}
+
+bool Whisper::installProgram(const QString &zip, const QByteArray &sha256, QString *error)
+{
+    QFile file(zip);
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file) || hash.result().toHex() != sha256) {
+        *error = tr("The downloaded program is not the one expected, so it was not used. Try again.");
+        return false;
+    }
+    file.close();
+
+    // Beside its final place: a program half unpacked must not be found and used.
+    const QString staging = programDir() + QStringLiteral(".part");
+    QDir(staging).removeRecursively();
+    if (!QDir().mkpath(staging)) {
+        *error = tr("Cannot write %1").arg(staging);
+        return false;
+    }
+    const auto fail = [&](const QString &why) {
+        QDir(staging).removeRecursively();
+        *error = tr("The whisper.cpp program could not be set up: %1").arg(why.trimmed().right(400));
+        return false;
+    };
+#ifdef Q_OS_WIN
+    // Part of Windows since 10 version 1803; it reads zip archives.
+    const QString tar = qEnvironmentVariable("SystemRoot", QStringLiteral("C:\\Windows")) + QStringLiteral("\\System32\\tar.exe");
+    const QStringList wanted{QStringLiteral("*/whisper-cli.exe"), QStringLiteral("*/whisper.dll"), QStringLiteral("*/ggml*.dll")};
+#else
+    const QString tar = QStringLiteral("bsdtar");
+    const QStringList wanted{QStringLiteral("*/whisper-cli")};
+#endif
+    // Run inside the folder with a plain name: tar does not read every letter a path can have.
+    const QString plain = staging + QStringLiteral("/whisper.zip");
+    if (!QFile::copy(zip, plain))
+        return fail(tr("Cannot write %1").arg(plain));
+    QProcess p;
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.setWorkingDirectory(staging);
+    p.start(tar, QStringList{QStringLiteral("-xf"), QStringLiteral("whisper.zip"), QStringLiteral("--strip-components"),
+                             QStringLiteral("1")} + wanted);
+    if (!p.waitForFinished(120000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0)
+        return fail(p.error() == QProcess::FailedToStart ? p.errorString() : QString::fromLocal8Bit(p.readAll()));
+    QFile::remove(plain);
+
+#ifdef Q_OS_WIN
+    // The archive lacks the Visual C++ runtime it needs. MIDDEN runs with the same one, from
+    // its own folder, the Store's framework package or Windows: copied from there.
+    for (const wchar_t *name : {L"msvcp140.dll", L"vcruntime140.dll", L"vcruntime140_1.dll", L"vcomp140.dll"}) {
+        const HMODULE dll = LoadLibraryW(name);
+        if (!dll)
+            continue; // the try below tells whether it matters
+        wchar_t path[32768];
+        const DWORD n = GetModuleFileNameW(dll, path, DWORD(std::size(path)));
+        QFile::copy(QString::fromWCharArray(path, int(n)), staging + u'/' + QString::fromWCharArray(name));
+        FreeLibrary(dll);
+    }
+    // A missing library is an exit code for us, not a system message box.
+    const UINT mode = SetErrorMode(SEM_FAILCRITICALERRORS);
+    SetErrorMode(mode | SEM_FAILCRITICALERRORS);
+#endif
+    QProcess trial;
+    trial.setProcessChannelMode(QProcess::MergedChannels);
+    trial.start(staging + u'/' + programName(), {QStringLiteral("--help")});
+    const bool runs = trial.waitForFinished(60000) && trial.exitStatus() == QProcess::NormalExit && trial.exitCode() == 0;
+#ifdef Q_OS_WIN
+    SetErrorMode(mode);
+#endif
+    if (!runs)
+        return fail(tr("it does not start on this computer (%1)")
+                        .arg(trial.error() == QProcess::UnknownError ? QString::number(uint(trial.exitCode()), 16)
+                                                                     : trial.errorString()));
+
+    QDir(programDir()).removeRecursively();
+    // A virus scanner may still hold files that were just run.
+    for (int i = 0; i < 20; ++i) {
+        if (QDir().rename(staging, programDir()))
+            return true;
+        QThread::msleep(250);
+    }
+    return fail(tr("Cannot write %1").arg(programDir()));
 }
 
 QString Whisper::ffmpeg()
@@ -415,12 +531,20 @@ Whisper::Result Whisper::transcribe(const QString &audio, const QString &modelFi
         return r;
     }
     const QString outBase = tmp.filePath(QStringLiteral("out"));
+    // Run in the folder of the recording, with short names: on Windows whisper.cpp cannot open
+    // a path with letters outside the system's code page, and the user's name, which every full
+    // path here goes through, may have them.
+    QString modelName = QFileInfo(modelFile).absoluteFilePath();
+#ifdef Q_OS_WIN
+    modelName = QDir(tmp.path()).relativeFilePath(modelName);
+#endif
     QProcess p;
     p.setProcessChannelMode(QProcess::MergedChannels);
     const int threads = qBound(1, QThread::idealThreadCount() - 1, 16);
-    p.start(exe, {QStringLiteral("-m"), modelFile, QStringLiteral("-f"), wav, QStringLiteral("-l"),
+    p.setWorkingDirectory(tmp.path());
+    p.start(exe, {QStringLiteral("-m"), modelName, QStringLiteral("-f"), QStringLiteral("audio.wav"), QStringLiteral("-l"),
                   language.isEmpty() ? QStringLiteral("auto") : language,
-                  QStringLiteral("-t"), QString::number(threads), QStringLiteral("-ojf"), QStringLiteral("-of"), outBase,
+                  QStringLiteral("-t"), QString::number(threads), QStringLiteral("-ojf"), QStringLiteral("-of"), QStringLiteral("out"),
                   QStringLiteral("-pp")});
     if (!p.waitForStarted(10000)) {
         r.error = tr("whisper.cpp did not start: %1").arg(p.errorString());
