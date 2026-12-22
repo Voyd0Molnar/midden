@@ -14,7 +14,11 @@ MIDDEN is a writing environment for theses, articles and books in the humanities
 
 Write in plain Markdown, with a live preview beside the text. Quote a source as [@key, p. 45] and MIDDEN remembers the printed page: Ctrl+click the quotation and the PDF opens at that page. Select words in a source or an interview, press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion. The map shows how your notes, sources and conclusions connect, and points out a conclusion with no evidence behind it or two that contradict each other.
 
+Quoting takes a right click: select words in a source and put them in your text with the page already filled in, or select a quotation in your text and let MIDDEN find its page in your sources. Citations and links are completed as you type, and spelling is checked with the dictionaries of Windows, in the language of your text where Windows has one.
+
 When a chapter is ready, export the whole work to DOCX or ODT: quotations get their page numbers, the bibliography is added in your citation style, and mathematics stays editable. Send it to your supervisor, and when it comes back with comments and tracked changes, MIDDEN reads them back and lists every remark next to its place in your text.
+
+Before you hand it in, check the whole work: MIDDEN lists quotations cited with the wrong page, words that are not in the cited source, citations missing from the bibliography and links that lead nowhere.
 
 Everything stays yours. A project is an ordinary folder of text files, PDFs and a BibTeX bibliography, which you can back up, sync and open with other programs. There is no account, no cloud and no telemetry; MIDDEN works offline.
 
@@ -32,6 +36,9 @@ First release in the Microsoft Store.
 
 - Write in Markdown with a live preview, mathematics and LaTeX drawings
 - Quote sources with page numbers; Ctrl+click opens the PDF at the page
+- Quote with a right click: the page number comes along, or is found for you
+- Spelling with the dictionaries of Windows, and completion of citations and links
+- A check of the whole work: wrong pages, changed quotations, missing sources
 - Import PDFs, and ODT, DOCX and RTF texts through LibreOffice
 - Cite from your Zotero library
 - Transcribe interviews on your computer with whisper.cpp and code them
@@ -41,6 +48,7 @@ First release in the Microsoft Store.
 - Export the whole work to DOCX or ODT with formatted citations and bibliography
 - Read back a reviewer's comments and tracked changes from DOCX
 - Version history of the project, with named versions for your supervisor
+- Keyboard shortcuts of your own, an optional vi mode and text in the size you like
 - Plain files in your own folders: no account, no cloud, works offline
 
 ## Search terms
@@ -55,6 +63,9 @@ thesis; academic writing; qualitative research; citations; interviews; humanitie
 4. The map: notes, sources and conclusions, with what still needs evidence.
 5. Search your sources, interviews and chapters at once.
 6. A dark theme for long evenings.
+7. A start page that shows the way from a source to a finished text.
+8. Select a quotation, right-click, and MIDDEN finds its page.
+9. Every command with its keys, and every key can be changed.
 
 ## Additional system requirements
 

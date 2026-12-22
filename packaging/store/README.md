@@ -72,13 +72,22 @@ result: everyone (3+ / PEGI 3 / Everyone).
 
 ## Screenshots
 
-At least one per listing language, 1366×768 or larger, up to 10. Six per
+At least one per listing language, 1366×768 or larger, up to 10. Nine per
 language, 1920×1080 (the window at 1280×720 with 150 % scaling), each of the
 example project in that language, in the order of the captions in
 `listing-*.md`: writing, a quotation's source, conclusions, the map, search,
-the dark theme.
+the dark theme, the start page, the menu on a quotation, keyboard shortcuts.
 
-`tools/store-screenshots.sh build/midden <folder>` makes them offscreen on
-Linux. They are not kept in git; the set from 19 December 2026 is in
-`~/Projects/midden-pkg-0.1.0/store-shots/<language>/`. No personal names,
-e-mail addresses or files of the user in sight: only the example projects.
+They are made offscreen on Linux:
+
+```
+cmake -S . -B <build> -G Ninja -DMIDDEN_PACKAGING_TOOLS=ON
+cmake --build <build> --target midden midden-store-shots
+tools/store-screenshots.sh <build> <folder>
+```
+
+It needs Python 3 and the fonts Noto (Sans, Serif, Math, Symbols) and Source
+Han Sans CN and JP. The pictures are not kept in git; the set of 0.2.0
+(22 December 2026) is in `~/Projects/midden-pkg-0.2.0/store-shots/<language>/`.
+No personal names, e-mail addresses or files of the user in sight: only the
+example projects.

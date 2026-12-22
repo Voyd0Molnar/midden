@@ -14,7 +14,11 @@ MIDDEN er et skrivemiljø til specialer, afhandlinger, artikler og bøger inden 
 
 Skriv i almindelig Markdown med en forhåndsvisning ved siden af teksten. Citér en kilde som [@nøgle, s. 45], og MIDDEN husker den trykte side: Ctrl+klik på citatet åbner PDF'en på den side. Markér ord i en kilde eller et interview, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion. Kortet viser, hvordan noter, kilder og konklusioner hænger sammen, og peger på en konklusion uden belæg eller to, der modsiger hinanden.
 
+Du citerer med et højreklik: markér ord i en kilde, og sæt dem ind i teksten med sidetallet på plads, eller markér et citat i din tekst, og lad MIDDEN finde siden i dine kilder. Henvisninger og links fuldføres, mens du skriver, og stavningen kontrolleres med ordbøgerne i Windows på tekstens sprog, hvis Windows har det.
+
 Når et kapitel er færdigt, eksporterer du hele værket til DOCX eller ODT: citaterne får sidetal, litteraturlisten sættes op i din citatstil, og formler forbliver redigerbare. Send det til din vejleder, og når det kommer tilbage med kommentarer og registrerede ændringer, læser MIDDEN dem ind og viser hver bemærkning ved dens sted i teksten.
+
+Kontrollér hele arbejdet, før du afleverer: MIDDEN viser citater med forkert sidetal, ord, der ikke står i den citerede kilde, henvisninger, der mangler i litteraturlisten, og links, der ikke fører nogen steder hen.
 
 Alt forbliver dit. Et projekt er en almindelig mappe med tekstfiler, PDF'er og en BibTeX-litteraturliste, som du kan tage backup af, synkronisere og åbne med andre programmer. Ingen konto, ingen sky og ingen telemetri; MIDDEN virker uden internet.
 
@@ -32,6 +36,9 @@ Første udgivelse i Microsoft Store.
 
 - Skriv i Markdown med forhåndsvisning, formler og LaTeX-tegninger
 - Citér kilder med sidetal; Ctrl+klik åbner PDF'en på siden
+- Citér med et højreklik: sidetallet følger med eller bliver fundet for dig
+- Stavekontrol med ordbøgerne i Windows og fuldførelse af henvisninger og links
+- Kontrol af hele arbejdet: forkerte sider, ændrede citater, manglende kilder
 - Importér PDF'er samt ODT-, DOCX- og RTF-tekster via LibreOffice
 - Citér fra dit Zotero-bibliotek
 - Transskribér interviews på din computer med whisper.cpp, og kod dem
@@ -41,6 +48,7 @@ Første udgivelse i Microsoft Store.
 - Eksportér hele værket til DOCX eller ODT med opsatte citater og litteraturliste
 - Læs en bedømmers kommentarer og registrerede ændringer ind fra DOCX
 - Versionshistorik for projektet med navngivne versioner til vejlederen
+- Dine egne tastaturgenveje, valgfri vi-tilstand og tekst i den størrelse, du vil
 - Almindelige filer i dine egne mapper: ingen konto, ingen sky, intet internet
 
 ## Søgeord
@@ -55,6 +63,9 @@ speciale; akademisk skrivning; kvalitativ forskning; citater; interviews; humani
 4. Kortet: noter, kilder og konklusioner, og hvad der stadig mangler belæg.
 5. Søg i kilder, interviews og kapitler på én gang.
 6. Et mørkt tema til de lange aftener.
+7. En startside, der viser vejen fra kilde til færdig tekst.
+8. Markér et citat, højreklik, og MIDDEN finder siden.
+9. Alle kommandoer med deres taster, og alle taster kan ændres.
 
 ## Yderligere systemkrav
 

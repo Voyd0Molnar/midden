@@ -42,6 +42,10 @@ certification on the Packages page.
 > - Export: the Export tile (or File) > Export the whole work to DOCX. The file appears in the
 >   project's export folder with the quotations and a bibliography (pandoc
 >   is in the package).
+> - Spelling: misspelled words are underlined with the dictionaries of
+>   Windows, in the language of the project's text; when Windows does not
+>   have that language, the status bar says so. Right-click a word for
+>   suggestions.
 > - Remarks: Export > Read remarks from a reviewed DOCX takes back a DOCX
 >   with comments or tracked changes.
 >
@@ -56,7 +60,7 @@ certification on the Packages page.
 
 ## Certification kit
 
-`tools\windows\run-wack.ps1` on the test-signed package (19 December 2026):
+`tools\windows\run-wack.ps1` on the test-signed package 0.2.0.0 (22 December 2026):
 overall PASS. The one optional test that reports is "Blocked executables":
 Qt's libraries, the Windows platform plugin and pandoc can start processes
 (CreateProcessW, ShellExecute), which MIDDEN does to run pandoc and the

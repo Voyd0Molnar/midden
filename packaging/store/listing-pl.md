@@ -14,7 +14,11 @@ MIDDEN to środowisko do pisania prac dyplomowych, artykułów i książek z hum
 
 Piszesz w zwykłym Markdownie, z podglądem obok tekstu. Cytujesz źródło jako [@klucz, s. 45], a MIDDEN pamięta stronę z druku: Ctrl+klik w cytat otwiera PDF na tej stronie. Zaznaczasz słowa w źródle albo w wywiadzie i naciskasz Ctrl+K, żeby je zakodować, albo Ctrl+L, żeby stały się dowodem do wniosku. Mapa pokazuje, jak łączą się notatki, źródła i wnioski, i wskazuje wniosek bez dowodów albo dwa, które sobie przeczą.
 
+Do cytowania wystarczy prawy klik: zaznacz słowa w źródle i wstaw je do tekstu razem z numerem strony albo zaznacz cytat w swoim tekście, a MIDDEN znajdzie jego stronę w źródłach. Cytowania i odnośniki podpowiadają się przy pisaniu, a pisownię sprawdzają słowniki systemu Windows, w języku tekstu, jeśli Windows go ma.
+
 Gdy rozdział jest gotowy, eksportujesz całą pracę do DOCX albo ODT: cytaty dostają numery stron, bibliografia pojawia się w wybranym stylu cytowania, a wzory zostają edytowalne. Wysyłasz ją promotorowi, a gdy wróci z komentarzami i śledzonymi zmianami, MIDDEN je wczytuje i pokazuje każdą uwagę przy jej miejscu w tekście.
+
+Zanim oddasz pracę, sprawdź ją całą: MIDDEN wymieni cytaty z błędną stroną, słowa, których nie ma w cytowanym źródle, cytowania spoza bibliografii i odnośniki donikąd.
 
 Wszystko zostaje Twoje. Projekt to zwykły folder z plikami tekstowymi, PDF-ami i bibliografią BibTeX, który możesz archiwizować, synchronizować i otwierać innymi programami. Nie ma konta, chmury ani telemetrii; MIDDEN działa bez internetu.
 
@@ -32,6 +36,9 @@ Pierwsze wydanie w Microsoft Store.
 
 - Pisanie w Markdownie z podglądem, wzorami i rysunkami LaTeX
 - Cytaty ze źródeł z numerami stron; Ctrl+klik otwiera PDF na stronie
+- Cytowanie prawym kliknięciem: numer strony wstawia się sam albo program go znajduje
+- Pisownia ze słownikami Windows oraz podpowiadanie cytowań i odnośników
+- Kontrola całej pracy: błędne strony, zmienione cytaty, brakujące źródła
 - Import PDF-ów oraz tekstów ODT, DOCX i RTF przez LibreOffice
 - Cytowanie z biblioteki Zotero
 - Transkrypcja wywiadów na komputerze przez whisper.cpp i ich kodowanie
@@ -41,6 +48,7 @@ Pierwsze wydanie w Microsoft Store.
 - Eksport całej pracy do DOCX albo ODT ze sformatowanymi cytatami i bibliografią
 - Wczytywanie komentarzy i śledzonych zmian recenzenta z DOCX
 - Historia wersji projektu, z nazwanymi wersjami dla promotora
+- Własne skróty klawiszowe, opcjonalny tryb vi i wybrana wielkość tekstu
 - Zwykłe pliki we własnych folderach: bez konta, bez chmury, bez internetu
 
 ## Słowa kluczowe
@@ -55,6 +63,9 @@ praca dyplomowa; pisanie naukowe; badania jakościowe; cytaty; wywiady; humanist
 4. Mapa: notatki, źródła i wnioski oraz to, czemu jeszcze brakuje dowodów.
 5. Wyszukiwanie naraz w źródłach, wywiadach i rozdziałach.
 6. Ciemny motyw na długie wieczory.
+7. Ekran startowy pokazuje drogę od źródła do gotowego tekstu.
+8. Zaznacz cytat, kliknij prawym przyciskiem, a MIDDEN znajdzie jego stronę.
+9. Wszystkie polecenia i ich skróty; każdy można zmienić.
 
 ## Dodatkowe wymagania systemowe
 

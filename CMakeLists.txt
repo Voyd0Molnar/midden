@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(MIDDEN_BUILD_TESTS "Build the unit tests" ON)
-option(MIDDEN_PACKAGING_TOOLS "Build the MSIX pictures tool and the example builder (not installed)" OFF)
+option(MIDDEN_PACKAGING_TOOLS "Build the MSIX pictures tool, the example builder and the Store pictures tool (not installed)" OFF)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Pdf PdfWidgets Sql Concurrent Multimedia Network LinguistTools)
 find_package(KF6SyntaxHighlighting REQUIRED)
@@ -163,6 +163,10 @@ if (MIDDEN_PACKAGING_TOOLS)
     qt_add_executable(midden-example-builder tools/example-builder/main.cpp)
     target_link_libraries(midden-example-builder PRIVATE midden_core)
     target_include_directories(midden-example-builder PRIVATE src)
+    # Store pictures of a menu and a window (tools/store-screenshots.sh).
+    qt_add_executable(midden-store-shots tools/store-shots/main.cpp)
+    target_link_libraries(midden-store-shots PRIVATE midden_core)
+    target_include_directories(midden-store-shots PRIVATE src)
 endif ()
 
 if (MIDDEN_BUILD_TESTS)
