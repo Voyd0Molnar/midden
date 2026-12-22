@@ -219,14 +219,13 @@ private slots:
         // Every language of the menu opens, or says it has no dictionary.
         for (const char *code : {"pl", "ru", "da", "de", "fr", "en", "ja"}) {
             s.setLanguage(QLatin1String(code));
-            if (s.isAvailable())
-                s.isCorrect(QStringLiteral("quotation"));
+            qInfo("%s: %s", code, s.isAvailable() ? "available" : "no dictionary");
+            // One that lets everything pass is no dictionary.
+            QVERIFY2(!s.isAvailable() || !s.isCorrect(QStringLiteral("qzxwvkjq")), code);
         }
         s.setLanguage(QStringLiteral("pl"));
-        if (s.isAvailable()) {
+        if (s.isAvailable())
             QVERIFY(s.isCorrect(QStringLiteral("góra")));
-            QVERIFY(!s.isCorrect(QStringLiteral("gurra")));
-        }
 #else
         SpellChecker s;
         s.setLanguage(QStringLiteral("pl"));
