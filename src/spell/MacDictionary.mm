@@ -63,7 +63,7 @@ SpellDictionaries openSystemDictionaries(const QString &language)
                 continue;
             // A language can be listed before its dictionary is there; then every word passes.
             auto dictionary = std::make_unique<MacDictionary>(name);
-            if (dictionary->check(QStringLiteral("qzxwvkjq")))
+            if (dictionary->check(language.startsWith(QLatin1String("ru")) ? QStringLiteral("щзхъфыжц") : QStringLiteral("qzxwvkjq")))
                 continue;
             out.push_back(std::move(dictionary));
             if (!language.startsWith(QLatin1String("en")))

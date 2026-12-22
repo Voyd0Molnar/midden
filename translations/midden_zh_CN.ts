@@ -3157,8 +3157,8 @@ Link notes with [[name]] or cite a source with [@key].</source>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="459"/>
-        <source>%1 is needed for writing. Add Ctrl or Alt, or take one of the F keys.</source>
-        <translation>%1 用于书写。请加上 Ctrl 或 Alt，或选用某个 F 键。</translation>
+        <source>%1 is needed for writing. Add Ctrl, or take one of the F keys.</source>
+        <translation>%1 用于书写。请加上 Ctrl，或选用某个 F 键。</translation>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="462"/>

@@ -3183,8 +3183,8 @@ Forbind noter med [[navn]] eller citér en kilde med [@nøgle].</translation>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="459"/>
-        <source>%1 is needed for writing. Add Ctrl or Alt, or take one of the F keys.</source>
-        <translation>%1 bruges til at skrive med. Tilføj Ctrl eller Alt, eller vælg en af F-tasterne.</translation>
+        <source>%1 is needed for writing. Add Ctrl, or take one of the F keys.</source>
+        <translation>%1 bruges til at skrive med. Tilføj Ctrl, eller vælg en af F-tasterne.</translation>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="462"/>

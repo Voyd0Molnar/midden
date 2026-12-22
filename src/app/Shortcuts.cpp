@@ -103,7 +103,12 @@ Shortcuts::Refusal Shortcuts::refusal(const QKeySequence &key) const
 {
     const QKeyCombination k = key[0];
     const bool function = (k.key() >= Qt::Key_F1 && k.key() <= Qt::Key_F35) || k.key() >= Qt::Key_Back; // and media keys
-    if (!function && !(k.keyboardModifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)))
+#ifdef Q_OS_MACOS
+    const Qt::KeyboardModifiers commands = Qt::ControlModifier | Qt::MetaModifier; // Option writes: "ƒ", "ł"
+#else
+    const Qt::KeyboardModifiers commands = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
+#endif
+    if (!function && !(k.keyboardModifiers() & commands))
         return Plain;
     if (textTakes(key))
         return Text;
@@ -250,7 +255,8 @@ QString Shortcuts::inText(const QString &text)
         out += replacements().value(m.captured(), m.captured());
         at = m.capturedEnd();
     }
-    return out + QStringView(text).mid(at);
+    out += QStringView(text).mid(at);
+    return out;
 }
 
 // --- the window -------------------------------------------------------------------------
@@ -468,7 +474,7 @@ void ShortcutsDialog::ask(const QList<QKeySequence> &keys)
         case Shortcuts::None:
             continue;
         case Shortcuts::Plain:
-            m_message->setText(tr("%1 is needed for writing. Add Ctrl or Alt, or take one of the F keys.").arg(name));
+            m_message->setText(tr("%1 is needed for writing. Add Ctrl, or take one of the F keys.").arg(name));
             return;
         case Shortcuts::Text:
             m_message->setText(tr("%1 already does something in the text itself. Choose other keys.").arg(name));

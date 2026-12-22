@@ -221,7 +221,8 @@ private slots:
             s.setLanguage(QLatin1String(code));
             qInfo("%s: %s", code, s.isAvailable() ? "available" : "no dictionary");
             // One that lets everything pass is no dictionary.
-            QVERIFY2(!s.isAvailable() || !s.isCorrect(QStringLiteral("qzxwvkjq")), code);
+            const QString nonsense = qstrcmp(code, "ru") == 0 ? QStringLiteral("щзхъфыжц") : QStringLiteral("qzxwvkjq");
+            QVERIFY2(!s.isAvailable() || !s.isCorrect(nonsense), code);
         }
         s.setLanguage(QStringLiteral("pl"));
         if (s.isAvailable())

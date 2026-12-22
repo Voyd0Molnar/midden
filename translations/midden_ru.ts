@@ -3209,8 +3209,8 @@ Link notes with [[name]] or cite a source with [@key].</source>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="459"/>
-        <source>%1 is needed for writing. Add Ctrl or Alt, or take one of the F keys.</source>
-        <translation>%1 нужно для набора текста. Добавьте Ctrl или Alt либо возьмите одну из клавиш F.</translation>
+        <source>%1 is needed for writing. Add Ctrl, or take one of the F keys.</source>
+        <translation>%1 нужно для набора текста. Добавьте Ctrl или возьмите одну из клавиш F.</translation>
     </message>
     <message>
         <location filename="../src/app/Shortcuts.cpp" line="462"/>

@@ -210,7 +210,9 @@ private slots:
         press(Qt::Key_C, Qt::ControlModifier);
         QTRY_VERIFY2(d.message().contains(QStringLiteral("in the text itself")), qPrintable(d.message()));
         press(Qt::Key_F, Qt::AltModifier);
-#ifndef Q_OS_MACOS // no letters underlined there
+#ifdef Q_OS_MACOS // no letters underlined there, and Option writes
+        QTRY_VERIFY2(d.message().contains(QStringLiteral("needed for writing")), qPrintable(d.message()));
+#else
         QTRY_VERIFY2(d.message().contains(QStringLiteral("opens a menu")), qPrintable(d.message()));
 #endif
         d.select("interview.code");
