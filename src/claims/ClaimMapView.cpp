@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ClaimMapView.h"
 
+#include "app/Shortcuts.h"
 #include "claims/Claims.h"
 
 #include <QContextMenuEvent>
@@ -439,8 +440,8 @@ void ClaimMapView::paintEvent(QPaintEvent *)
     if (m_nodes.isEmpty()) {
         p.setPen(quiet);
         p.drawText(rect().adjusted(24, 0, -24, 0), Qt::AlignCenter | Qt::TextWordWrap,
-                   tr("No conclusions yet. Select words in a source or transcript and press Ctrl+L, "
-                      "or right-click here to write one."));
+                   Shortcuts::inText(tr("No conclusions yet. Select words in a source or transcript and press Ctrl+L, "
+                                        "or right-click here to write one.")));
         return;
     }
 

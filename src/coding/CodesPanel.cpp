@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "CodesPanel.h"
 
+#include "app/Shortcuts.h"
 #include "interviews/Transcript.h"
 #include "project/ProjectData.h"
 
@@ -43,7 +44,7 @@ CodesPanel::CodesPanel(QWidget *parent)
     m_tree->setUniformRowHeights(true);
     m_hint->setWordWrap(true);
     m_hint->setForegroundRole(QPalette::PlaceholderText);
-    m_hint->setText(tr("Select words in a transcript or a source's text and press Ctrl+K to code them."));
+    showKeys();
     auto *l = new QVBoxLayout(this);
     l->setContentsMargins(0, 4, 0, 0);
     l->addWidget(add);
@@ -76,6 +77,11 @@ QTreeWidgetItem *CodesPanel::codeItem(const QString &id) const
             stack << it->child(i);
     }
     return nullptr;
+}
+
+void CodesPanel::showKeys()
+{
+    m_hint->setText(Shortcuts::inText(tr("Select words in a transcript or a source's text and press Ctrl+K to code them.")));
 }
 
 void CodesPanel::refresh()

@@ -7,6 +7,7 @@
 // search, registers, undo/redo, repeat and a few ex commands.
 #pragma once
 
+#include <QKeySequence>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -27,6 +28,8 @@ public:
     void setEnabled(bool on);
     bool isEnabled() const { return m_enabled; }
     Mode mode() const { return m_mode; }
+    // Whether the vi mode has its own use for this key outside insert mode.
+    static bool takes(const QKeySequence &key);
 
     // Feed keys in vim notation, e.g. "dw", "ciwword<Esc>", ":w<CR>".
     // Used by the tests; behaves as if the keys were typed.
@@ -60,6 +63,7 @@ private:
 
     static QStringList tokenize(const QString &keys);
     static QString tokenFor(QKeyEvent *event);
+    static const QStringList &controlKeys();
 
     void processToken(const QString &token, bool synthetic);
     void handleInsertToken(const QString &token);

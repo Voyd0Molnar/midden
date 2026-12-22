@@ -156,14 +156,29 @@ QString ViMode::tokenFor(QKeyEvent *e)
     return {};
 }
 
+const QStringList &ViMode::controlKeys()
+{
+    static const QStringList keys = {QStringLiteral("<C-r>"), QStringLiteral("<C-d>"),
+                                     QStringLiteral("<C-u>"), QStringLiteral("<C-f>"),
+                                     QStringLiteral("<C-b>"), QStringLiteral("<C-e>"),
+                                     QStringLiteral("<C-y>")};
+    return keys;
+}
+
+bool ViMode::takes(const QKeySequence &key)
+{
+    if (key.isEmpty())
+        return false;
+    QKeyEvent e(QEvent::KeyPress, key[0].key(), key[0].keyboardModifiers());
+    const QString t = tokenFor(&e);
+    return controlKeys().contains(t) || t == QLatin1String("<Esc>");
+}
+
 bool ViMode::eventFilter(QObject *watched, QEvent *event)
 {
     if (!m_enabled || watched != m_edit)
         return false;
-    static const QStringList ctrlKeys = {QStringLiteral("<C-r>"), QStringLiteral("<C-d>"),
-                                         QStringLiteral("<C-u>"), QStringLiteral("<C-f>"),
-                                         QStringLiteral("<C-b>"), QStringLiteral("<C-e>"),
-                                         QStringLiteral("<C-y>")};
+    const QStringList &ctrlKeys = controlKeys();
     switch (event->type()) {
     case QEvent::ShortcutOverride: {
         auto *ke = static_cast<QKeyEvent *>(event);

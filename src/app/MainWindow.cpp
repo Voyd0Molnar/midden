@@ -16,6 +16,7 @@
 #include "sources/ImportDialog.h"
 #include "sources/PdfImport.h"
 #include "sources/SourceView.h"
+#include "Shortcuts.h"
 #include "spell/SpellChecker.h"
 #include "sources/SourcesPanel.h"
 #include "sources/Zotero.h"
@@ -266,12 +267,6 @@ void MainWindow::buildUi()
     ebl->addWidget(m_editor, 1);
     m_findBar = new FindBar(m_editor);
     ebl->addWidget(m_findBar);
-    // What to do in an empty text, shown until the first letter.
-    m_editor->setPlaceholderText(
-        tr("Write here. A line starting with # is a heading.\n\n"
-           "[@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.\n"
-           "Ctrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.\n\n"
-           "Help → First steps tells more."));
     m_preview->setPlaceholderText(tr("The preview appears here as you write."));
     auto *editorCard = new Card(editorBox);
     editorCard->layout()->setContentsMargins(6, 6, 6, 6);
@@ -571,33 +566,45 @@ void MainWindow::buildUi()
 void MainWindow::buildMenus()
 {
     QMenu *file = menuBar()->addMenu(tr("&File"));
-    file->addAction(tr("&New project…"), this, &MainWindow::newProject);
-    file->addAction(tr("&Open project…"), QKeySequence::Open, this, &MainWindow::chooseProject);
+    file->addAction(tr("&New project…"), this, &MainWindow::newProject)
+        ->setObjectName(QStringLiteral("file.newProject"));
+    file->addAction(tr("&Open project…"), QKeySequence::Open, this, &MainWindow::chooseProject)
+        ->setObjectName(QStringLiteral("file.openProject"));
     m_recentMenu = file->addMenu(tr("&Recent projects"));
     connect(m_recentMenu, &QMenu::aboutToShow, this, &MainWindow::fillRecentMenu);
     fillRecentMenu();
     file->addSeparator();
     QAction *newFileAct = file->addAction(tr("New &text…"), QKeySequence::New, this, &MainWindow::newFile);
+    newFileAct->setObjectName(QStringLiteral("file.newText"));
     QAction *saveAct = file->addAction(tr("&Save"), QKeySequence::Save, this, &MainWindow::save);
+    saveAct->setObjectName(QStringLiteral("file.save"));
     file->addSeparator();
     QAction *docx = file->addAction(tr("Export to DOC&X"), this, [this] { exportTo(QStringLiteral("docx")); });
+    docx->setObjectName(QStringLiteral("file.exportDocx"));
     docx->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_E));
     QAction *odt = file->addAction(tr("Export to Open&Document (ODT)"), this,
                                    [this] { exportTo(QStringLiteral("odt")); });
+    odt->setObjectName(QStringLiteral("file.exportOdt"));
     QAction *workDocx = file->addAction(tr("Export the whole wor&k to DOCX…"), this,
                                         [this] { exportWork(QStringLiteral("docx")); });
+    workDocx->setObjectName(QStringLiteral("file.exportWorkDocx"));
     workDocx->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_E));
     QAction *workOdt = file->addAction(tr("Export the whole work to OpenDocu&ment (ODT)…"), this,
                                        [this] { exportWork(QStringLiteral("odt")); });
+    workOdt->setObjectName(QStringLiteral("file.exportWorkOdt"));
     QAction *check = file->addAction(tr("Chec&k the whole work…"), this, &MainWindow::checkWork);
+    check->setObjectName(QStringLiteral("file.checkWork"));
     check->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_K));
     QAction *remarks = file->addAction(tr("Read &remarks from a reviewed DOCX…"), this, [this] { readRemarks(); });
+    remarks->setObjectName(QStringLiteral("file.readRemarks"));
     QAction *showExports = file->addAction(tr("Show &exports folder"), this, [this] {
         QDir().mkpath(m_project.exportDir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(m_project.exportDir()));
     });
+    showExports->setObjectName(QStringLiteral("file.showExports"));
     file->addSeparator();
     QAction *quit = file->addAction(tr("&Quit"), QKeySequence::Quit, this, &QWidget::close);
+    quit->setObjectName(QStringLiteral("file.quit"));
     quit->setMenuRole(QAction::QuitRole);
     m_projectActions = {newFileAct, saveAct, docx, odt, workDocx, workOdt, check, remarks, showExports};
     auto *exportMenu = new QMenu(this);
@@ -621,12 +628,16 @@ void MainWindow::buildMenus()
         showClaim(QString());
         m_claimsPanel->newClaim();
     });
+    newClaim->setObjectName(QStringLiteral("conclusions.new"));
     QAction *evidence = conclusions->addAction(tr("&Evidence for a conclusion…"), this, &MainWindow::evidenceForSelection);
+    evidence->setObjectName(QStringLiteral("conclusions.evidence"));
     evidence->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
     QAction *quick = conclusions->addAction(tr("&Insert conclusion or fragment…"), this, &MainWindow::quickInsert);
+    quick->setObjectName(QStringLiteral("conclusions.insert"));
     quick->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_L));
     conclusions->addSeparator();
     m_claimNotesAction = conclusions->addAction(tr("Export &footnotes with the evidence"));
+    m_claimNotesAction->setObjectName(QStringLiteral("conclusions.footnotes"));
     m_claimNotesAction->setCheckable(true);
     m_claimNotesAction->setToolTip(tr("On export, each reference to a conclusion becomes a footnote citing its fragments"));
     connect(m_claimNotesAction, &QAction::toggled, this, [this](bool on) {
@@ -637,13 +648,16 @@ void MainWindow::buildMenus()
 
     QMenu *interview = menuBar()->addMenu(tr("&Interview"));
     QAction *addInterview = interview->addAction(tr("&Add interview…"), this, &MainWindow::addInterviewDialog);
+    addInterview->setObjectName(QStringLiteral("interview.add"));
     addInterview->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R));
     QAction *models = interview->addAction(tr("Speech &models…"), this, [this] {
         ModelsDialog d(this);
         d.exec();
     });
+    models->setObjectName(QStringLiteral("interview.speechModels"));
     interview->addSeparator();
     QAction *play = interview->addAction(tr("&Play / pause"), this, [this] { m_player->togglePlay(); });
+    play->setObjectName(QStringLiteral("interview.play"));
     // Ctrl+Space also switches the input method on many systems (Chinese, Japanese), so F9 too,
     // as transcription programs do.
     play->setShortcuts({QKeySequence(Qt::Key_F9), QKeySequence(Qt::CTRL | Qt::Key_Space)});
@@ -652,17 +666,22 @@ void MainWindow::buildMenus()
         m_player->playFrom(Transcript::timeAt(m_editor->toPlainText(), m_segments, m_words,
                                               m_editor->textCursor().position(), m_data->source(m_transcriptKey).duration));
     });
+    playHere->setObjectName(QStringLiteral("interview.playFromCursor"));
     playHere->setShortcuts({QKeySequence(Qt::SHIFT | Qt::Key_F9), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space)});
     QAction *back = interview->addAction(tr("&Back 5 seconds"), this, [this] { m_player->seekBy(-5000); });
+    back->setObjectName(QStringLiteral("interview.back"));
     // Not Ctrl+Alt+arrows: several desktops switch workspaces with them.
     back->setShortcut(QKeySequence(Qt::Key_F7));
     QAction *forward = interview->addAction(tr("&Forward 5 seconds"), this, [this] { m_player->seekBy(5000); });
+    forward->setObjectName(QStringLiteral("interview.forward"));
     forward->setShortcut(QKeySequence(Qt::Key_F8));
     QAction *newLine = interview->addAction(tr("&New line at the playing moment"), this, &MainWindow::insertTimedLine);
+    newLine->setObjectName(QStringLiteral("interview.newLine"));
     newLine->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Return));
     QMenu *speakerMenu = interview->addMenu(tr("&Speaker of this line"));
     for (int i = 0; i < 9; ++i) {
         QAction *a = speakerMenu->addAction(tr("Speaker %1").arg(i + 1), this, [this, i] { setSpeaker(i); });
+        a->setObjectName(QStringLiteral("interview.speaker%1").arg(i + 1));
         a->setShortcut(QKeySequence(Qt::ALT | Qt::Key(Qt::Key_1 + i)));
         m_transcriptActions << a;
     }
@@ -672,7 +691,7 @@ void MainWindow::buildMenus()
         ProjectData::Source s = m_data->source(m_transcriptKey);
         bool ok = false;
         const QString text = QInputDialog::getText(this, tr("Speakers"),
-                                                   tr("Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):"),
+                                                   Shortcuts::inText(tr("Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):")),
                                                    QLineEdit::Normal, s.speakers.split(u';').join(QStringLiteral("; ")), &ok);
         if (!ok)
             return;
@@ -683,6 +702,7 @@ void MainWindow::buildMenus()
         s.speakers = list.join(u';');
         m_data->saveSource(s);
     });
+    speakers->setObjectName(QStringLiteral("interview.speakers"));
     QAction *pseudonyms = interview->addAction(tr("&Pseudonyms for export"), this, [this] {
         // Real names -> pseudonyms, applied to every export; kept out of git.
         const QString dir = m_project.root() + QStringLiteral("/private");
@@ -698,8 +718,10 @@ void MainWindow::buildMenus()
         }
         openFile(path);
     });
+    pseudonyms->setObjectName(QStringLiteral("interview.pseudonyms"));
     interview->addSeparator();
     QAction *code = interview->addAction(tr("&Code the selection…"), this, &MainWindow::codeSelection);
+    code->setObjectName(QStringLiteral("interview.code"));
     code->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_K));
     m_transcriptActions << play << playHere << back << forward << newLine << speakerMenu->menuAction() << speakers;
     for (QAction *a : m_transcriptActions)
@@ -709,54 +731,67 @@ void MainWindow::buildMenus()
 
     QMenu *searchMenu = menuBar()->addMenu(tr("&Search"));
     QAction *find = searchMenu->addAction(tr("&Search the project"), this, [this] { showSearch(false); });
+    find->setObjectName(QStringLiteral("search.project"));
     find->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F));
     QAction *askAction = searchMenu->addAction(tr("&Ask the sources"), this, [this] { showSearch(true); });
+    askAction->setObjectName(QStringLiteral("search.ask"));
     askAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
     searchMenu->addSeparator();
     searchMenu->addAction(tr("&Language models…"), this, [this] {
         ModelsDialog dialog(LocalModels::modelsCatalogue(), this);
         dialog.exec();
         m_models->stop(); // the next use starts the chosen models
-    });
+    })
+        ->setObjectName(QStringLiteral("search.languageModels"));
     m_projectActions << find << askAction << searchMenu->menuAction();
 
     buildVersionsMenu();
 
     QMenu *view = menuBar()->addMenu(tr("&View"));
     m_viAction = view->addAction(tr("&Vi mode"));
+    m_viAction->setObjectName(QStringLiteral("view.vi"));
     m_viAction->setCheckable(true);
     m_viAction->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_V));
     connect(m_viAction, &QAction::toggled, this, &MainWindow::setViMode);
     m_monoAction = view->addAction(tr("&Monospaced font"));
+    m_monoAction->setObjectName(QStringLiteral("view.monospace"));
     m_monoAction->setCheckable(true);
     connect(m_monoAction, &QAction::toggled, m_editor, &Editor::setMonospace);
     QAction *larger = view->addAction(tr("&Larger text"), this, [this] { m_editor->setTextSize(m_editor->textSize() + 1); });
+    larger->setObjectName(QStringLiteral("view.larger"));
     // Ctrl and the "+" key itself, with or without Shift.
     larger->setShortcuts({QKeySequence(Qt::CTRL | Qt::Key_Plus), QKeySequence(Qt::CTRL | Qt::Key_Equal)});
     QAction *smaller = view->addAction(tr("S&maller text"), this, [this] { m_editor->setTextSize(m_editor->textSize() - 1); });
+    smaller->setObjectName(QStringLiteral("view.smaller"));
     smaller->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Minus));
     QAction *usual = view->addAction(tr("&Usual text size"), this, [this] { m_editor->setTextSize(0); });
+    usual->setObjectName(QStringLiteral("view.usualSize"));
     usual->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_0));
     view->addSeparator();
     m_treeAction = view->addAction(tr("Project &files"));
+    m_treeAction->setObjectName(QStringLiteral("view.files"));
     m_treeAction->setCheckable(true);
     m_treeAction->setChecked(true);
     m_treeAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
     connect(m_treeAction, &QAction::toggled, m_leftCard, &QWidget::setVisible);
     m_previewAction = view->addAction(tr("&Preview"));
+    m_previewAction->setObjectName(QStringLiteral("view.preview"));
     m_previewAction->setCheckable(true);
     m_previewAction->setChecked(true);
     m_previewAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
     connect(m_previewAction, &QAction::toggled, m_rightCard, &QWidget::setVisible);
     QAction *claimsView = view->addAction(tr("&Conclusions map"), this, [this] { showClaim(m_claimsPanel->selected()); });
+    claimsView->setObjectName(QStringLiteral("view.conclusions"));
     claimsView->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_3));
     view->addSeparator();
     m_stagesAction = view->addAction(tr("&Stages of the work"));
+    m_stagesAction->setObjectName(QStringLiteral("view.stages"));
     m_stagesAction->setCheckable(true);
     m_stagesAction->setChecked(true);
     m_stagesAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_T));
     connect(m_stagesAction, &QAction::toggled, m_stagesBar, &QWidget::setVisible);
     m_menuBarAction = view->addAction(tr("&Menu bar"));
+    m_menuBarAction->setObjectName(QStringLiteral("view.menuBar"));
     m_menuBarAction->setCheckable(true);
     m_menuBarAction->setChecked(true);
     m_menuBarAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M));
@@ -767,9 +802,7 @@ void MainWindow::buildMenus()
                                          .arg(m_menuBarAction->shortcut().toString(QKeySequence::NativeText)),
                                      6000);
     });
-    // Shortcuts that still work with the menu bar hidden, and the same switches on the tiles.
-    addAction(m_stagesAction);
-    addAction(m_menuBarAction);
+    // The same switches on the tiles.
     m_stagesBar->setContextMenuPolicy(Qt::ActionsContextMenu);
     m_stagesBar->addAction(m_menuBarAction);
     m_stagesBar->addAction(m_stagesAction);
@@ -779,15 +812,27 @@ void MainWindow::buildMenus()
     buildLanguageMenu(view->addMenu(tr("&Language")));
 
     QMenu *help = menuBar()->addMenu(tr("&Help"));
-    help->addAction(tr("&How MIDDEN works"), this, &MainWindow::showWelcome);
-    help->addAction(tr("&First steps"), this, &MainWindow::showFirstSteps);
+    help->addAction(tr("&How MIDDEN works"), this, &MainWindow::showWelcome)
+        ->setObjectName(QStringLiteral("help.how"));
+    help->addAction(tr("&First steps"), this, &MainWindow::showFirstSteps)
+        ->setObjectName(QStringLiteral("help.firstSteps"));
     if (!Tools::exampleProject().isEmpty())
-        help->addAction(tr("Open the &example project"), this, &MainWindow::openExampleProject);
+        help->addAction(tr("Open the &example project"), this, &MainWindow::openExampleProject)
+            ->setObjectName(QStringLiteral("help.example"));
     QAction *keys = help->addAction(tr("&Keyboard shortcuts"), this, &MainWindow::showShortcuts);
+    keys->setObjectName(QStringLiteral("help.shortcuts"));
     keys->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Slash));
     help->addSeparator();
     QAction *about = help->addAction(tr("&About MIDDEN"), this, &MainWindow::showAbout);
+    about->setObjectName(QStringLiteral("help.about"));
     about->setMenuRole(QAction::AboutRole);
+
+    m_shortcuts = new Shortcuts(menuBar(), m_menuBarAction->objectName(), this);
+    // On the window too: actions of a hidden menu bar do not answer to their keys.
+    for (const Shortcuts::Command &c : m_shortcuts->commands())
+        addAction(c.action);
+    connect(m_shortcuts, &Shortcuts::changed, this, &MainWindow::showKeysInTexts);
+    showKeysInTexts();
 
     for (QAction *a : m_projectActions) {
         a->setEnabled(false);
@@ -1523,6 +1568,7 @@ QString MainWindow::textLanguage() const
 void MainWindow::buildProjectMenu(QMenu *menu)
 {
     QAction *import = menu->addAction(tr("&Import a source (PDF, ODT, DOCX)…"), this, &MainWindow::importPdf);
+    import->setObjectName(QStringLiteral("project.import"));
     import->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I));
     menu->addSeparator();
     m_languageMenu = menu->addMenu(tr("Text &language"));
@@ -1558,6 +1604,7 @@ void MainWindow::buildProjectMenu(QMenu *menu)
         QDesktopServices::openUrl(QUrl::fromLocalFile(bibliographyPath()));
     });
     QAction *zotero = menu->addAction(tr("Cite from &Zotero…"), this, &MainWindow::citeFromZotero);
+    zotero->setObjectName(QStringLiteral("project.zotero"));
     zotero->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_B));
     QAction *style = menu->addAction(tr("Citation &style (CSL)…"), this, &MainWindow::chooseCitationStyle);
     m_projectActions << import << m_languageMenu->menuAction() << bib << zotero << style;
@@ -2646,6 +2693,7 @@ void MainWindow::buildVersionsMenu()
 {
     QMenu *menu = menuBar()->addMenu(tr("Ve&rsions"));
     m_historyAction = menu->addAction(tr("&Keep version history"));
+    m_historyAction->setObjectName(QStringLiteral("versions.keep"));
     m_historyAction->setCheckable(true);
     m_historyAction->setToolTip(tr("Save versions of the texts, transcripts and project data in the project folder"));
     connect(m_historyAction, &QAction::toggled, this, [this](bool on) {
@@ -2661,8 +2709,10 @@ void MainWindow::buildVersionsMenu()
         if (ok)
             saveVersion(text.isEmpty() ? tr("Version") : text);
     });
+    saveAct->setObjectName(QStringLiteral("versions.save"));
     saveAct->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S));
     QAction *historyAct = menu->addAction(tr("Version &history…"), this, &MainWindow::showHistory);
+    historyAct->setObjectName(QStringLiteral("versions.history"));
     historyAct->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_H));
     QAction *markAct = menu->addAction(tr("&Mark this version…"), this, [this] {
         bool ok = false;
@@ -2679,6 +2729,7 @@ void MainWindow::buildVersionsMenu()
         else
             statusBar()->showMessage(tr("Version marked: %1").arg(label), 5000);
     });
+    markAct->setObjectName(QStringLiteral("versions.mark"));
     m_variantsMenu = menu->addMenu(tr("&Variants"));
     connect(m_variantsMenu, &QMenu::aboutToShow, this, &MainWindow::fillVariantsMenu);
     m_versionActions = {saveAct, historyAct, markAct, m_variantsMenu->menuAction()};
@@ -2998,8 +3049,8 @@ void MainWindow::buildEditMenu()
     QMenu *edit = menuBar()->addMenu(tr("&Edit"));
     auto add = [&](const QString &text, QKeySequence::StandardKey key, const char *slot) {
         QAction *a = edit->addAction(text, this, [this, slot] { QMetaObject::invokeMethod(editTarget(), slot); });
+        a->setObjectName(QStringLiteral("edit.") + QLatin1String(slot));
         a->setShortcut(key);
-        return a;
     };
     add(tr("&Undo"), QKeySequence::Undo, "undo");
     add(tr("&Redo"), QKeySequence::Redo, "redo");
@@ -3010,6 +3061,7 @@ void MainWindow::buildEditMenu()
     add(tr("Select &all"), QKeySequence::SelectAll, "selectAll");
     edit->addSeparator();
     QAction *find = edit->addAction(tr("&Find…"), this, [this] { m_findBar->showFind(); });
+    find->setObjectName(QStringLiteral("edit.find"));
     find->setShortcut(QKeySequence::Find);
     QAction *next = edit->addAction(tr("Find &next"), this, [this] {
         if (m_findBar->findEdit()->text().isEmpty())
@@ -3017,6 +3069,7 @@ void MainWindow::buildEditMenu()
         else
             m_findBar->findNext();
     });
+    next->setObjectName(QStringLiteral("edit.findNext"));
     next->setShortcut(QKeySequence::FindNext);
     QAction *previous = edit->addAction(tr("Find pre&vious"), this, [this] {
         if (m_findBar->findEdit()->text().isEmpty())
@@ -3024,11 +3077,14 @@ void MainWindow::buildEditMenu()
         else
             m_findBar->findPrevious();
     });
+    previous->setObjectName(QStringLiteral("edit.findPrevious"));
     previous->setShortcut(QKeySequence::FindPrevious);
     QAction *replace = edit->addAction(tr("R&eplace…"), this, [this] { m_findBar->showReplace(); });
+    replace->setObjectName(QStringLiteral("edit.replace"));
     replace->setShortcut(QKeySequence::Replace);
     edit->addSeparator();
     m_spellAction = edit->addAction(tr("Check &spelling"));
+    m_spellAction->setObjectName(QStringLiteral("edit.spelling"));
     m_spellAction->setCheckable(true);
     connect(m_spellAction, &QAction::toggled, this, &MainWindow::setSpelling);
     connect(m_spellAction, &QAction::triggered, this, [this](bool on) {
@@ -3182,79 +3238,22 @@ void MainWindow::updatePreview(const QString &text)
 
 void MainWindow::showShortcuts()
 {
-    QDialog d(this);
-    d.setWindowTitle(tr("Keyboard shortcuts"));
-    auto *layout = new QVBoxLayout(&d);
-    auto *filter = new QLineEdit;
-    filter->setPlaceholderText(tr("Filter, e.g. version or F9"));
-    filter->setClearButtonEnabled(true);
-    auto *tree = new QTreeWidget;
-    tree->setColumnCount(2);
-    tree->setHeaderLabels({tr("Command"), tr("Shortcut")});
-    tree->setRootIsDecorated(false);
-    tree->setAlternatingRowColors(true);
-    std::function<void(QMenu *, QTreeWidgetItem *)> walk = [&](QMenu *menu, QTreeWidgetItem *group) {
-        for (QAction *a : menu->actions()) {
-            if (a->isSeparator())
-                continue;
-            if (a->menu()) {
-                walk(a->menu(), group);
-                continue;
-            }
-            QStringList keys;
-            for (const QKeySequence &k : a->shortcuts())
-                keys << k.toString(QKeySequence::NativeText);
-            if (keys.isEmpty())
-                continue;
-            auto *item = new QTreeWidgetItem(group, {a->text().remove(u'&').remove(QChar(0x2026)),
-                                                     keys.join(QStringLiteral(", "))});
-            Q_UNUSED(item)
-        }
-    };
-    for (QAction *top : menuBar()->actions()) {
-        if (!top->menu())
-            continue;
-        auto *group = new QTreeWidgetItem(tree, {top->text().remove(u'&')});
-        QFont f = group->font(0);
-        f.setBold(true);
-        group->setFont(0, f);
-        group->setFirstColumnSpanned(true);
-        walk(top->menu(), group);
-        if (group->childCount() == 0)
-            delete group;
-    }
-    // Keys that live in the text itself.
-    auto *text = new QTreeWidgetItem(tree, {tr("In the text")});
-    QFont bold = text->font(0);
-    bold.setBold(true);
-    text->setFont(0, bold);
-    text->setFirstColumnSpanned(true);
-    new QTreeWidgetItem(text, {tr("Open a citation's source, a note or a conclusion"), tr("Ctrl+click")});
-    new QTreeWidgetItem(text, {tr("Find bar: next / previous match"), tr("Enter / Shift+Enter")});
-    new QTreeWidgetItem(text, {tr("Close the find bar"), tr("Esc")});
-    tree->expandAll();
-    tree->resizeColumnToContents(0);
-    connect(filter, &QLineEdit::textChanged, tree, [tree](const QString &t) {
-        for (int g = 0; g < tree->topLevelItemCount(); ++g) {
-            QTreeWidgetItem *group = tree->topLevelItem(g);
-            int shown = 0;
-            for (int i = 0; i < group->childCount(); ++i) {
-                QTreeWidgetItem *it = group->child(i);
-                const bool match = t.isEmpty() || it->text(0).contains(t, Qt::CaseInsensitive)
-                    || it->text(1).contains(t, Qt::CaseInsensitive);
-                it->setHidden(!match);
-                shown += match;
-            }
-            group->setHidden(shown == 0);
-        }
-    });
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
-    connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
-    layout->addWidget(filter);
-    layout->addWidget(tree, 1);
-    layout->addWidget(buttons);
-    d.resize(620, 640);
+    ShortcutsDialog d(m_shortcuts, m_viAction->isChecked(), this);
     d.exec();
+}
+
+void MainWindow::showKeysInTexts()
+{
+    // What to do in an empty text, shown until the first letter.
+    m_editor->setPlaceholderText(Shortcuts::inText(
+        tr("Write here. A line starting with # is a heading.\n\n"
+           "[@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.\n"
+           "Ctrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.\n\n"
+           "Help → First steps tells more.")));
+    m_codesPanel->showKeys();
+    m_claimsPanel->showKeys();
+    const auto keys = [this](const char *id) { return Shortcuts::shown(m_shortcuts->command(QLatin1String(id))->action->shortcuts()); };
+    m_player->showKeys(keys("interview.play"), keys("interview.back"), keys("interview.forward"));
 }
 
 void MainWindow::showFirstSteps()
@@ -3264,7 +3263,7 @@ void MainWindow::showFirstSteps()
     auto *layout = new QVBoxLayout(&d);
     auto *text = new QTextBrowser;
     text->setOpenExternalLinks(false);
-    text->setHtml(tr(
+    text->setHtml(Shortcuts::inText(tr(
         "<h3>First steps</h3><ol>"
         "<li><b>A project is a folder.</b> Your texts are in text/, sources in sources/; everything is plain files "
         "you can copy and back up.</li>"
@@ -3283,7 +3282,7 @@ void MainWindow::showFirstSteps()
         "description.</li>"
         "<li><b>Export:</b> File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography "
         "is added.</li></ol>"
-        "<p>All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).</p>"));
+        "<p>All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).</p>")));
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close);
     connect(buttons, &QDialogButtonBox::rejected, &d, &QDialog::reject);
     layout->addWidget(text, 1);

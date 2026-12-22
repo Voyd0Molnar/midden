@@ -272,12 +272,15 @@ The row of tiles above the panels follows the work: *Sources › Coding › Conc
 Writing › Export*. A tile arranges the side panels for that stage (the source next to the codes,
 the conclusions next to the sources, the preview next to the text), and *Export* opens the export
 commands. The tile of the stage the panels show is marked; *View → Stages of the work* (Ctrl+Shift+T)
-hides the row, *View → Menu bar* (Ctrl+Shift+M) the menu bar; both shortcuts work with the menu bar
+hides the row, *View → Menu bar* (Ctrl+Shift+M) the menu bar; all shortcuts work with the menu bar
 hidden, and a right click on the tiles has both switches.
 
 *Help → How MIDDEN works* shows the start screen again, with the way of one quotation from its
 source to the finished text; *Help → First steps* is a short guide and *Help → Keyboard shortcuts* (Ctrl+/) lists every
-command with its keys. *Edit* has find and replace in the open text (Ctrl+F; replace is Ctrl+H or Ctrl+R, as the desktop has it; Enter
+command with its keys and changes them: choose a command, click the field and press the new keys.
+Keys another command has are taken over only when you say so, and *Usual keys* or *Restore all…*
+bring the old ones back. Letters, copy, paste, undo and the keys that move in the text stay as
+they are. *Edit* has find and replace in the open text (Ctrl+F; replace is Ctrl+H or Ctrl+R, as the desktop has it; Enter
 and Shift+Enter move between matches, Esc closes the bar); *Search* looks through the whole
 project. *File → Recent projects* and the start screen open the projects used lately, and the
 last one opens by itself at start. Files in `private/` (pseudonyms) are marked as private and

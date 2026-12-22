@@ -28,6 +28,9 @@ public:
     QMediaPlayer *player() const { return m_player; }
     // True when sound actually goes to the speakers (not in tests or screenshots).
     bool isAudible() const { return m_audio; }
+    // The keys of the commands, for the tooltips.
+    void showKeys(const QString &play, const QString &back, const QString &forward);
+    QToolButton *backButton() const { return m_back; }
 
 public slots:
     void playFrom(qint64 ms);

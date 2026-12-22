@@ -36,11 +36,9 @@ PlayerBar::PlayerBar(QWidget *parent)
         m_player->setAudioOutput(m_audio);
     }
     m_play->setText(QStringLiteral("▶"));
-    m_play->setToolTip(tr("Play / pause (Ctrl+Space)"));
     m_back->setText(QStringLiteral("−5 s"));
-    m_back->setToolTip(tr("Back 5 seconds (Ctrl+Alt+Left)"));
     m_forward->setText(QStringLiteral("+5 s"));
-    m_forward->setToolTip(tr("Forward 5 seconds (Ctrl+Alt+Right)"));
+    showKeys({}, {}, {});
     m_follow->setText(tr("Follow"));
     m_follow->setCheckable(true);
     m_follow->setChecked(QSettings().value(QStringLiteral("player/follow"), true).toBool());
@@ -163,6 +161,16 @@ void PlayerBar::seek(qint64 ms)
     }
     const qint64 d = m_player->duration();
     m_player->setPosition(d > 0 ? qBound<qint64>(0, ms, d) : qMax<qint64>(0, ms));
+}
+
+void PlayerBar::showKeys(const QString &play, const QString &back, const QString &forward)
+{
+    const auto with = [](const QString &what, const QString &keys) {
+        return keys.isEmpty() ? what : QStringLiteral("%1 (%2)").arg(what, keys);
+    };
+    m_play->setToolTip(with(tr("Play / pause"), play));
+    m_back->setToolTip(with(tr("Back 5 seconds"), back));
+    m_forward->setToolTip(with(tr("Forward 5 seconds"), forward));
 }
 
 void PlayerBar::togglePlay()

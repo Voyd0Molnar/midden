@@ -27,6 +27,7 @@ public:
     // Rebuilds from the data; `usage` says which texts reference which claims.
     void refresh(const Claims::Usage &usage);
     void refresh() { refresh(m_usage); }
+    void showKeys(); // the hints, with the present keys
     void select(const QString &id);
     QString selected() const { return m_selected; }
     // The claims the paragraph at the cursor uses, lit on the map.
@@ -71,6 +72,7 @@ private:
     QStackedWidget *m_detailsStack;
     QLabel *m_none;
     QLabel *m_reference;
+    QPushButton *m_insert;
     QPlainTextEdit *m_text;
     QLabel *m_usageLabel;
     QListWidget *m_evidence;

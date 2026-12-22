@@ -75,6 +75,7 @@ add_library(midden_core STATIC
     src/check/WorkCheck.cpp src/check/WorkCheck.h src/check/CheckWindow.cpp src/check/CheckWindow.h
     src/editor/CompletionList.cpp src/editor/CompletionList.h
     src/app/WelcomePage.cpp src/app/WelcomePage.h
+    src/app/Shortcuts.cpp src/app/Shortcuts.h
     src/editor/Editor.cpp src/editor/Editor.h
     src/editor/FindBar.cpp src/editor/FindBar.h
     src/project/ProjectData.cpp src/project/ProjectData.h
@@ -167,7 +168,7 @@ endif ()
 if (MIDDEN_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()
-    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history test_review test_spell test_worktools)
+    foreach (t test_markdown test_vimode test_latexdoc test_export test_mainwindow test_sources test_map test_interviews test_claims test_search test_history test_review test_spell test_worktools test_shortcuts)
         add_executable(${t} tests/${t}.cpp)
         target_link_libraries(${t} PRIVATE midden_core Qt6::Test)
         target_compile_definitions(${t} PRIVATE MIDDEN_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")

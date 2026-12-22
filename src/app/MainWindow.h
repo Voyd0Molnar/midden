@@ -49,6 +49,7 @@ class QMenu;
 class History;
 class FindBar;
 class SpellChecker;
+class Shortcuts;
 class WelcomePage;
 class CheckWindow;
 class QVBoxLayout;
@@ -77,6 +78,7 @@ public:
     FindBar *findBar() const { return m_findBar; }
     // Lists every menu command with its shortcut (Help).
     void showShortcuts();
+    Shortcuts *shortcuts() const { return m_shortcuts; }
     void showFirstSteps();
     // Copies the example project into Documents/MIDDEN (once) and opens it. Returns false
     // when it is not installed or could not be copied (with a message to the user).
@@ -215,6 +217,7 @@ private:
     void locateRemarks();
     void buildLanguageMenu(QMenu *menu);
     void restoreSettings();
+    void showKeysInTexts();
     void newProject();
     void chooseProject();
     void newFile();
@@ -308,6 +311,7 @@ private:
     CheckWindow *m_checkWindow = nullptr;
     int m_checkRun = 0;
     SpellChecker *m_spell = nullptr;
+    Shortcuts *m_shortcuts = nullptr;
     QAction *m_spellAction = nullptr;
     QSet<QString> m_spellExplained;
     FindBar *m_findBar = nullptr;

@@ -17,6 +17,7 @@ public:
     explicit CodesPanel(QWidget *parent = nullptr);
     void setProject(ProjectData *data);
     void refresh();
+    void showKeys(); // the hint, with the present keys
     QTreeWidget *tree() const { return m_tree; }
 
 signals:

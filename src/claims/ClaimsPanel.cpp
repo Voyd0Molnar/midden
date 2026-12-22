@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ClaimsPanel.h"
 
+#include "app/Shortcuts.h"
 #include "claims/ClaimMapView.h"
 #include "coding/Picker.h"
 #include "interviews/Transcript.h"
@@ -102,7 +103,7 @@ ClaimsPanel::ClaimsPanel(QWidget *parent)
     m_reference = new QLabel;
     m_reference->setTextInteractionFlags(Qt::TextSelectableByMouse);
     auto *insert = new QPushButton(tr("Insert into the text"));
-    insert->setToolTip(tr("Insert a reference to this conclusion at the cursor (Ctrl+Shift+L inserts any)"));
+    m_insert = insert;
     connect(insert, &QPushButton::clicked, this, [this] {
         if (!m_selected.isEmpty())
             emit insertReferenceRequested(m_selected);
@@ -260,6 +261,13 @@ QString ClaimsPanel::describe(const ProjectData *data, const QString &fragmentId
     return QStringLiteral("%1 — “%2”").arg(where, quote);
 }
 
+void ClaimsPanel::showKeys()
+{
+    m_insert->setToolTip(Shortcuts::inText(tr("Insert a reference to this conclusion at the cursor (Ctrl+Shift+L inserts any)")));
+    if (m_data)
+        refresh();
+}
+
 void ClaimsPanel::refresh(const Claims::Usage &usage)
 {
     m_usage = usage;
@@ -354,7 +362,7 @@ void ClaimsPanel::showDetails()
         item->setToolTip(m_data->fragment(f).quote.left(600));
     }
     if (m_evidence->count() == 0) {
-        auto *item = new QListWidgetItem(tr("No fragments yet: select words in a source and press Ctrl+L."), m_evidence);
+        auto *item = new QListWidgetItem(Shortcuts::inText(tr("No fragments yet: select words in a source and press Ctrl+L.")), m_evidence);
         item->setFlags(Qt::NoItemFlags);
     }
     m_relations->clear();
