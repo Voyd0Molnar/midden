@@ -75,7 +75,7 @@ Windows 10 バージョン 1809 以降、64 ビット。一部の機能には任
 
 ## 著作権および商標情報
 
-© 2026 Black Scrunchie Soft。MIDDEN はオープンソースです（MPL 2.0）。
+© 2026 Leon Willem Molnár。MIDDEN はオープンソースです（MPL 2.0）。
 
 ## 追加のライセンス条項
 

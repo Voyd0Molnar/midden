@@ -27,7 +27,7 @@ param(
     # The identity Partner Center gave the reserved name MIDDEN (Product identity page).
     [string]$Name = 'BlackScrunchieSoft.MIDDEN',
     [string]$Publisher = 'CN=2649FE9B-5C30-4F98-8735-C0ACF4E81411',
-    [string]$PublisherDisplay = 'Black Scrunchie Soft',
+    [string]$PublisherDisplay = ('Leon Willem Moln' + [char]0xE1 + 'r'), # this file is ASCII: Windows PowerShell would misread the letter
     [string]$DisplayName = 'MIDDEN',
     [string]$Version = '',
     [switch]$TestSign

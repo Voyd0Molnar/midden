@@ -75,7 +75,7 @@ Windows 10 version 1809 eller nyere, 64-bit. Valgfrie programmer til nogle funkt
 
 ## Ophavsret og varemærker
 
-© 2026 Black Scrunchie Soft. MIDDEN er open source (MPL 2.0).
+© 2026 Leon Willem Molnár. MIDDEN er open source (MPL 2.0).
 
 ## Yderligere licensvilkår
 

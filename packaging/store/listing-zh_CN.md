@@ -75,7 +75,7 @@ Windows 10 1809 或更高版本，64 位。部分功能需要可选程序：Libr
 
 ## 版权和商标信息
 
-© 2026 Black Scrunchie Soft。MIDDEN 是开源软件（MPL 2.0）。
+© 2026 Leon Willem Molnár。MIDDEN 是开源软件（MPL 2.0）。
 
 ## 附加许可条款
 

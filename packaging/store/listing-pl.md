@@ -75,7 +75,7 @@ Windows 10 w wersji 1809 lub nowszej, 64-bitowy. Programy opcjonalne do niektór
 
 ## Prawa autorskie i znaki towarowe
 
-© 2026 Black Scrunchie Soft. MIDDEN ma otwarty kod (MPL 2.0).
+© 2026 Leon Willem Molnár. MIDDEN ma otwarty kod (MPL 2.0).
 
 ## Dodatkowe postanowienia licencyjne
 

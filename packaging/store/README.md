@@ -5,7 +5,7 @@ the same licence, the MPL 2.0. It is the only Windows build that is published.
 
 - Identity (Partner Center, Product identity): `BlackScrunchieSoft.MIDDEN`,
   publisher `CN=2649FE9B-5C30-4F98-8735-C0ACF4E81411`, display name
-  "Black Scrunchie Soft". These are the defaults of
+  "Leon Willem Molnár". These are the defaults of
   `tools\windows\msix-windows.ps1`.
 - Price: 4.99 USD base, the Store's own conversion for other markets; no
   trial, no add-ons.
