@@ -10,7 +10,7 @@ MIDDEN
 
 ## 説明
 
-MIDDEN は、人文・社会科学の学位論文、論文、書籍のための執筆環境です。長い研究に必要なものを一つのウィンドウにまとめます。書いている章、引用する資料、文字起こしするインタビュー、コードを付ける箇所、そしてそこから導く結論です。
+MIDDEN は、人文・社会科学の学位論文、論文、書籍のための執筆環境です。長い研究に必要なものを一つのウィンドウにまとめます。書いている章、引用する資料、文字起こしするインタビュー、コードを付ける箇所、そしてそこから導く結論です。インタビューの文字起こしには、独立した無料プログラム whisper.cpp が必要で、MIDDEN がダウンロードを提案します。
 
 プレーンな Markdown で書き、すぐ横でプレビューを確認できます。資料を [@key, p. 45] の形で引用すると、MIDDEN は印刷ページを覚えています。Ctrl を押しながら引用をクリックすると、そのページで PDF が開きます。資料やインタビューの語句を選んで Ctrl+K を押せばコードを付けられ、Ctrl+L を押せば結論の根拠になります。マップは、メモ・資料・結論のつながりを示し、根拠のない結論や互いに矛盾する結論を指摘します。
 
@@ -28,7 +28,7 @@ MIDDEN は、人文・社会科学の学位論文、論文、書籍のための�
 
 インターフェースは日本語、英語、ポーランド語、ロシア語、デンマーク語、中国語（簡体字）に対応しています。
 
-MIDDEN はオープンソースです。ストア版は GitHub のソースコードから作った GPL 3.0 版で、ここで購入すると開発を支援でき、署名済みの自動更新を受け取れます。
+MIDDEN は Mozilla Public License 2.0 のオープンソースで、ソースコードは GitHub にあります。ここで購入すると開発を支援でき、署名済みの自動更新を受け取れます。
 
 ## このバージョンの新機能
 
@@ -75,4 +75,16 @@ Windows 10 バージョン 1809 以降、64 ビット。一部の機能には任
 
 ## 著作権および商標情報
 
-© 2026 Black Scrunchie Soft。MIDDEN はオープンソースです（MPL 2.0、ストア版は GPL 3.0）。
+© 2026 Black Scrunchie Soft。MIDDEN はオープンソースです（MPL 2.0）。
+
+## 追加のライセンス条項
+
+MIDDEN is licensed to you under the Mozilla Public License 2.0, not under the Standard Application License Terms:
+https://github.com/Voyd0Molnar/midden/blob/main/LICENSE
+
+The source code of every version is at https://github.com/Voyd0Molnar/midden/tags (the version is shown in Help > About MIDDEN).
+
+MIDDEN uses Qt under the GNU Lesser General Public License 3.0, and contains other programs and libraries under their own licences. Those licences apply to these parts, and nothing in these terms limits the rights they give you: you may modify the libraries, run MIDDEN with your modified versions, and reverse engineer MIDDEN to debug such modifications. The list of the parts, their licences, their sources and how to replace Qt:
+https://github.com/Voyd0Molnar/midden/blob/main/packaging/windows/THIRD-PARTY-NOTICES.txt
+
+MIDDEN is provided "as is", without warranty of any kind, to the extent the law permits.

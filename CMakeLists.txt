@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 cmake_minimum_required(VERSION 3.21)
-project(midden VERSION 0.3.0 LANGUAGES C CXX)
+project(midden VERSION 0.3.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -76,6 +76,7 @@ add_library(midden_core STATIC
     src/editor/CompletionList.cpp src/editor/CompletionList.h
     src/app/WelcomePage.cpp src/app/WelcomePage.h
     src/app/Shortcuts.cpp src/app/Shortcuts.h
+    src/app/LicencesDialog.cpp src/app/LicencesDialog.h
     src/editor/Editor.cpp src/editor/Editor.h
     src/editor/FindBar.cpp src/editor/FindBar.h
     src/project/ProjectData.cpp src/project/ProjectData.h
@@ -194,6 +195,10 @@ set(MIDDEN_EXAMPLES examples/Mill-example examples/Kant-przyklad examples/Solovy
 if (APPLE)
     install(TARGETS midden BUNDLE DESTINATION .)
     install(DIRECTORY ${MICROTEX_DIR}/res/ DESTINATION MIDDEN.app/Contents/Resources/microtex-res)
+    # Licences of everything in the bundle; complete-bundle.sh adds those of Homebrew's libraries.
+    install(FILES LICENSE packaging/macos/THIRD-PARTY-NOTICES.txt DESTINATION MIDDEN.app/Contents/Resources)
+    install(DIRECTORY packaging/windows/licenses/ DESTINATION MIDDEN.app/Contents/Resources/licenses)
+    install(FILES ${MICROTEX_DIR}/LICENSE DESTINATION MIDDEN.app/Contents/Resources/licenses/microtex)
     install(DIRECTORY ${MIDDEN_EXAMPLES} DESTINATION MIDDEN.app/Contents/Resources/examples PATTERN ".midden" EXCLUDE PATTERN "private" EXCLUDE PATTERN "export" EXCLUDE)
 elseif (WIN32)
     # bin/ beside Qt's DLLs (where Qt's deploy script puts them, with plugins/ next to bin/).

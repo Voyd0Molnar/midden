@@ -10,7 +10,7 @@ From sources and interviews to a finished thesis, with every quotation traceable
 
 ## Description
 
-MIDDEN is a writing environment for theses, articles and books in the humanities and social sciences. It keeps everything a long piece of research needs in one window: the chapters you write, the sources you quote, the interviews you transcribe, the passages you code, and the conclusions you draw from them.
+MIDDEN is a writing environment for theses, articles and books in the humanities and social sciences. It keeps everything a long piece of research needs in one window: the chapters you write, the sources you quote, the interviews you transcribe, the passages you code, and the conclusions you draw from them. Transcribing interviews needs whisper.cpp, a separate free program that MIDDEN offers to download.
 
 Write in plain Markdown, with a live preview beside the text. Quote a source as [@key, p. 45] and MIDDEN remembers the printed page: Ctrl+click the quotation and the PDF opens at that page. Select words in a source or an interview, press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion. The map shows how your notes, sources and conclusions connect, and points out a conclusion with no evidence behind it or two that contradict each other.
 
@@ -28,7 +28,7 @@ Drop a recording of an interview on the window and it is transcribed, on your co
 
 The interface is in English, Polish, Russian, Danish, Chinese (Simplified) and Japanese.
 
-MIDDEN is open source. The Store edition is the GPL 3.0 build of the source on GitHub; buying it here supports its development and gives you signed, automatic updates.
+MIDDEN is open source, under the Mozilla Public License 2.0, and its source is on GitHub. Buying it here supports its development and gives you signed, automatic updates.
 
 ## What's new in this version
 
@@ -75,4 +75,16 @@ Windows 10 version 1809 or later, 64-bit. Optional programs for some features: L
 
 ## Copyright and trademark info
 
-© 2026 Black Scrunchie Soft. MIDDEN is open source (MPL 2.0; Store edition GPL 3.0).
+© 2026 Black Scrunchie Soft. MIDDEN is open source (MPL 2.0).
+
+## Additional license terms
+
+MIDDEN is licensed to you under the Mozilla Public License 2.0, not under the Standard Application License Terms:
+https://github.com/Voyd0Molnar/midden/blob/main/LICENSE
+
+The source code of every version is at https://github.com/Voyd0Molnar/midden/tags (the version is shown in Help > About MIDDEN).
+
+MIDDEN uses Qt under the GNU Lesser General Public License 3.0, and contains other programs and libraries under their own licences. Those licences apply to these parts, and nothing in these terms limits the rights they give you: you may modify the libraries, run MIDDEN with your modified versions, and reverse engineer MIDDEN to debug such modifications. The list of the parts, their licences, their sources and how to replace Qt:
+https://github.com/Voyd0Molnar/midden/blob/main/packaging/windows/THIRD-PARTY-NOTICES.txt
+
+MIDDEN is provided "as is", without warranty of any kind, to the extent the law permits.

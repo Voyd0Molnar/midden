@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+#include "app/LicencesDialog.h"
 #include "app/MainWindow.h"
 #include "app/StagesBar.h"
 #include "coding/CodesPanel.h"
@@ -32,6 +33,8 @@
 
 #include "ZipTool.h"
 #include <QLineEdit>
+#include <QListWidget>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QMenu>
 #include <QMenuBar>
@@ -52,6 +55,33 @@ private slots:
         qputenv("XDG_CONFIG_HOME", QFile::encodeName(m_home.filePath(QStringLiteral("config"))));
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("midden-test"));
+    }
+
+    // The licences shipped with a package can be read in the program: what is in it first.
+    void licencesAreListed()
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("licenses/qt")));
+        const auto write = [&dir](const char *name, const QByteArray &text) {
+            QFile f(dir.filePath(QLatin1String(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
+        };
+        QVERIFY(write("LICENSE", "Mozilla"));
+        QVERIFY(write("THIRD-PARTY-NOTICES.txt", "Qt – LGPL"));
+        QVERIFY(write("licenses/qt/LGPL.txt", "GNU LESSER"));
+        QVERIFY(write("licenses/COPYING.rtf", "{\\rtf}"));
+        LicencesDialog dialog(dir.path());
+        auto *list = dialog.findChild<QListWidget *>();
+        auto *text = dialog.findChild<QPlainTextEdit *>();
+        QVERIFY(list && text);
+        QCOMPARE(list->count(), 3);
+        QCOMPARE(list->item(0)->text(), QStringLiteral("THIRD-PARTY-NOTICES.txt"));
+        QCOMPARE(list->item(1)->text(), QStringLiteral("LICENSE"));
+        QCOMPARE(list->item(2)->text(), QStringLiteral("qt/LGPL.txt"));
+        QCOMPARE(text->toPlainText(), QStringLiteral("Qt – LGPL"));
+        list->setCurrentRow(2);
+        QCOMPARE(text->toPlainText(), QStringLiteral("GNU LESSER"));
+        QVERIFY(text->isReadOnly());
     }
 
     // What is not the writer's change stays as it was: no-break spaces are kept, and a file

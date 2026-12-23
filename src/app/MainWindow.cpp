@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "MainWindow.h"
 
+#include "LicencesDialog.h"
 #include "StagesBar.h"
 #include "Themes.h"
 #include "Tools.h"
@@ -1582,14 +1583,27 @@ void MainWindow::showAbout()
 #if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
     tools += QStringLiteral("<br/>") + tr("Spelling: %1").arg(QStringLiteral("Hunspell (MPL 1.1 / GPL 2 / LGPL 2.1)"));
 #endif
-    QMessageBox::about(
-        this, tr("About MIDDEN"),
+    const QString version = QApplication::applicationVersion();
+    // The tag of this very version: the source a licence asks for.
+    const QString source = QStringLiteral("https://github.com/Voyd0Molnar/midden/tree/v%1").arg(version);
+    QMessageBox box(this);
+    box.setWindowTitle(tr("About MIDDEN"));
+    box.setIconPixmap(windowIcon().pixmap(64));
+    box.setText(
         tr("<h3>MIDDEN %1</h3>"
            "<p>Margins, Interviews, Drafts, Data, Evidence, Notes.<br/>A writing environment for the humanities.</p>"
            "<p>Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.<br/>"
            "Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).</p>"
            "<p>%2</p>")
-            .arg(QApplication::applicationVersion(), tools));
+            .arg(version, tools)
+        + QStringLiteral("<p>") + tr("Source code of this version: %1").arg(QStringLiteral("<a href=\"%1\">%1</a>").arg(source))
+        + QStringLiteral("</p>"));
+    box.setStandardButtons(QMessageBox::Ok);
+    const QString licences = Tools::licencesFolder();
+    QPushButton *more = licences.isEmpty() ? nullptr : box.addButton(tr("Licences…"), QMessageBox::ActionRole);
+    box.exec();
+    if (more && box.clickedButton() == more)
+        LicencesDialog(licences, this).exec();
 }
 
 // --- sources and citations ---------------------------------------------------

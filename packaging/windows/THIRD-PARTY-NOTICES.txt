@@ -6,9 +6,13 @@ contains the programs and libraries below, each under its own licence. Licence
 texts are in licenses\; the exact versions of the vcpkg libraries are listed in
 licenses\vcpkg-versions.txt.
 
+MIDDEN's own source: https://github.com/Voyd0Molnar/midden/tags - the tag with the
+version shown in Help > About MIDDEN (v0.3.1 for 0.3.1).
+
 Qt 6.8.3 (Core, Gui, Widgets, Pdf, PdfWidgets, Sql, Multimedia, Network, Svg, plugins)
-  Licence: GNU LGPL 3.0 (licenses\LGPL-3.0-only.txt), used as unmodified DLLs that can
-  be replaced.  Source: https://download.qt.io/archive/qt/6.8/6.8.3/single/
+  Licence: GNU LGPL 3.0 (licenses\LGPL-3.0-only.txt, with the GNU GPL 3.0 it refers to in
+  licenses\GPL-3.0-only.txt), used as unmodified DLLs; see "Using your own Qt" below.
+  Source: https://download.qt.io/archive/qt/6.8/6.8.3/single/
 
 FFmpeg 7.1 (avcodec, avformat, avutil, swresample, swscale; part of Qt Multimedia)
   Licence: GNU LGPL 2.1 or later (licenses\LGPL-2.1-or-later.txt).
@@ -38,5 +42,24 @@ Microsoft Visual C++ runtime (vcruntime140*.dll, msvcp140*.dll, concrt140.dll,
 vcomp140.dll)
   Distributed under the Visual Studio redistributable licence.
 
+Beside Qt: d3dcompiler_47.dll, dxcompiler.dll and dxil.dll (Microsoft's Direct3D shader
+compilers, redistributable) and opengl32sw.dll (Mesa, MIT, https://mesa3d.org).
+
+Using your own Qt, or another changed library
+---------------------------------------------
+You may change the LGPL libraries above, run MIDDEN with the changed versions, and
+reverse engineer MIDDEN to debug such changes. Windows protects the folder of a program
+installed from the Microsoft Store, so its DLLs cannot be exchanged there. Instead:
+
+1. Get MIDDEN's source (above) and build it with your Qt: set MIDDEN_QT to its folder and
+   run tools\windows\build-windows.cmd. What it needs is written at its top and in
+   tools\windows\deps-windows.ps1.
+2. The result is an ordinary folder, %LOCALAPPDATA%\midden-ci-dist. Run bin\midden.exe
+   from it: it needs no Store and no signature, and its DLLs can be exchanged at any
+   time for others with the same interface.
+3. To install it as a package, tools\windows\msix-windows.ps1 -TestSign makes an MSIX
+   signed with a certificate of your own; give it your own -Name and -Publisher.
+
 Anyone who received this program may ask for the source of the GPL and LGPL parts
-above for three years from the release; the links above are where it is published.
+above for three years from the release: https://github.com/Voyd0Molnar/midden/issues.
+The links above are where it is published.

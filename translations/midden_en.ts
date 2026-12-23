@@ -915,6 +915,19 @@ Shift+drag from one conclusion to another to relate them.</translation>
     </message>
 </context>
 <context>
+    <name>LicencesDialog</name>
+    <message>
+        <location filename="../src/app/LicencesDialog.cpp" line="18"/>
+        <source>Licences</source>
+        <translation>Licences</translation>
+    </message>
+    <message>
+        <location filename="../src/app/LicencesDialog.cpp" line="20"/>
+        <source>This copy of MIDDEN contains Qt, used under the GNU Lesser General Public License 3.0, and other programs and libraries, each under its own licence.</source>
+        <translation>This copy of MIDDEN contains Qt, used under the GNU Lesser General Public License 3.0, and other programs and libraries, each under its own licence.</translation>
+    </message>
+</context>
+<context>
     <name>LocalModels</name>
     <message>
         <location filename="../src/ai/LocalModels.cpp" line="37"/>
@@ -1025,87 +1038,87 @@ Shift+drag from one conclusion to another to relate them.</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1125"/>
+        <location filename="../src/app/MainWindow.cpp" line="1126"/>
         <source>%1 is not UTF-8 text, so editing it here would damage it. Convert it to UTF-8 first.</source>
         <translation>%1 is not UTF-8 text, so editing it here would damage it. Convert it to UTF-8 first.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="849"/>
+        <location filename="../src/app/MainWindow.cpp" line="850"/>
         <source>Open the &amp;example project</source>
         <translation>Open the &amp;example project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1205"/>
+        <location filename="../src/app/MainWindow.cpp" line="1206"/>
         <source>Example project</source>
         <translation>Example project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="215"/>
+        <location filename="../src/app/MainWindow.cpp" line="216"/>
         <source>Files</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="216"/>
-        <location filename="../src/app/MainWindow.cpp" line="417"/>
+        <location filename="../src/app/MainWindow.cpp" line="217"/>
+        <location filename="../src/app/MainWindow.cpp" line="418"/>
         <source>Sources</source>
         <translation>Sources</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="230"/>
+        <location filename="../src/app/MainWindow.cpp" line="231"/>
         <source>Map</source>
         <translation>Map</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="219"/>
+        <location filename="../src/app/MainWindow.cpp" line="220"/>
         <source>Search</source>
         <translation>Search</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="222"/>
+        <location filename="../src/app/MainWindow.cpp" line="223"/>
         <source>Codes</source>
         <translation>Codes</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="225"/>
+        <location filename="../src/app/MainWindow.cpp" line="226"/>
         <source>Preview</source>
         <translation>Preview</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="226"/>
+        <location filename="../src/app/MainWindow.cpp" line="227"/>
         <source>Source</source>
         <translation>Source</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="228"/>
+        <location filename="../src/app/MainWindow.cpp" line="229"/>
         <source>Conclusions</source>
         <translation>Conclusions</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="233"/>
-        <location filename="../src/app/MainWindow.cpp" line="247"/>
-        <location filename="../src/app/MainWindow.cpp" line="2769"/>
-        <location filename="../src/app/MainWindow.cpp" line="2773"/>
-        <location filename="../src/app/MainWindow.cpp" line="2779"/>
+        <location filename="../src/app/MainWindow.cpp" line="234"/>
+        <location filename="../src/app/MainWindow.cpp" line="248"/>
+        <location filename="../src/app/MainWindow.cpp" line="2783"/>
+        <location filename="../src/app/MainWindow.cpp" line="2787"/>
+        <location filename="../src/app/MainWindow.cpp" line="2793"/>
         <source>Remarks</source>
         <translation>Remarks</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="247"/>
+        <location filename="../src/app/MainWindow.cpp" line="248"/>
         <source>Remove all remarks read from %1?</source>
         <translation>Remove all remarks read from %1?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="380"/>
+        <location filename="../src/app/MainWindow.cpp" line="381"/>
         <source>Saved %1</source>
         <translation>Saved %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="551"/>
+        <location filename="../src/app/MainWindow.cpp" line="552"/>
         <source>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;No such conclusion yet. Ctrl+click creates it.&lt;/i&gt;</source>
         <translation>&lt;b&gt;◆ %1&lt;/b&gt;&lt;br/&gt;&lt;i&gt;No such conclusion yet. Ctrl+click creates it.&lt;/i&gt;</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="558"/>
+        <location filename="../src/app/MainWindow.cpp" line="559"/>
         <source>%n fragment(s). Ctrl+click shows it on the map.</source>
         <translation>
             <numerusform>%n fragment. Ctrl+click shows it on the map.</numerusform>
@@ -1113,160 +1126,160 @@ Shift+drag from one conclusion to another to relate them.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="597"/>
+        <location filename="../src/app/MainWindow.cpp" line="598"/>
         <source>&amp;File</source>
         <translation>&amp;File</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="598"/>
+        <location filename="../src/app/MainWindow.cpp" line="599"/>
         <source>&amp;New project…</source>
         <translation>&amp;New project…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="600"/>
+        <location filename="../src/app/MainWindow.cpp" line="601"/>
         <source>&amp;Open project…</source>
         <translation>&amp;Open project…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="606"/>
+        <location filename="../src/app/MainWindow.cpp" line="607"/>
         <source>New &amp;text…</source>
         <translation>New &amp;text…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="608"/>
+        <location filename="../src/app/MainWindow.cpp" line="609"/>
         <source>&amp;Save</source>
         <translation>&amp;Save</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="611"/>
+        <location filename="../src/app/MainWindow.cpp" line="612"/>
         <source>Export to DOC&amp;X</source>
         <translation>Export to DOC&amp;X</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="617"/>
+        <location filename="../src/app/MainWindow.cpp" line="618"/>
         <source>Export the whole wor&amp;k to DOCX…</source>
         <translation>Export the whole wor&amp;k to DOCX…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="627"/>
+        <location filename="../src/app/MainWindow.cpp" line="628"/>
         <source>Read &amp;remarks from a reviewed DOCX…</source>
         <translation>Read &amp;remarks from a reviewed DOCX…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="629"/>
+        <location filename="../src/app/MainWindow.cpp" line="630"/>
         <source>Show &amp;exports folder</source>
         <translation>Show &amp;exports folder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="635"/>
+        <location filename="../src/app/MainWindow.cpp" line="636"/>
         <source>&amp;Quit</source>
         <translation>&amp;Quit</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="652"/>
+        <location filename="../src/app/MainWindow.cpp" line="653"/>
         <source>&amp;Project</source>
         <translation>&amp;Project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="655"/>
+        <location filename="../src/app/MainWindow.cpp" line="656"/>
         <source>&amp;Conclusions</source>
         <translation>&amp;Conclusions</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="656"/>
+        <location filename="../src/app/MainWindow.cpp" line="657"/>
         <source>&amp;New conclusion…</source>
         <translation>&amp;New conclusion…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="661"/>
+        <location filename="../src/app/MainWindow.cpp" line="662"/>
         <location filename="../src/app/ContextMenus.cpp" line="49"/>
         <location filename="../src/app/ContextMenus.cpp" line="251"/>
         <source>&amp;Evidence for a conclusion…</source>
         <translation>&amp;Evidence for a conclusion…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="664"/>
+        <location filename="../src/app/MainWindow.cpp" line="665"/>
         <location filename="../src/app/ContextMenus.cpp" line="108"/>
         <source>&amp;Insert conclusion or fragment…</source>
         <translation>&amp;Insert conclusion or fragment…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="668"/>
+        <location filename="../src/app/MainWindow.cpp" line="669"/>
         <source>Export &amp;footnotes with the evidence</source>
         <translation>Export &amp;footnotes with the evidence</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="671"/>
+        <location filename="../src/app/MainWindow.cpp" line="672"/>
         <source>On export, each reference to a conclusion becomes a footnote citing its fragments</source>
         <translation>On export, each reference to a conclusion becomes a footnote citing its fragments</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="678"/>
+        <location filename="../src/app/MainWindow.cpp" line="679"/>
         <source>&amp;Interview</source>
         <translation>&amp;Interview</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="679"/>
+        <location filename="../src/app/MainWindow.cpp" line="680"/>
         <source>&amp;Add interview…</source>
         <translation>&amp;Add interview…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="682"/>
+        <location filename="../src/app/MainWindow.cpp" line="683"/>
         <source>Speech &amp;models…</source>
         <translation>Speech &amp;models…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="688"/>
+        <location filename="../src/app/MainWindow.cpp" line="689"/>
         <source>&amp;Play / pause</source>
         <translation>&amp;Play / pause</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="693"/>
+        <location filename="../src/app/MainWindow.cpp" line="694"/>
         <source>Play from the &amp;cursor</source>
         <translation>Play from the &amp;cursor</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="700"/>
+        <location filename="../src/app/MainWindow.cpp" line="701"/>
         <source>&amp;Back 5 seconds</source>
         <translation>&amp;Back 5 seconds</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="704"/>
+        <location filename="../src/app/MainWindow.cpp" line="705"/>
         <source>&amp;Forward 5 seconds</source>
         <translation>&amp;Forward 5 seconds</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="707"/>
+        <location filename="../src/app/MainWindow.cpp" line="708"/>
         <source>&amp;New line at the playing moment</source>
         <translation>&amp;New line at the playing moment</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="710"/>
+        <location filename="../src/app/MainWindow.cpp" line="711"/>
         <source>&amp;Speaker of this line</source>
         <translation>&amp;Speaker of this line</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="712"/>
+        <location filename="../src/app/MainWindow.cpp" line="713"/>
         <source>Speaker %1</source>
         <translation>Speaker %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="717"/>
+        <location filename="../src/app/MainWindow.cpp" line="718"/>
         <source>Name the &amp;speakers…</source>
         <translation>Name the speake&amp;rs…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="722"/>
+        <location filename="../src/app/MainWindow.cpp" line="723"/>
         <source>Speakers</source>
         <translation>Speakers</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="723"/>
+        <location filename="../src/app/MainWindow.cpp" line="724"/>
         <source>Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):</source>
         <translation>Speaker labels in order, separated by semicolons (Alt+1, Alt+2…):</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="744"/>
+        <location filename="../src/app/MainWindow.cpp" line="745"/>
         <source># Real name = pseudonym, one per line. Every export replaces the names on the left.
 # This folder is listed in .gitignore: keep it out of shared copies.
 # Jan Kowalski = Piotr
@@ -1277,238 +1290,238 @@ Shift+drag from one conclusion to another to relate them.</translation>
 </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="752"/>
+        <location filename="../src/app/MainWindow.cpp" line="753"/>
         <location filename="../src/app/ContextMenus.cpp" line="48"/>
         <location filename="../src/app/ContextMenus.cpp" line="250"/>
         <source>&amp;Code the selection…</source>
         <translation>C&amp;ode the selection…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="761"/>
+        <location filename="../src/app/MainWindow.cpp" line="762"/>
         <source>&amp;Search</source>
         <translation>&amp;Search</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="769"/>
+        <location filename="../src/app/MainWindow.cpp" line="770"/>
         <source>&amp;Language models…</source>
         <translation>&amp;Language models…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="779"/>
+        <location filename="../src/app/MainWindow.cpp" line="780"/>
         <source>&amp;View</source>
         <translation>&amp;View</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="780"/>
+        <location filename="../src/app/MainWindow.cpp" line="781"/>
         <source>&amp;Vi mode</source>
         <translation>&amp;Vi mode</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="785"/>
+        <location filename="../src/app/MainWindow.cpp" line="786"/>
         <source>&amp;Monospaced font</source>
         <translation>&amp;Monospaced font</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="800"/>
+        <location filename="../src/app/MainWindow.cpp" line="801"/>
         <source>Project &amp;files</source>
         <translation>Project &amp;files</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="806"/>
+        <location filename="../src/app/MainWindow.cpp" line="807"/>
         <source>&amp;Preview</source>
         <translation>&amp;Preview</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="812"/>
+        <location filename="../src/app/MainWindow.cpp" line="813"/>
         <source>&amp;Conclusions map</source>
         <translation>&amp;Conclusions map</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="816"/>
+        <location filename="../src/app/MainWindow.cpp" line="817"/>
         <source>&amp;Stages of the work</source>
         <translation>&amp;Stages of the work</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="840"/>
+        <location filename="../src/app/MainWindow.cpp" line="841"/>
         <source>&amp;Theme</source>
         <translation>&amp;Theme</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="841"/>
+        <location filename="../src/app/MainWindow.cpp" line="842"/>
         <source>&amp;Language</source>
         <translation>&amp;Language</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="843"/>
+        <location filename="../src/app/MainWindow.cpp" line="844"/>
         <source>&amp;Help</source>
         <translation>&amp;Help</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="855"/>
+        <location filename="../src/app/MainWindow.cpp" line="856"/>
         <source>&amp;About MIDDEN</source>
         <translation>&amp;About MIDDEN</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="885"/>
-        <location filename="../src/app/MainWindow.cpp" line="921"/>
+        <location filename="../src/app/MainWindow.cpp" line="886"/>
+        <location filename="../src/app/MainWindow.cpp" line="922"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="890"/>
+        <location filename="../src/app/MainWindow.cpp" line="891"/>
         <source>My theme (theme.json)</source>
         <translation>My theme (theme.json)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="894"/>
-        <location filename="../src/app/MainWindow.cpp" line="903"/>
-        <location filename="../src/app/MainWindow.cpp" line="911"/>
+        <location filename="../src/app/MainWindow.cpp" line="895"/>
+        <location filename="../src/app/MainWindow.cpp" line="904"/>
+        <location filename="../src/app/MainWindow.cpp" line="912"/>
         <source>Theme</source>
         <translation>Theme</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="908"/>
+        <location filename="../src/app/MainWindow.cpp" line="909"/>
         <source>Reload theme</source>
         <translation>Reload theme</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="940"/>
+        <location filename="../src/app/MainWindow.cpp" line="941"/>
         <source>Language</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="940"/>
+        <location filename="../src/app/MainWindow.cpp" line="941"/>
         <source>The new language will be used after MIDDEN restarts.</source>
         <translation>The new language will be used after MIDDEN restarts.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="963"/>
+        <location filename="../src/app/MainWindow.cpp" line="964"/>
         <source>Transcription is running</source>
         <translation>Transcription is running</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="964"/>
+        <location filename="../src/app/MainWindow.cpp" line="965"/>
         <source>A recording is still being transcribed. If you close MIDDEN now, it has to start again from the beginning.</source>
         <translation>A recording is still being transcribed. If you close MIDDEN now, it has to start again from the beginning.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="966"/>
+        <location filename="../src/app/MainWindow.cpp" line="967"/>
         <source>Close anyway</source>
         <translation>Close anyway</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="967"/>
+        <location filename="../src/app/MainWindow.cpp" line="968"/>
         <source>Keep transcribing</source>
         <translation>Keep transcribing</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="978"/>
-        <location filename="../src/app/MainWindow.cpp" line="1255"/>
+        <location filename="../src/app/MainWindow.cpp" line="979"/>
+        <location filename="../src/app/MainWindow.cpp" line="1256"/>
         <source>Unsaved text</source>
         <translation>Unsaved text</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="979"/>
-        <location filename="../src/app/MainWindow.cpp" line="1255"/>
+        <location filename="../src/app/MainWindow.cpp" line="980"/>
+        <location filename="../src/app/MainWindow.cpp" line="1256"/>
         <source>The text could not be saved. Close anyway?</source>
         <translation>The text could not be saved. Close anyway?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1028"/>
-        <location filename="../src/app/MainWindow.cpp" line="1030"/>
+        <location filename="../src/app/MainWindow.cpp" line="1029"/>
+        <location filename="../src/app/MainWindow.cpp" line="1031"/>
         <source>Project data</source>
         <translation>Project data</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1028"/>
+        <location filename="../src/app/MainWindow.cpp" line="1029"/>
         <source>project.sql could not be read: %1</source>
         <translation>project.sql could not be read: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1031"/>
+        <location filename="../src/app/MainWindow.cpp" line="1032"/>
         <source>Part of project.sql could not be read, so sources, codes or conclusions may be missing. The file as it was is kept as %1.</source>
         <translation>Part of project.sql could not be read, so sources, codes or conclusions may be missing. The file as it was is kept as %1.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1117"/>
-        <location filename="../src/app/MainWindow.cpp" line="1124"/>
+        <location filename="../src/app/MainWindow.cpp" line="1118"/>
+        <location filename="../src/app/MainWindow.cpp" line="1125"/>
         <source>Cannot open</source>
         <translation>Cannot open</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1117"/>
-        <location filename="../src/app/MainWindow.cpp" line="1474"/>
+        <location filename="../src/app/MainWindow.cpp" line="1118"/>
+        <location filename="../src/app/MainWindow.cpp" line="1475"/>
         <source>Cannot open %1</source>
         <translation>Cannot open %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1185"/>
+        <location filename="../src/app/MainWindow.cpp" line="1186"/>
         <source>Choose or create an empty folder for the project</source>
         <translation>Choose or create an empty folder for the project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1190"/>
+        <location filename="../src/app/MainWindow.cpp" line="1191"/>
         <location filename="../src/app/Transcription.cpp" line="93"/>
         <source>New project</source>
         <translation>New project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1214"/>
+        <location filename="../src/app/MainWindow.cpp" line="1215"/>
         <source>Open a project folder</source>
         <translation>Open a project folder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1219"/>
-        <location filename="../src/app/MainWindow.cpp" line="1225"/>
+        <location filename="../src/app/MainWindow.cpp" line="1220"/>
+        <location filename="../src/app/MainWindow.cpp" line="1226"/>
         <source>Open project</source>
         <translation>Open project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1220"/>
+        <location filename="../src/app/MainWindow.cpp" line="1221"/>
         <source>This folder has no text/ folder yet. Set it up as a MIDDEN project?</source>
         <translation>This folder has no text/ folder yet. Set it up as a MIDDEN project?</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1237"/>
-        <location filename="../src/app/MainWindow.cpp" line="1245"/>
+        <location filename="../src/app/MainWindow.cpp" line="1238"/>
+        <location filename="../src/app/MainWindow.cpp" line="1246"/>
         <source>New text</source>
         <translation>New text</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1238"/>
+        <location filename="../src/app/MainWindow.cpp" line="1239"/>
         <source>File name (.md for markdown, .txt for plain text):</source>
         <translation>File name (.md for markdown, .txt for plain text):</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1301"/>
-        <location filename="../src/app/MainWindow.cpp" line="1310"/>
-        <location filename="../src/app/MainWindow.cpp" line="1315"/>
+        <location filename="../src/app/MainWindow.cpp" line="1302"/>
+        <location filename="../src/app/MainWindow.cpp" line="1311"/>
+        <location filename="../src/app/MainWindow.cpp" line="1316"/>
         <source>Not saved</source>
         <translation>Not saved</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1363"/>
+        <location filename="../src/app/MainWindow.cpp" line="1364"/>
         <source>%1 was removed from disk</source>
         <translation>%1 was removed from disk</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1373"/>
-        <location filename="../src/app/MainWindow.cpp" line="1379"/>
+        <location filename="../src/app/MainWindow.cpp" line="1374"/>
+        <location filename="../src/app/MainWindow.cpp" line="1380"/>
         <source>%1 changed on disk; your version is kept</source>
         <translation>%1 changed on disk; your version is kept</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1391"/>
+        <location filename="../src/app/MainWindow.cpp" line="1392"/>
         <source>Reloaded %1 (changed on disk)</source>
         <translation>Reloaded %1 (changed on disk)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1524"/>
+        <location filename="../src/app/MainWindow.cpp" line="1525"/>
         <source>Exporting…</source>
         <translation>Exporting…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1528"/>
+        <location filename="../src/app/MainWindow.cpp" line="1529"/>
         <source>Exporting with %n pseudonym(s)…</source>
         <translation>
             <numerusform>Exporting with %n pseudonym…</numerusform>
@@ -1516,44 +1529,44 @@ Shift+drag from one conclusion to another to relate them.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1474"/>
-        <location filename="../src/app/MainWindow.cpp" line="1535"/>
-        <location filename="../src/app/MainWindow.cpp" line="1540"/>
+        <location filename="../src/app/MainWindow.cpp" line="1475"/>
+        <location filename="../src/app/MainWindow.cpp" line="1536"/>
+        <location filename="../src/app/MainWindow.cpp" line="1541"/>
         <source>Export</source>
         <translation>Export</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1538"/>
+        <location filename="../src/app/MainWindow.cpp" line="1539"/>
         <source>Exported to %1</source>
         <translation>Exported to %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1551"/>
+        <location filename="../src/app/MainWindow.cpp" line="1552"/>
         <source>NORMAL</source>
         <translation>NORMAL</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1552"/>
+        <location filename="../src/app/MainWindow.cpp" line="1553"/>
         <source>INSERT</source>
         <translation>INSERT</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1553"/>
+        <location filename="../src/app/MainWindow.cpp" line="1554"/>
         <source>VISUAL</source>
         <translation>VISUAL</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1554"/>
+        <location filename="../src/app/MainWindow.cpp" line="1555"/>
         <source>V-LINE</source>
         <translation>V-LINE</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1555"/>
+        <location filename="../src/app/MainWindow.cpp" line="1556"/>
         <source>COMMAND</source>
         <translation>COMMAND</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1563"/>
+        <location filename="../src/app/MainWindow.cpp" line="1564"/>
         <source>%n word(s)</source>
         <translation>
             <numerusform>%n word</numerusform>
@@ -1561,215 +1574,215 @@ Shift+drag from one conclusion to another to relate them.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1564"/>
+        <location filename="../src/app/MainWindow.cpp" line="1565"/>
         <source>Editing</source>
         <translation>Editing</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1564"/>
+        <location filename="../src/app/MainWindow.cpp" line="1565"/>
         <source>Saved</source>
         <translation>Saved</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1579"/>
+        <location filename="../src/app/MainWindow.cpp" line="1580"/>
         <source>pandoc: %1&lt;br/&gt;TeX engine: %2</source>
         <translation>pandoc: %1&lt;br/&gt;TeX engine: %2</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1580"/>
         <location filename="../src/app/MainWindow.cpp" line="1581"/>
+        <location filename="../src/app/MainWindow.cpp" line="1582"/>
         <source>not found</source>
         <translation>not found</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1586"/>
+        <location filename="../src/app/MainWindow.cpp" line="1590"/>
         <source>About MIDDEN</source>
         <translation>About MIDDEN</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1617"/>
+        <location filename="../src/app/MainWindow.cpp" line="1631"/>
         <source>&amp;Import a source (PDF, ODT, DOCX)…</source>
         <translation>&amp;Import a source (PDF, ODT, DOCX)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1653"/>
+        <location filename="../src/app/MainWindow.cpp" line="1667"/>
         <location filename="../src/app/ContextMenus.cpp" line="109"/>
         <source>Cite from &amp;Zotero…</source>
         <translation>Cite from &amp;Zotero…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1687"/>
+        <location filename="../src/app/MainWindow.cpp" line="1701"/>
         <source>Cite from Zotero</source>
         <translation>Cite from Zotero</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1692"/>
+        <location filename="../src/app/MainWindow.cpp" line="1706"/>
         <source>@%1 added to bibliography.bib</source>
         <translation>@%1 added to bibliography.bib</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1795"/>
+        <location filename="../src/app/MainWindow.cpp" line="1809"/>
         <source>&lt;b&gt;@%1&lt;/b&gt; is not in the bibliography (bibliography.bib, zotero.bib)</source>
         <translation>&lt;b&gt;@%1&lt;/b&gt; is not in the bibliography (bibliography.bib, zotero.bib)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1885"/>
-        <location filename="../src/app/MainWindow.cpp" line="1912"/>
-        <location filename="../src/app/MainWindow.cpp" line="1941"/>
-        <location filename="../src/app/MainWindow.cpp" line="1948"/>
-        <location filename="../src/app/MainWindow.cpp" line="1969"/>
-        <location filename="../src/app/MainWindow.cpp" line="1976"/>
-        <location filename="../src/app/MainWindow.cpp" line="1987"/>
+        <location filename="../src/app/MainWindow.cpp" line="1899"/>
+        <location filename="../src/app/MainWindow.cpp" line="1926"/>
+        <location filename="../src/app/MainWindow.cpp" line="1955"/>
+        <location filename="../src/app/MainWindow.cpp" line="1962"/>
+        <location filename="../src/app/MainWindow.cpp" line="1983"/>
+        <location filename="../src/app/MainWindow.cpp" line="1990"/>
+        <location filename="../src/app/MainWindow.cpp" line="2001"/>
         <source>Import a source</source>
         <translation>Import a source</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2547"/>
+        <location filename="../src/app/MainWindow.cpp" line="2561"/>
         <source>The words could not be found in the source again</source>
         <translation>The words could not be found in the source again</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2561"/>
+        <location filename="../src/app/MainWindow.cpp" line="2575"/>
         <source>Ve&amp;rsions</source>
         <translation>Ve&amp;rsions</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2562"/>
+        <location filename="../src/app/MainWindow.cpp" line="2576"/>
         <source>&amp;Keep version history</source>
         <translation>&amp;Keep version history</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2565"/>
+        <location filename="../src/app/MainWindow.cpp" line="2579"/>
         <source>Save versions of the texts, transcripts and project data in the project folder</source>
         <translation>Save versions of the texts, transcripts and project data in the project folder</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2571"/>
+        <location filename="../src/app/MainWindow.cpp" line="2585"/>
         <source>&amp;Save version…</source>
         <translation>&amp;Save version…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2573"/>
-        <location filename="../src/app/MainWindow.cpp" line="2690"/>
+        <location filename="../src/app/MainWindow.cpp" line="2587"/>
+        <location filename="../src/app/MainWindow.cpp" line="2704"/>
         <source>Save version</source>
         <translation>Save version</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2574"/>
+        <location filename="../src/app/MainWindow.cpp" line="2588"/>
         <source>What is in this version? (may stay empty)</source>
         <translation>What is in this version? (may stay empty)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2577"/>
+        <location filename="../src/app/MainWindow.cpp" line="2591"/>
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2581"/>
+        <location filename="../src/app/MainWindow.cpp" line="2595"/>
         <source>Version &amp;history…</source>
         <translation>Version &amp;history…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2584"/>
+        <location filename="../src/app/MainWindow.cpp" line="2598"/>
         <source>&amp;Mark this version…</source>
         <translation>&amp;Mark this version…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2586"/>
-        <location filename="../src/app/MainWindow.cpp" line="2595"/>
+        <location filename="../src/app/MainWindow.cpp" line="2600"/>
+        <location filename="../src/app/MainWindow.cpp" line="2609"/>
         <source>Mark this version</source>
         <translation>Mark this version</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2587"/>
+        <location filename="../src/app/MainWindow.cpp" line="2601"/>
         <source>Name of the mark, e.g. &quot;For the supervisor, chapter 2&quot;:</source>
         <translation>Name of the mark, e.g. &quot;For the supervisor, chapter 2&quot;:</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2597"/>
+        <location filename="../src/app/MainWindow.cpp" line="2611"/>
         <source>Version marked: %1</source>
         <translation>Version marked: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2600"/>
+        <location filename="../src/app/MainWindow.cpp" line="2614"/>
         <source>&amp;Variants</source>
         <translation>&amp;Variants</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2627"/>
+        <location filename="../src/app/MainWindow.cpp" line="2641"/>
         <source>&amp;New variant…</source>
         <translation>&amp;New variant…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2630"/>
-        <location filename="../src/app/MainWindow.cpp" line="2640"/>
+        <location filename="../src/app/MainWindow.cpp" line="2644"/>
+        <location filename="../src/app/MainWindow.cpp" line="2654"/>
         <source>New variant</source>
         <translation>New variant</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2631"/>
+        <location filename="../src/app/MainWindow.cpp" line="2645"/>
         <source>A variant is a separate copy of the texts to try another version of a chapter. Name:</source>
         <translation>A variant is a separate copy of the texts to try another version of a chapter. Name:</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2642"/>
-        <location filename="../src/app/MainWindow.cpp" line="2717"/>
+        <location filename="../src/app/MainWindow.cpp" line="2656"/>
+        <location filename="../src/app/MainWindow.cpp" line="2731"/>
         <source>Now writing in the variant %1</source>
         <translation>Now writing in the variant %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2662"/>
+        <location filename="../src/app/MainWindow.cpp" line="2676"/>
         <source>Version history is off; the versions saved so far stay in the project folder.</source>
         <translation>Version history is off; the versions saved so far stay in the project folder.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2670"/>
-        <location filename="../src/app/MainWindow.cpp" line="2877"/>
+        <location filename="../src/app/MainWindow.cpp" line="2684"/>
+        <location filename="../src/app/MainWindow.cpp" line="2891"/>
         <source>Version history</source>
         <translation>Version history</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2670"/>
+        <location filename="../src/app/MainWindow.cpp" line="2684"/>
         <source>The version history could not be started: %1</source>
         <translation>The version history could not be started: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2672"/>
+        <location filename="../src/app/MainWindow.cpp" line="2686"/>
         <source>Version history is on: a version is saved every ten minutes and when the project closes.</source>
         <translation>Version history is on: a version is saved every ten minutes and when the project closes.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2688"/>
+        <location filename="../src/app/MainWindow.cpp" line="2702"/>
         <source>The automatic version could not be saved: %1</source>
         <translation>The automatic version could not be saved: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2694"/>
+        <location filename="../src/app/MainWindow.cpp" line="2708"/>
         <source>Version saved</source>
         <translation>Version saved</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2706"/>
+        <location filename="../src/app/MainWindow.cpp" line="2720"/>
         <source>Variants</source>
         <translation>Variants</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2706"/>
+        <location filename="../src/app/MainWindow.cpp" line="2720"/>
         <source>The variant could not be opened: %1</source>
         <translation>The variant could not be opened: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2885"/>
+        <location filename="../src/app/MainWindow.cpp" line="2899"/>
         <source>Taken back from the version: %1</source>
         <translation>Taken back from the version: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="286"/>
+        <location filename="../src/app/MainWindow.cpp" line="287"/>
         <source>Private file: real names stay here. It is kept out of version history and the preview is off; mind it when sharing your screen.</source>
         <translation>Private file: real names stay here. It is kept out of version history and the preview is off; mind it when sharing your screen.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3116"/>
+        <location filename="../src/app/MainWindow.cpp" line="3130"/>
         <source>Write here. A line starting with # is a heading.
 
 [@key, p. 12] cites a source, [[name]] links a note, [[w/…]] a conclusion.
@@ -1784,193 +1797,203 @@ Ctrl+Shift+I imports a PDF source, Ctrl+Shift+R adds an interview.
 Help → First steps tells more.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="298"/>
+        <location filename="../src/app/MainWindow.cpp" line="299"/>
         <source>The preview appears here as you write.</source>
         <translation>The preview appears here as you write.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="602"/>
+        <location filename="../src/app/MainWindow.cpp" line="603"/>
         <source>&amp;Recent projects</source>
         <translation>&amp;Recent projects</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="614"/>
+        <location filename="../src/app/MainWindow.cpp" line="615"/>
         <source>Export to Open&amp;Document (ODT)</source>
         <translation>Export to Open&amp;Document (ODT)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="621"/>
+        <location filename="../src/app/MainWindow.cpp" line="622"/>
         <source>Export the whole work to OpenDocu&amp;ment (ODT)…</source>
         <translation>Export the whole work to OpenDocu&amp;ment (ODT)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="624"/>
+        <location filename="../src/app/MainWindow.cpp" line="625"/>
         <source>Chec&amp;k the whole work…</source>
         <translation>Chec&amp;k the whole work…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="735"/>
+        <location filename="../src/app/MainWindow.cpp" line="736"/>
         <source>&amp;Pseudonyms for export</source>
         <translation>Ps&amp;eudonyms for export</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="762"/>
+        <location filename="../src/app/MainWindow.cpp" line="763"/>
         <source>&amp;Search the project</source>
         <translation>&amp;Search the project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="765"/>
+        <location filename="../src/app/MainWindow.cpp" line="766"/>
         <source>&amp;Ask the sources</source>
         <translation>&amp;Ask the sources</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="789"/>
+        <location filename="../src/app/MainWindow.cpp" line="790"/>
         <source>&amp;Larger text</source>
         <translation>&amp;Larger text</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="793"/>
+        <location filename="../src/app/MainWindow.cpp" line="794"/>
         <source>S&amp;maller text</source>
         <translation>S&amp;maller text</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="796"/>
+        <location filename="../src/app/MainWindow.cpp" line="797"/>
         <source>&amp;Usual text size</source>
         <translation>&amp;Usual text size</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="822"/>
+        <location filename="../src/app/MainWindow.cpp" line="823"/>
         <source>&amp;Menu bar</source>
         <translation>&amp;Menu bar</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="830"/>
+        <location filename="../src/app/MainWindow.cpp" line="831"/>
         <source>Menu bar hidden: %1 shows it again</source>
         <translation>Menu bar hidden: %1 shows it again</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="844"/>
+        <location filename="../src/app/MainWindow.cpp" line="845"/>
         <source>&amp;How MIDDEN works</source>
         <translation>&amp;How MIDDEN works</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="846"/>
+        <location filename="../src/app/MainWindow.cpp" line="847"/>
         <source>&amp;First steps</source>
         <translation>&amp;First steps</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="851"/>
+        <location filename="../src/app/MainWindow.cpp" line="852"/>
         <source>&amp;Keyboard shortcuts</source>
         <translation>&amp;Keyboard shortcuts</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="900"/>
+        <location filename="../src/app/MainWindow.cpp" line="901"/>
         <source>Edit theme.json</source>
         <translation>Edit theme.json</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1422"/>
+        <location filename="../src/app/MainWindow.cpp" line="1423"/>
         <source>Export the whole work</source>
         <translation>Export the whole work</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1424"/>
+        <location filename="../src/app/MainWindow.cpp" line="1425"/>
         <source>The texts go into one document in the order of their file names, so name chapters 01-…, 02-… Notes in folders under text/ stay out.</source>
         <translation>The texts go into one document in the order of their file names, so name chapters 01-…, 02-… Notes in folders under text/ stay out.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1437"/>
+        <location filename="../src/app/MainWindow.cpp" line="1438"/>
         <source>Each chapter starts on a new page.</source>
         <translation>Each chapter starts on a new page.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1442"/>
+        <location filename="../src/app/MainWindow.cpp" line="1443"/>
         <source>&amp;Export</source>
         <translation>&amp;Export</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1444"/>
+        <location filename="../src/app/MainWindow.cpp" line="1445"/>
         <source>Chec&amp;k first…</source>
         <translation>Chec&amp;k first…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1445"/>
+        <location filename="../src/app/MainWindow.cpp" line="1446"/>
         <source>Finds quotations without a source, wrong pages and links that lead nowhere</source>
         <translation>Finds quotations without a source, wrong pages and links that lead nowhere</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1583"/>
+        <location filename="../src/app/MainWindow.cpp" line="1584"/>
         <source>Spelling: %1</source>
         <translation>Spelling: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1621"/>
+        <location filename="../src/app/MainWindow.cpp" line="1599"/>
+        <source>Source code of this version: %1</source>
+        <translation>Source code of this version: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1603"/>
+        <source>Licences…</source>
+        <translation>Licences…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/MainWindow.cpp" line="1635"/>
         <source>Text &amp;language</source>
         <translation>Text &amp;language</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1635"/>
+        <location filename="../src/app/MainWindow.cpp" line="1649"/>
         <source>Used for quotation marks, OCR and citation formatting in exports</source>
         <translation>Used for quotation marks, OCR and citation formatting in exports</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1643"/>
+        <location filename="../src/app/MainWindow.cpp" line="1657"/>
         <source>Open &amp;bibliography.bib</source>
         <translation>Open &amp;bibliography.bib</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1656"/>
+        <location filename="../src/app/MainWindow.cpp" line="1670"/>
         <source>Citation &amp;style (CSL)…</source>
         <translation>Citation &amp;style (CSL)…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1701"/>
+        <location filename="../src/app/MainWindow.cpp" line="1715"/>
         <source>Choose a citation style</source>
         <translation>Choose a citation style</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1702"/>
+        <location filename="../src/app/MainWindow.cpp" line="1716"/>
         <source>Citation styles (*.csl)</source>
         <translation>Citation styles (*.csl)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1708"/>
+        <location filename="../src/app/MainWindow.cpp" line="1722"/>
         <source>Citation style</source>
         <translation>Citation style</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1708"/>
+        <location filename="../src/app/MainWindow.cpp" line="1722"/>
         <source>Cannot copy %1</source>
         <translation>Cannot copy %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1711"/>
+        <location filename="../src/app/MainWindow.cpp" line="1725"/>
         <source>Exports will use %1</source>
         <translation>Exports will use %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1753"/>
-        <location filename="../src/app/MainWindow.cpp" line="1789"/>
-        <location filename="../src/app/MainWindow.cpp" line="2029"/>
+        <location filename="../src/app/MainWindow.cpp" line="1767"/>
+        <location filename="../src/app/MainWindow.cpp" line="1803"/>
+        <location filename="../src/app/MainWindow.cpp" line="2043"/>
         <location filename="../src/app/WorkTools.cpp" line="48"/>
         <source>and</source>
         <translation>and</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1753"/>
-        <location filename="../src/app/MainWindow.cpp" line="1789"/>
-        <location filename="../src/app/MainWindow.cpp" line="2029"/>
+        <location filename="../src/app/MainWindow.cpp" line="1767"/>
+        <location filename="../src/app/MainWindow.cpp" line="1803"/>
+        <location filename="../src/app/MainWindow.cpp" line="2043"/>
         <location filename="../src/app/WorkTools.cpp" line="48"/>
         <source>et al.</source>
         <translation>et al.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1784"/>
+        <location filename="../src/app/MainWindow.cpp" line="1798"/>
         <source>Interview recording. Ctrl+click opens that moment.</source>
         <translation>Interview recording. Ctrl+click opens that moment.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1799"/>
+        <location filename="../src/app/MainWindow.cpp" line="1813"/>
         <source>PDF in the project, %n fragment(s). Ctrl+click opens the page.</source>
         <translation>
             <numerusform>PDF in the project, %n fragment. Ctrl+click opens the page.</numerusform>
@@ -1978,69 +2001,69 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1802"/>
+        <location filename="../src/app/MainWindow.cpp" line="1816"/>
         <source>No PDF imported for this key.</source>
         <translation>No PDF imported for this key.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1816"/>
+        <location filename="../src/app/MainWindow.cpp" line="1830"/>
         <source>@%1 has no imported PDF yet (Project → Import a source)</source>
         <translation>@%1 has no imported PDF yet (Project → Import a source)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1817"/>
+        <location filename="../src/app/MainWindow.cpp" line="1831"/>
         <source>Unknown citation key: @%1</source>
         <translation>Unknown citation key: @%1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1862"/>
-        <location filename="../src/app/MainWindow.cpp" line="1870"/>
+        <location filename="../src/app/MainWindow.cpp" line="1876"/>
+        <location filename="../src/app/MainWindow.cpp" line="1884"/>
         <source>Remove source</source>
         <translation>Remove source</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1863"/>
+        <location filename="../src/app/MainWindow.cpp" line="1877"/>
         <source>Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, and bibliography.bib is not changed.</source>
         <translation>Remove @%1 from the project? Its fragments are deleted. The PDF and text files stay in sources/, and bibliography.bib is not changed.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1886"/>
+        <location filename="../src/app/MainWindow.cpp" line="1900"/>
         <source>PDF files (*.pdf)</source>
         <translation>PDF files (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1886"/>
+        <location filename="../src/app/MainWindow.cpp" line="1900"/>
         <source>PDFs and texts (%1)</source>
         <translation>PDFs and texts (%1)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1899"/>
+        <location filename="../src/app/MainWindow.cpp" line="1913"/>
         <source>Printing %1 to PDF…</source>
         <translation>Printing %1 to PDF…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1924"/>
+        <location filename="../src/app/MainWindow.cpp" line="1938"/>
         <source>Tesseract is not installed: pages without a text layer (scans) will stay empty.</source>
         <translation>Tesseract is not installed: pages without a text layer (scans) will stay empty.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1926"/>
+        <location filename="../src/app/MainWindow.cpp" line="1940"/>
         <source>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</source>
         <translation>Tesseract has no data for this text language (%1). Scanned pages will be read as %2; install the language data for better results.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1941"/>
+        <location filename="../src/app/MainWindow.cpp" line="1955"/>
         <location filename="../src/app/Transcription.cpp" line="139"/>
         <source>Cannot copy %1 into the project</source>
         <translation>Cannot copy %1 into the project</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1960"/>
+        <location filename="../src/app/MainWindow.cpp" line="1974"/>
         <source>Reading %1…</source>
         <translation>Reading %1…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1980"/>
+        <location filename="../src/app/MainWindow.cpp" line="1994"/>
         <source>Imported @%1: %n page(s)</source>
         <translation>
             <numerusform>Imported @%1: %n page</numerusform>
@@ -2048,7 +2071,7 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1982"/>
+        <location filename="../src/app/MainWindow.cpp" line="1996"/>
         <source>%n read by OCR</source>
         <translation>
             <numerusform>%n read by OCR</numerusform>
@@ -2056,7 +2079,7 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="1984"/>
+        <location filename="../src/app/MainWindow.cpp" line="1998"/>
         <source>%n without text</source>
         <translation>
             <numerusform>%n without text</numerusform>
@@ -2064,17 +2087,17 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2137"/>
+        <location filename="../src/app/MainWindow.cpp" line="2151"/>
         <source>New conclusion: write it out in the Conclusions panel</source>
         <translation>New conclusion: write it out in the Conclusions panel</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2148"/>
+        <location filename="../src/app/MainWindow.cpp" line="2162"/>
         <source>New note</source>
         <translation>New note</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2155"/>
+        <location filename="../src/app/MainWindow.cpp" line="2169"/>
         <source>Created %1</source>
         <translation>Created %1</translation>
     </message>
@@ -2211,7 +2234,7 @@ Help → First steps tells more.</translation>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2877"/>
+        <location filename="../src/app/MainWindow.cpp" line="2891"/>
         <location filename="../src/app/Transcription.cpp" line="366"/>
         <location filename="../src/app/Transcription.cpp" line="371"/>
         <source>Cannot write %1</source>
@@ -2226,57 +2249,57 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2399"/>
+        <location filename="../src/app/MainWindow.cpp" line="2413"/>
         <source>Select words in a transcript or in a source&apos;s text first</source>
         <translation>Select words in a transcript or in a source&apos;s text first</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2422"/>
+        <location filename="../src/app/MainWindow.cpp" line="2436"/>
         <source>Conclusion… (Enter adds the fragment, new text writes a new conclusion)</source>
         <translation>Conclusion… (Enter adds the fragment, new text writes a new conclusion)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2427"/>
+        <location filename="../src/app/MainWindow.cpp" line="2441"/>
         <source>Already evidence for this conclusion; Enter removes it</source>
         <translation>Already evidence for this conclusion; Enter removes it</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2429"/>
+        <location filename="../src/app/MainWindow.cpp" line="2443"/>
         <source>New conclusion “%1”</source>
         <translation>New conclusion “%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2450"/>
+        <location filename="../src/app/MainWindow.cpp" line="2464"/>
         <source>Removed from “%1”</source>
         <translation>Removed from “%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2454"/>
+        <location filename="../src/app/MainWindow.cpp" line="2468"/>
         <source>Evidence for “%1”</source>
         <translation>Evidence for “%1”</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2463"/>
+        <location filename="../src/app/MainWindow.cpp" line="2477"/>
         <source>Conclusion or fragment to insert…</source>
         <translation>Conclusion or fragment to insert…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2762"/>
+        <location filename="../src/app/MainWindow.cpp" line="2776"/>
         <source>Read remarks from a reviewed DOCX</source>
         <translation>Read remarks from a reviewed DOCX</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2763"/>
+        <location filename="../src/app/MainWindow.cpp" line="2777"/>
         <source>DOCX documents (*.docx)</source>
         <translation>DOCX documents (*.docx)</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2774"/>
+        <location filename="../src/app/MainWindow.cpp" line="2788"/>
         <source>%1 has no comments or tracked changes.</source>
         <translation>%1 has no comments or tracked changes.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/app/MainWindow.cpp" line="2786"/>
+        <location filename="../src/app/MainWindow.cpp" line="2800"/>
         <source>%n remark(s) read from %1</source>
         <translation>
             <numerusform>%n remark(s) read from %1</numerusform>
@@ -2284,133 +2307,133 @@ Help → First steps tells more.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2812"/>
+        <location filename="../src/app/MainWindow.cpp" line="2826"/>
         <source>The place of this remark is not in the chapters any more.</source>
         <translation>The place of this remark is not in the chapters any more.</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2845"/>
+        <location filename="../src/app/MainWindow.cpp" line="2859"/>
         <source>Inserted: %1</source>
         <translation>Inserted: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2846"/>
+        <location filename="../src/app/MainWindow.cpp" line="2860"/>
         <source>Deleted: %1</source>
         <translation>Deleted: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2916"/>
+        <location filename="../src/app/MainWindow.cpp" line="2930"/>
         <source>&amp;Edit</source>
         <translation>&amp;Edit</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2922"/>
+        <location filename="../src/app/MainWindow.cpp" line="2936"/>
         <source>&amp;Undo</source>
         <translation>&amp;Undo</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2923"/>
+        <location filename="../src/app/MainWindow.cpp" line="2937"/>
         <source>&amp;Redo</source>
         <translation>&amp;Redo</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2925"/>
+        <location filename="../src/app/MainWindow.cpp" line="2939"/>
         <source>Cu&amp;t</source>
         <translation>Cu&amp;t</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2926"/>
+        <location filename="../src/app/MainWindow.cpp" line="2940"/>
         <location filename="../src/app/ContextMenus.cpp" line="259"/>
         <source>&amp;Copy</source>
         <translation>&amp;Copy</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2927"/>
+        <location filename="../src/app/MainWindow.cpp" line="2941"/>
         <source>&amp;Paste</source>
         <translation>&amp;Paste</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2928"/>
+        <location filename="../src/app/MainWindow.cpp" line="2942"/>
         <source>Select &amp;all</source>
         <translation>Select &amp;all</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2930"/>
+        <location filename="../src/app/MainWindow.cpp" line="2944"/>
         <source>&amp;Find…</source>
         <translation>&amp;Find…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2933"/>
+        <location filename="../src/app/MainWindow.cpp" line="2947"/>
         <source>Find &amp;next</source>
         <translation>Find &amp;next</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2941"/>
+        <location filename="../src/app/MainWindow.cpp" line="2955"/>
         <source>Find pre&amp;vious</source>
         <translation>Find pre&amp;vious</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2949"/>
+        <location filename="../src/app/MainWindow.cpp" line="2963"/>
         <source>R&amp;eplace…</source>
         <translation>R&amp;eplace…</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2953"/>
+        <location filename="../src/app/MainWindow.cpp" line="2967"/>
         <source>Check &amp;spelling</source>
         <translation>Check &amp;spelling</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3009"/>
+        <location filename="../src/app/MainWindow.cpp" line="3023"/>
         <source>No projects yet</source>
         <translation>No projects yet</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3013"/>
+        <location filename="../src/app/MainWindow.cpp" line="3027"/>
         <source>&amp;Clear the list</source>
         <translation>&amp;Clear the list</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3031"/>
+        <location filename="../src/app/MainWindow.cpp" line="3045"/>
         <source>Recent projects</source>
         <translation>Recent projects</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3063"/>
+        <location filename="../src/app/MainWindow.cpp" line="3077"/>
         <source>The last project is no longer at %1</source>
         <translation>The last project is no longer at %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3101"/>
+        <location filename="../src/app/MainWindow.cpp" line="3115"/>
         <source>*The preview is off for private files.*</source>
         <translation>*The preview is off for private files.*</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3129"/>
+        <location filename="../src/app/MainWindow.cpp" line="3143"/>
         <source>First steps</source>
         <translation>First steps</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="3133"/>
+        <location filename="../src/app/MainWindow.cpp" line="3147"/>
         <source>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import a source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. A right click on a quotation you selected finds its page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</source>
         <translation>&lt;h3&gt;First steps&lt;/h3&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;A project is a folder.&lt;/b&gt; Your texts are in text/, sources in sources/; everything is plain files you can copy and back up.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Write&lt;/b&gt; in the middle. Markdown: # heading, *italics*. The preview on the right shows how it will look.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add sources:&lt;/b&gt; Project → Import a source (Ctrl+Shift+I) or Interview → Add interview (Ctrl+Shift+R). Their entries go into bibliography.bib. Project → Cite from Zotero (Ctrl+Shift+B) takes a book or an article from your Zotero library.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mark fragments:&lt;/b&gt; select words in a source and press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cite:&lt;/b&gt; [@key, p. 12] in the text; Ctrl+click opens the source at that page. A right click on a quotation you selected finds its page. Ctrl+Shift+L inserts a conclusion or a fragment.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Link notes:&lt;/b&gt; [[name]] opens or creates a note; the Map tab shows how the notes connect.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Keep versions:&lt;/b&gt; Versions → Keep version history; Ctrl+Alt+S then saves a version with a description.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export:&lt;/b&gt; File → Export to DOCX (Ctrl+E); quotations get their page numbers and the bibliography is added.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;All the shortcuts: Help → Keyboard shortcuts (Ctrl+/).&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2261"/>
+        <location filename="../src/app/MainWindow.cpp" line="2275"/>
         <source>Code removed: %1</source>
         <translation>Code removed: %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="1587"/>
+        <location filename="../src/app/MainWindow.cpp" line="1593"/>
         <source>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</source>
         <translation>&lt;h3&gt;MIDDEN %1&lt;/h3&gt;&lt;p&gt;Margins, Interviews, Drafts, Data, Evidence, Notes.&lt;br/&gt;A writing environment for the humanities.&lt;/p&gt;&lt;p&gt;Licensed under the Mozilla Public License 2.0. The vi mode is MIT-licensed.&lt;br/&gt;Uses Qt (LGPL 3), KSyntaxHighlighting (MIT), md4c (MIT), MicroTeX (MIT) and Snowball (BSD).&lt;/p&gt;&lt;p&gt;%2&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2262"/>
+        <location filename="../src/app/MainWindow.cpp" line="2276"/>
         <source>Coded as %1</source>
         <translation>Coded as %1</translation>
     </message>
     <message>
-        <location filename="../src/app/MainWindow.cpp" line="2272"/>
+        <location filename="../src/app/MainWindow.cpp" line="2286"/>
         <source>No speaker %1: Interview → Name the speakers…</source>
         <translation>No speaker %1: Interview → Name the speakers…</translation>
     </message>
@@ -3244,77 +3267,77 @@ Link notes with [[name]] or cite a source with [@key].</translation>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="105"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="106"/>
         <source>Not now</source>
         <translation>Not now</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="106"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="107"/>
         <source>The recording stays in the project; its transcript can be typed by hand or made later</source>
         <translation>The recording stays in the project; its transcript can be typed by hand or made later</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="137"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="138"/>
         <source>%1 of %2</source>
         <translation>%1 of %2</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="187"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="189"/>
         <source>The whisper.cpp program is there.</source>
         <translation>The whisper.cpp program is there.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="189"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="191"/>
         <source>The whisper.cpp program, which turns speech into text. MIDDEN downloads it from its makers on GitHub (%1).</source>
         <translation>The whisper.cpp program, which turns speech into text. MIDDEN downloads it from its makers on GitHub (%1).</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="192"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="194"/>
         <source>The whisper.cpp program. Paste this command into a terminal; MIDDEN notices by itself when it is done.</source>
         <translation>The whisper.cpp program. Paste this command into a terminal; MIDDEN notices by itself when it is done.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="194"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="196"/>
         <source>The whisper.cpp program. Download the archive for your system, unpack it and show MIDDEN the whisper-cli file inside.</source>
         <translation>The whisper.cpp program. Download the archive for your system, unpack it and show MIDDEN the whisper-cli file inside.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="196"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="198"/>
         <source>A speech model is there.</source>
         <translation>A speech model is there.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="197"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="199"/>
         <source>A speech model: what the program knows about speech. The recommended one is chosen for this computer.</source>
         <translation>A speech model: what the program knows about speech. The recommended one is chosen for this computer.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="208"/>
         <source>Stop download</source>
         <translation>Stop download</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="208"/>
         <source>Download</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="207"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="208"/>
         <source>Download both</source>
         <translation>Download both</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="263"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="265"/>
         <source>Setting up the program…</source>
         <translation>Setting up the program…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="288"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="307"/>
         <source>Where is whisper-cli?</source>
         <translation>Where is whisper-cli?</translation>
     </message>
     <message>
-        <location filename="../src/interviews/SetupDialog.cpp" line="293"/>
+        <location filename="../src/interviews/SetupDialog.cpp" line="312"/>
         <source>%1 is not a program that can be run.</source>
         <translation>%1 is not a program that can be run.</translation>
     </message>
@@ -3890,12 +3913,12 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</transl
 <context>
     <name>Tools</name>
     <message>
-        <location filename="../src/Tools.cpp" line="114"/>
+        <location filename="../src/Tools.cpp" line="125"/>
         <source>%1 is there already and is not the example project.</source>
         <translation>%1 is there already and is not the example project.</translation>
     </message>
     <message>
-        <location filename="../src/Tools.cpp" line="125"/>
+        <location filename="../src/Tools.cpp" line="136"/>
         <source>Could not copy %1.</source>
         <translation>Could not copy %1.</translation>
     </message>
@@ -4012,35 +4035,35 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</transl
         <translation>Very fast and rough; for a first look only</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="379"/>
+        <location filename="../src/interviews/Whisper.cpp" line="380"/>
         <source>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. Interview recordings are personal data, so MIDDEN does not offer to send them to an online service.</source>
         <translation>Your computer is too weak for the %1 model right now: it needs about %2 MB of free memory and %3 MB are free. Close other programs or choose a smaller model. Interview recordings are personal data, so MIDDEN does not offer to send them to an online service.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="505"/>
+        <location filename="../src/interviews/Whisper.cpp" line="506"/>
         <source>whisper.cpp is not installed (the whisper-cli program).</source>
         <translation>whisper.cpp is not installed (the whisper-cli program).</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="509"/>
+        <location filename="../src/interviews/Whisper.cpp" line="510"/>
         <source>The speech model is missing: %1</source>
         <translation>The speech model is missing: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="514"/>
+        <location filename="../src/interviews/Whisper.cpp" line="515"/>
         <source>Cannot create a temporary folder</source>
         <translation>Cannot create a temporary folder</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="524"/>
+        <location filename="../src/interviews/Whisper.cpp" line="525"/>
         <source>Preparing the recording…</source>
         <translation>Preparing the recording…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="422"/>
-        <location filename="../src/interviews/Whisper.cpp" line="478"/>
-        <location filename="../src/interviews/Whisper.cpp" line="529"/>
-        <location filename="../src/interviews/Whisper.cpp" line="551"/>
+        <location filename="../src/interviews/Whisper.cpp" line="423"/>
+        <location filename="../src/interviews/Whisper.cpp" line="479"/>
+        <location filename="../src/interviews/Whisper.cpp" line="530"/>
+        <location filename="../src/interviews/Whisper.cpp" line="560"/>
         <source>Transcription cancelled</source>
         <translation>Transcription cancelled</translation>
     </message>
@@ -4125,62 +4148,62 @@ Import a PDF from the Sources tab, or Ctrl+click a citation in the text.</transl
         <translation>Only for recordings in English; fast and rough</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="254"/>
+        <location filename="../src/interviews/Whisper.cpp" line="255"/>
         <source>The downloaded program is not the one expected, so it was not used. Try again.</source>
         <translation>The downloaded program is not the one expected, so it was not used. Try again.</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="268"/>
+        <location filename="../src/interviews/Whisper.cpp" line="269"/>
         <source>The whisper.cpp program could not be set up: %1</source>
         <translation>The whisper.cpp program could not be set up: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="316"/>
+        <location filename="../src/interviews/Whisper.cpp" line="317"/>
         <source>it does not start on this computer (%1)</source>
         <translation>it does not start on this computer (%1)</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="429"/>
+        <location filename="../src/interviews/Whisper.cpp" line="430"/>
         <source>ffmpeg could not read the recording: %1</source>
         <translation>ffmpeg could not read the recording: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="263"/>
-        <location filename="../src/interviews/Whisper.cpp" line="282"/>
-        <location filename="../src/interviews/Whisper.cpp" line="327"/>
-        <location filename="../src/interviews/Whisper.cpp" line="439"/>
+        <location filename="../src/interviews/Whisper.cpp" line="264"/>
+        <location filename="../src/interviews/Whisper.cpp" line="283"/>
+        <location filename="../src/interviews/Whisper.cpp" line="328"/>
+        <location filename="../src/interviews/Whisper.cpp" line="440"/>
         <source>Cannot write %1</source>
         <translation>Cannot write %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="483"/>
+        <location filename="../src/interviews/Whisper.cpp" line="484"/>
         <source>The recording could not be read. Installing ffmpeg may help. %1</source>
         <translation>The recording could not be read. Installing ffmpeg may help. %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="541"/>
+        <location filename="../src/interviews/Whisper.cpp" line="550"/>
         <source>whisper.cpp did not start: %1</source>
         <translation>whisper.cpp did not start: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="544"/>
-        <location filename="../src/interviews/Whisper.cpp" line="561"/>
-        <location filename="../src/interviews/Whisper.cpp" line="571"/>
+        <location filename="../src/interviews/Whisper.cpp" line="553"/>
+        <location filename="../src/interviews/Whisper.cpp" line="570"/>
+        <location filename="../src/interviews/Whisper.cpp" line="580"/>
         <source>Transcribing…</source>
         <translation>Transcribing…</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="574"/>
+        <location filename="../src/interviews/Whisper.cpp" line="583"/>
         <source>whisper.cpp failed: %1</source>
         <translation>whisper.cpp failed: %1</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="579"/>
+        <location filename="../src/interviews/Whisper.cpp" line="588"/>
         <source>whisper.cpp wrote no result</source>
         <translation>whisper.cpp wrote no result</translation>
     </message>
     <message>
-        <location filename="../src/interviews/Whisper.cpp" line="587"/>
+        <location filename="../src/interviews/Whisper.cpp" line="596"/>
         <source>Done</source>
         <translation>Done</translation>
     </message>

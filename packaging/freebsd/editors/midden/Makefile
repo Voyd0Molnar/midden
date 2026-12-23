@@ -3,7 +3,7 @@
 # (makesum writes distinfo once a release tag exists on GitHub).
 
 PORTNAME=	midden
-DISTVERSION=	0.3.0
+DISTVERSION=	0.3.1
 CATEGORIES=	editors
 
 MAINTAINER=	ports@FreeBSD.org

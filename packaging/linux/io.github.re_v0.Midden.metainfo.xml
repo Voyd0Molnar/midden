@@ -33,6 +33,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.1" date="2026-12-23">
+      <description>
+        <p>About MIDDEN links to the source of its version.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-22">
       <description>
         <p>A recording dropped on the window is transcribed by itself, on this computer, in the language it is spoken in. Eighteen speech models to choose from, with the one that suits the computer recommended, and one window that sets up what transcription needs. Long turns are cut into sentences, and several recordings wait their turn.</p>

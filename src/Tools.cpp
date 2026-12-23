@@ -69,6 +69,17 @@ QString microtexResources()
     return {};
 }
 
+QString licencesFolder()
+{
+    const QString app = QCoreApplication::applicationDirPath();
+    for (const QString &dir : {app + QStringLiteral("/.."),              // Windows: bin/..
+                               app + QStringLiteral("/../Resources")}) { // macOS bundle
+        if (QFileInfo::exists(dir + QStringLiteral("/THIRD-PARTY-NOTICES.txt")))
+            return QDir::cleanPath(dir);
+    }
+    return {};
+}
+
 QStringList exampleNames()
 {
     return {QStringLiteral("Mill-example"),   QStringLiteral("Kant-przyklad"), QStringLiteral("Solovyov-primer"),

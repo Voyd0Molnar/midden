@@ -10,7 +10,7 @@ Od źródeł i wywiadów do gotowej pracy, z każdym cytatem do sprawdzenia. Śr
 
 ## Opis
 
-MIDDEN to środowisko do pisania prac dyplomowych, artykułów i książek z humanistyki i nauk społecznych. W jednym oknie trzyma wszystko, czego potrzebuje długa praca badawcza: rozdziały, które piszesz, źródła, które cytujesz, wywiady, które przepisujesz, fragmenty, które kodujesz, i wnioski, które z nich wyciągasz.
+MIDDEN to środowisko do pisania prac dyplomowych, artykułów i książek z humanistyki i nauk społecznych. W jednym oknie trzyma wszystko, czego potrzebuje długa praca badawcza: rozdziały, które piszesz, źródła, które cytujesz, wywiady, które przepisujesz, fragmenty, które kodujesz, i wnioski, które z nich wyciągasz. Do przepisywania wywiadów potrzebny jest whisper.cpp, osobny bezpłatny program, którego pobranie MIDDEN proponuje.
 
 Piszesz w zwykłym Markdownie, z podglądem obok tekstu. Cytujesz źródło jako [@klucz, s. 45], a MIDDEN pamięta stronę z druku: Ctrl+klik w cytat otwiera PDF na tej stronie. Zaznaczasz słowa w źródle albo w wywiadzie i naciskasz Ctrl+K, żeby je zakodować, albo Ctrl+L, żeby stały się dowodem do wniosku. Mapa pokazuje, jak łączą się notatki, źródła i wnioski, i wskazuje wniosek bez dowodów albo dwa, które sobie przeczą.
 
@@ -28,7 +28,7 @@ Upuść nagranie wywiadu na okno, a zamieni się w tekst, na Twoim komputerze. P
 
 Interfejs jest po polsku, angielsku, rosyjsku, duńsku, chińsku (uproszczonym) i japońsku.
 
-MIDDEN ma otwarty kod. Wersja w Store to kompilacja na licencji GPL 3.0 z kodu na GitHubie; kupując ją tutaj, wspierasz rozwój programu i dostajesz podpisane, automatyczne aktualizacje.
+MIDDEN ma otwarty kod na licencji Mozilla Public License 2.0, dostępny na GitHubie. Kupując go tutaj, wspierasz rozwój programu i dostajesz podpisane, automatyczne aktualizacje.
 
 ## Co nowego w tej wersji
 
@@ -75,4 +75,16 @@ Windows 10 w wersji 1809 lub nowszej, 64-bitowy. Programy opcjonalne do niektór
 
 ## Prawa autorskie i znaki towarowe
 
-© 2026 Black Scrunchie Soft. MIDDEN ma otwarty kod (MPL 2.0; wersja w Store GPL 3.0).
+© 2026 Black Scrunchie Soft. MIDDEN ma otwarty kod (MPL 2.0).
+
+## Dodatkowe postanowienia licencyjne
+
+MIDDEN is licensed to you under the Mozilla Public License 2.0, not under the Standard Application License Terms:
+https://github.com/Voyd0Molnar/midden/blob/main/LICENSE
+
+The source code of every version is at https://github.com/Voyd0Molnar/midden/tags (the version is shown in Help > About MIDDEN).
+
+MIDDEN uses Qt under the GNU Lesser General Public License 3.0, and contains other programs and libraries under their own licences. Those licences apply to these parts, and nothing in these terms limits the rights they give you: you may modify the libraries, run MIDDEN with your modified versions, and reverse engineer MIDDEN to debug such modifications. The list of the parts, their licences, their sources and how to replace Qt:
+https://github.com/Voyd0Molnar/midden/blob/main/packaging/windows/THIRD-PARTY-NOTICES.txt
+
+MIDDEN is provided "as is", without warranty of any kind, to the extent the law permits.

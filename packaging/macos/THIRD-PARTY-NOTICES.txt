@@ -1,0 +1,42 @@
+MIDDEN for macOS - third-party software
+=======================================
+
+MIDDEN itself is under the Mozilla Public License 2.0 (LICENSE). The application also
+contains the libraries below, each under its own licence. Licence texts are in licenses/;
+all of them can be read in MIDDEN: MIDDEN > About MIDDEN > Licences.
+
+MIDDEN's own source: https://github.com/Voyd0Molnar/midden/tags - the tag with the
+version shown in About MIDDEN (v0.3.1 for 0.3.1).
+
+Qt 6 (Core, Gui, Widgets, Pdf, PdfWidgets, Sql, Multimedia, Network, Svg, plugins and the
+  Qt libraries these load)
+  Licence: GNU LGPL 3.0 (licenses/LGPL-3.0-only.txt, with the GNU GPL 3.0 it refers to in
+  licenses/GPL-3.0-only.txt), used as unmodified shared libraries; see "Using your own Qt"
+  below.  Source: https://download.qt.io/archive/qt/  (the exact version and the address of
+  its source are in licenses/homebrew/VERSIONS.txt)
+
+KDE Frameworks: KSyntaxHighlighting 6 (MIT; some syntax definitions under other free
+  licences, named in each definition).  Source: https://download.kde.org/stable/frameworks/
+
+libgit2 (GPL 2.0 with a linking exception), md4c (MIT), tinyxml2 (zlib licence), GLib and
+  gettext's libintl (LGPL 2.1 or later) and the other libraries from Homebrew that Qt and
+  libgit2 load: every one with its version, licence and source address in
+  licenses/homebrew/VERSIONS.txt, and its licence text beside it where Homebrew has it.
+
+Snowball / libstemmer - BSD-3-Clause, https://snowballstem.org
+
+MicroTeX (math rendering) - MIT (licenses/microtex/LICENSE), with its fonts under their
+  own licences (microtex-res/fonts/licences/, microtex-res/cyrillic, microtex-res/greek).
+  Source: https://github.com/NanoMichael/MicroTeX
+
+Using your own Qt, or another changed library
+---------------------------------------------
+You may change the LGPL libraries above, run MIDDEN with the changed versions, and
+reverse engineer MIDDEN to debug such changes. Put your version, with the same interface,
+in the place of the one in MIDDEN.app/Contents/Frameworks, then sign the application again
+on your computer: codesign --force --deep --sign - MIDDEN.app. Or build MIDDEN from its
+source with your Qt; .github/workflows/build.yml there shows every step.
+
+Anyone who received this program may ask for the source of the GPL and LGPL parts
+above for three years from the release: https://github.com/Voyd0Molnar/midden/issues.
+The links above are where it is published.

@@ -17,6 +17,9 @@ QString soffice();
 
 // Directory with MicroTeX fonts and tables, or empty if missing.
 QString microtexResources();
+// The folder with THIRD-PARTY-NOTICES.txt and licenses/ shipped with the Windows and macOS
+// packages, or empty (on Linux the libraries are the system's, with their own licences).
+QString licencesFolder();
 // The example projects shipped with the program, one per interface language (folder names).
 QStringList exampleNames();
 // The example for a language ("pl", "zh_CN"): its folder name; English for any other.

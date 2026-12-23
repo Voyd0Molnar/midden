@@ -1,8 +1,7 @@
 # MIDDEN in the Microsoft Store
 
-The Store edition is built from a pinned commit of this repository and
-distributed under the GPL 3.0 (the repository itself is MPL 2.0). It is the
-same program as the zip on GitHub, packed as an MSIX.
+The Store edition is built from a release tag of this repository and is under
+the same licence, the MPL 2.0. It is the only Windows build that is published.
 
 - Identity (Partner Center, Product identity): `BlackScrunchieSoft.MIDDEN`,
   publisher `CN=2649FE9B-5C30-4F98-8735-C0ACF4E81411`, display name
@@ -41,7 +40,31 @@ it). For a test on a machine first: `-TestSign`, trust the `.cer` it writes
 5. **Submission options**: the `runFullTrust` justification from
    `certification-notes.md`.
 6. **Store listings**: one per language from `listing-*.md`, with its
-   screenshots (see Screenshots below) and the 300×300 logo.
+   screenshots (see Screenshots below) and the 300×300 logo. **Fill in
+   "Additional license terms"** in every language (the last section of each
+   listing, the same English text): left empty, Microsoft's Standard
+   Application License Terms apply, and they forbid copying and reverse
+   engineering, against the MPL and Qt's LGPL.
+
+## Licences and the Store's rules
+
+Checked on 23 December 2026 against the Store Policies and the App Developer
+Agreement 8.11 (in force since 17 April 2026):
+
+- Open source is allowed, also paid: section 4(c) of the agreement leaves the
+  licences to the publisher, and policy 10.8.7 only wants a reasonable price.
+- Our own licence replaces the Standard Application License Terms when it is
+  given in the listing (section 4(i)).
+- Qt is LGPL 3.0 and linked as DLLs. Files of an installed MSIX cannot be
+  exchanged in place, so the LGPL's section 4(d)(0) is what we rely on: the
+  whole source of MIDDEN is public and can be built with a changed Qt;
+  `THIRD-PARTY-NOTICES.txt` says how. The package must therefore be built from
+  a public tag.
+- Downloading whisper.cpp: 10.1.5 and 10.2.3 allow software that enhances the
+  product, with the user's consent; 10.2.2 wants it to match the described
+  functions; 10.2.4 wants a dependency named at the beginning of the
+  description, where the listings have it.
+- 10.14: a publisher name that reads as a business needs a company account.
 
 ## Age rating (IARC)
 

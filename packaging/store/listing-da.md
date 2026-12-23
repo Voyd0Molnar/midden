@@ -10,7 +10,7 @@ Fra kilder og interviews til en færdig opgave, hvor hvert citat kan efterprøve
 
 ## Beskrivelse
 
-MIDDEN er et skrivemiljø til specialer, afhandlinger, artikler og bøger inden for humaniora og samfundsvidenskab. Det samler alt, hvad et langt forskningsarbejde kræver, i ét vindue: kapitlerne du skriver, kilderne du citerer, interviewene du transskriberer, passagerne du koder, og konklusionerne du drager af dem.
+MIDDEN er et skrivemiljø til specialer, afhandlinger, artikler og bøger inden for humaniora og samfundsvidenskab. Det samler alt, hvad et langt forskningsarbejde kræver, i ét vindue: kapitlerne du skriver, kilderne du citerer, interviewene du transskriberer, passagerne du koder, og konklusionerne du drager af dem. Transskription af interviews kræver whisper.cpp, et separat gratis program, som MIDDEN tilbyder at hente.
 
 Skriv i almindelig Markdown med en forhåndsvisning ved siden af teksten. Citér en kilde som [@nøgle, s. 45], og MIDDEN husker den trykte side: Ctrl+klik på citatet åbner PDF'en på den side. Markér ord i en kilde eller et interview, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion. Kortet viser, hvordan noter, kilder og konklusioner hænger sammen, og peger på en konklusion uden belæg eller to, der modsiger hinanden.
 
@@ -28,7 +28,7 @@ Slip en interviewoptagelse på vinduet, og den bliver transskriberet på din com
 
 Brugerfladen findes på dansk, engelsk, polsk, russisk, kinesisk (forenklet) og japansk.
 
-MIDDEN er open source. Store-udgaven er GPL 3.0-udgaven af kildekoden på GitHub; når du køber den her, støtter du udviklingen og får signerede, automatiske opdateringer.
+MIDDEN er open source under Mozilla Public License 2.0, og kildekoden ligger på GitHub. Når du køber programmet her, støtter du udviklingen og får signerede, automatiske opdateringer.
 
 ## Nyheder i denne version
 
@@ -75,4 +75,16 @@ Windows 10 version 1809 eller nyere, 64-bit. Valgfrie programmer til nogle funkt
 
 ## Ophavsret og varemærker
 
-© 2026 Black Scrunchie Soft. MIDDEN er open source (MPL 2.0; Store-udgaven GPL 3.0).
+© 2026 Black Scrunchie Soft. MIDDEN er open source (MPL 2.0).
+
+## Yderligere licensvilkår
+
+MIDDEN is licensed to you under the Mozilla Public License 2.0, not under the Standard Application License Terms:
+https://github.com/Voyd0Molnar/midden/blob/main/LICENSE
+
+The source code of every version is at https://github.com/Voyd0Molnar/midden/tags (the version is shown in Help > About MIDDEN).
+
+MIDDEN uses Qt under the GNU Lesser General Public License 3.0, and contains other programs and libraries under their own licences. Those licences apply to these parts, and nothing in these terms limits the rights they give you: you may modify the libraries, run MIDDEN with your modified versions, and reverse engineer MIDDEN to debug such modifications. The list of the parts, their licences, their sources and how to replace Qt:
+https://github.com/Voyd0Molnar/midden/blob/main/packaging/windows/THIRD-PARTY-NOTICES.txt
+
+MIDDEN is provided "as is", without warranty of any kind, to the extent the law permits.

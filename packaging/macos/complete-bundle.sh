@@ -12,6 +12,12 @@ shift
 fw="$app/Contents/Frameworks"
 mkdir -p "$fw"
 
+# macdeployqt brings Qt's on-screen keyboard along: nothing here uses it, and it is
+# the one part of Qt in the bundle that is under the GPL only, not the LGPL.
+rm -f "$app/Contents/PlugIns/platforminputcontexts/libqtvirtualkeyboardplugin.dylib"
+rm -rf "$fw"/QtVirtualKeyboard*.framework
+rmdir "$app/Contents/PlugIns/platforminputcontexts" 2>/dev/null || true
+
 machos() {
     find "$app/Contents/MacOS" "$fw" "$app/Contents/PlugIns" -type f \( -perm -u+x -o -name '*.dylib' \) 2>/dev/null |
         while read -r f; do file "$f" | grep -q 'Mach-O' && echo "$f"; done
@@ -60,6 +66,8 @@ for f in $(machos); do
         exit 1
     fi
 done
+
+"$(dirname "$0")/collect-licences.sh" "$app"
 
 codesign --force --deep --sign - "$app"
 codesign --verify --deep "$app"

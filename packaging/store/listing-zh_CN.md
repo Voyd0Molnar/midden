@@ -10,7 +10,7 @@ MIDDEN
 
 ## 说明
 
-MIDDEN 是为人文与社会科学的学位论文、文章和书籍打造的写作环境。一项长期研究所需的一切都在同一个窗口里：你正在写的章节、你引用的资料、你转写的访谈、你编码的段落，以及你从中得出的结论。
+MIDDEN 是为人文与社会科学的学位论文、文章和书籍打造的写作环境。一项长期研究所需的一切都在同一个窗口里：你正在写的章节、你引用的资料、你转写的访谈、你编码的段落，以及你从中得出的结论。转写访谈需要 whisper.cpp，这是一个独立的免费程序，MIDDEN 会提供下载选项。
 
 用纯 Markdown 写作，旁边实时预览。以 [@key, p. 45] 的形式引用资料，MIDDEN 会记住印刷页码：按住 Ctrl 点击引文，PDF 就在那一页打开。在资料或访谈中选中文字，按 Ctrl+K 进行编码，或按 Ctrl+L 将其作为某个结论的证据。关系图展示笔记、资料和结论之间的联系，并指出缺少证据的结论或相互矛盾的结论。
 
@@ -28,7 +28,7 @@ MIDDEN 是为人文与社会科学的学位论文、文章和书籍打造的写�
 
 界面语言：简体中文、英语、波兰语、俄语、丹麦语和日语。
 
-MIDDEN 是开源软件。商店版本是根据 GitHub 上源代码构建的 GPL 3.0 版本；在这里购买即支持它的开发，并获得已签名的自动更新。
+MIDDEN 是采用 Mozilla Public License 2.0 的开源软件，源代码在 GitHub 上。在这里购买即支持它的开发，并获得已签名的自动更新。
 
 ## 此版本的新增内容
 
@@ -75,4 +75,16 @@ Windows 10 1809 或更高版本，64 位。部分功能需要可选程序：Libr
 
 ## 版权和商标信息
 
-© 2026 Black Scrunchie Soft。MIDDEN 是开源软件（MPL 2.0；商店版本为 GPL 3.0）。
+© 2026 Black Scrunchie Soft。MIDDEN 是开源软件（MPL 2.0）。
+
+## 附加许可条款
+
+MIDDEN is licensed to you under the Mozilla Public License 2.0, not under the Standard Application License Terms:
+https://github.com/Voyd0Molnar/midden/blob/main/LICENSE
+
+The source code of every version is at https://github.com/Voyd0Molnar/midden/tags (the version is shown in Help > About MIDDEN).
+
+MIDDEN uses Qt under the GNU Lesser General Public License 3.0, and contains other programs and libraries under their own licences. Those licences apply to these parts, and nothing in these terms limits the rights they give you: you may modify the libraries, run MIDDEN with your modified versions, and reverse engineer MIDDEN to debug such modifications. The list of the parts, their licences, their sources and how to replace Qt:
+https://github.com/Voyd0Molnar/midden/blob/main/packaging/windows/THIRD-PARTY-NOTICES.txt
+
+MIDDEN is provided "as is", without warranty of any kind, to the extent the law permits.
