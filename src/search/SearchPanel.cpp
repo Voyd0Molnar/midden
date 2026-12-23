@@ -521,15 +521,28 @@ void SearchPanel::askWith(const QList<SearchIndex::Hit> &candidates, const QStri
         const QList<AskSources::Pointer> pointers = AskSources::parseReply(reply, &parseError);
         m_results.clear();
         m_list->clear();
-        int rejected = parseError.isEmpty() ? 0 : 1;
+        if (!parseError.isEmpty()) {
+            showStatus(tr("The model could not answer: %1").arg(LocalModels::tr("The model's answer could not be read")));
+            emit answered();
+            return;
+        }
+        int rejected = 0;
         QSet<QPair<qint64, int>> seen;
         for (const AskSources::Pointer &p : pointers) {
             int s = 0, e = 0;
-            if (p.passage >= candidates.size() || !AskSources::locate(candidates.at(p.passage).chunk.text, p.quote, &s, &e)) {
+            // Models mix up numbers (a passage may have numbered sections of its own), so the
+            // words are then looked for in the other passages; what is shown is where they are.
+            qsizetype at = -1;
+            if (p.passage < candidates.size() && AskSources::locate(candidates.at(p.passage).chunk.text, p.quote, &s, &e))
+                at = p.passage;
+            for (qsizetype i = 0; at < 0 && i < candidates.size(); ++i)
+                if (AskSources::locate(candidates.at(i).chunk.text, p.quote, &s, &e))
+                    at = i;
+            if (at < 0) {
                 ++rejected;
                 continue;
             }
-            const SearchIndex::Chunk &c = candidates.at(p.passage).chunk;
+            const SearchIndex::Chunk &c = candidates.at(at).chunk;
             if (seen.contains({c.id, s}))
                 continue;
             seen.insert({c.id, s});

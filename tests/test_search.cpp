@@ -153,11 +153,12 @@ public:
             if (text.contains(QStringLiteral("Robotnice")))
                 break;
         }
-        QStringList words = passage.split(u' ', Qt::SkipEmptyParts).mid(0, 8);
-        const QString real = words.join(QStringLiteral("  "));
+        const QStringList words = passage.split(u' ', Qt::SkipEmptyParts);
+        const QString real = words.mid(0, 8).join(QStringLiteral("  "));
+        const QString misplaced = words.mid(1, 7).join(u' ');
         const QJsonArray quotes{QJsonObject{{"passage", number}, {"quote", real}},
                                 QJsonObject{{"passage", number}, {"quote", "Robotnice kochały swoich kierowników bezgranicznie."}},
-                                QJsonObject{{"passage", 9}, {"quote", real}}};
+                                QJsonObject{{"passage", 9}, {"quote", misplaced}}};
         const QString content = QString::fromUtf8(QJsonDocument(QJsonObject{{"quotes", quotes}}).toJson(QJsonDocument::Compact));
         return QJsonDocument(QJsonObject{{"choices", QJsonArray{QJsonObject{{"message", QJsonObject{{"content", content}}}}}}})
             .toJson(QJsonDocument::Compact);
@@ -387,8 +388,19 @@ private slots:
         QVERIFY(!AskSources::locate(passage, QStringLiteral("Robotnice mówiły ... potrzebne"), &s, &e));
         QVERIFY(!AskSources::locate(passage, QStringLiteral("dumę"), &s, &e)); // too short to be a quotation
 
+        // Chinese and Japanese have no spaces: a line break is nothing, for the model and for the search.
+        const QString mengzi = QStringLiteral("孟子曰：“水信无分于东西，\n无分于上下乎？今\n夫水：搏而跃之，可使过颡。”");
+        QVERIFY(AskSources::locate(mengzi, QStringLiteral("无分于东西，无分于上下乎？今夫水"), &s, &e));
+        QCOMPARE(mengzi.mid(s, e - s), QStringLiteral("无分于东西，\n无分于上下乎？今\n夫水"));
+        QVERIFY(AskSources::locate(mengzi, QStringLiteral("无分于东西， 无分于上下乎"), &s, &e));
+        QVERIFY(!AskSources::locate(mengzi, QStringLiteral("无分于东西，亦无分于上下乎"), &s, &e));
+        const QString asked = QString::fromUtf8(QJsonDocument(AskSources::request(QStringLiteral("?"),
+            {{mengzi, QStringLiteral("m")}, {QStringLiteral("two\nwords"), QStringLiteral("w")}})).toJson());
+        QVERIFY(asked.contains(QStringLiteral("乎？今夫水")) && asked.contains(QStringLiteral("two words")));
+
         const QJsonObject req = AskSources::request(QStringLiteral("Co dawała praca?"), {{passage, QStringLiteral("k, s. 3")}});
         QVERIFY(req.value("response_format").toObject().contains("json_schema"));
+        QCOMPARE(req.value("reasoning_format").toString(), QStringLiteral("none")); // else the answer can come back empty
         QCOMPARE(req.value("temperature").toInt(), 0);
         const QJsonObject reply{{"choices", QJsonArray{QJsonObject{{"message", QJsonObject{
             {"content", "```json\n{\"quotes\":[{\"passage\":1,\"quote\":\"dawała im dumę\"},{\"passage\":0,\"quote\":\"x\"}]}\n```"}}}}}}};
@@ -514,8 +526,10 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(answered.count(), 1, 8000);
         QCOMPARE(server.chatRequests.size(), 1);
         QVERIFY(server.chatRequests.first().contains(QStringLiteral("dawała im dumę")));
-        QCOMPARE(panel->results().size(), 1); // the made-up quotation and the wrong passage are left out
-        QVERIFY2(panel->statusText().contains(QStringLiteral("2 pointer")), qPrintable(panel->statusText()));
+        // The made-up quotation is left out; real words under a wrong number are shown where they are.
+        QCOMPARE(panel->results().size(), 2);
+        QCOMPARE(panel->results().last().chunk.id, panel->results().first().chunk.id);
+        QVERIFY2(panel->statusText().contains(QStringLiteral("1 pointer")), qPrintable(panel->statusText()));
         const QString file = readFile(dir.filePath("sources/ksiazka.txt"));
         for (const SearchPanel::Result &r : panel->results()) {
             QVERIFY(r.answer);

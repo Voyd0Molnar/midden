@@ -1,3 +1,10 @@
+midden (0.3.2-1) unstable; urgency=medium
+
+  * Ask the sources answers with real models, faster and also in Chinese
+    and Japanese.
+
+ -- re-v0 <re-v0@users.noreply.github.com>  Thu, 24 Dec 2026 00:30:00 +0100
+
 midden (0.3.1-1) unstable; urgency=medium
 
   * About MIDDEN links to the source of its version.

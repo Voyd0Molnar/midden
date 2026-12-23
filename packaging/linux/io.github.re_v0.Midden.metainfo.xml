@@ -33,6 +33,11 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.2" date="2026-12-24">
+      <description>
+        <p>Ask the sources answers with real models, faster and also in Chinese and Japanese.</p>
+      </description>
+    </release>
     <release version="0.3.1" date="2026-12-23">
       <description>
         <p>About MIDDEN links to the source of its version.</p>

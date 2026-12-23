@@ -324,7 +324,10 @@ private slots:
         for (const QString &name : examples.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
             QTemporaryDir dir;
             MainWindow w;
-            QVERIFY(w.openProject(Tools::copyExample(examples.filePath(name), dir.path(), nullptr)));
+            QString error;
+            const QString root = Tools::copyExample(examples.filePath(name), dir.path(), &error);
+            QVERIFY2(!root.isEmpty(), qPrintable(error));
+            QVERIFY(w.openProject(root));
             w.checkWork();
             QTRY_VERIFY(w.checkWindow()->againButton()->isEnabled());
             QTreeWidget *tree = w.checkWindow()->tree();
@@ -337,6 +340,31 @@ private slots:
             found += tree->topLevelItemCount();
         }
         QCOMPARE(found, 0);
+    }
+
+    // A copy that fails leaves nothing behind, so that the next try can succeed.
+    void exampleCopiedWholeOrNotAtAll()
+    {
+        QTemporaryDir from, into;
+        const QString example = from.path() + QStringLiteral("/Example");
+        QVERIFY(QDir().mkpath(example + QStringLiteral("/text")));
+        for (const char *name : {"/project.sql", "/text/one.md"}) {
+            QFile f(example + QLatin1String(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("-- x\n");
+        }
+        const QString locked = example + QStringLiteral("/text/one.md");
+        QFile::setPermissions(locked, {});
+        if (QFile f(locked); f.open(QIODevice::ReadOnly))
+            QSKIP("Files cannot be made unreadable here");
+        QString error;
+        QVERIFY(Tools::copyExample(example, into.path(), &error).isEmpty());
+        QVERIFY2(error.contains(QStringLiteral("one.md")), qPrintable(error));
+        QVERIFY(!QFileInfo::exists(into.path() + QStringLiteral("/Example")));
+        QFile::setPermissions(locked, QFile::ReadOwner | QFile::WriteOwner);
+        const QString copy = Tools::copyExample(example, into.path(), &error);
+        QVERIFY(QFileInfo::exists(copy + QStringLiteral("/project.sql")));
+        QVERIFY(QFileInfo::exists(copy + QStringLiteral("/text/one.md")));
     }
 
     void droppedFiles()

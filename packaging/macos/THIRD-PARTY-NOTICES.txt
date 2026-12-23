@@ -6,7 +6,7 @@ contains the libraries below, each under its own licence. Licence texts are in l
 all of them can be read in MIDDEN: MIDDEN > About MIDDEN > Licences.
 
 MIDDEN's own source: https://github.com/Voyd0Molnar/midden/tags - the tag with the
-version shown in About MIDDEN (v0.3.1 for 0.3.1).
+version shown in About MIDDEN (v0.3.2 for 0.3.2).
 
 Qt 6 (Core, Gui, Widgets, Pdf, PdfWidgets, Sql, Multimedia, Network, Svg, plugins and the
   Qt libraries these load)

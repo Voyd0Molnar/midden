@@ -9,6 +9,7 @@
 #include <QDirIterator>
 #include <QFileInfo>
 #include <QStandardPaths>
+#include <QThread>
 
 namespace Tools {
 
@@ -126,12 +127,25 @@ QString copyExample(const QString &example, const QString &intoDir, QString *err
                          .arg(QDir::toNativeSeparators(to));
         return {};
     }
+    // On Windows another program (a virus scanner) can hold a file for a moment.
+    const auto copyFile = [](const QString &file, const QString &target) {
+        for (int i = 0; i < 5; ++i) {
+            if (i > 0)
+                QThread::msleep(100);
+            if (QDir().mkpath(QFileInfo(target).absolutePath()) && QFile::copy(file, target))
+                return true;
+            QFile::remove(target);
+        }
+        return false;
+    };
     QDirIterator it(example, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QString file = it.next();
         const QString target = to + u'/' + QDir(example).relativeFilePath(file);
-        QFile::remove(target);
-        if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(file, target)) {
+        if (!copyFile(file, target)) {
+            // Half an example would stand in the way of the next try, or open as a whole one.
+            // The folder was not there before, so all in it is ours.
+            QDir(to).removeRecursively();
             if (error)
                 *error = QCoreApplication::translate("Tools", "Could not copy %1.").arg(QDir::toNativeSeparators(target));
             return {};

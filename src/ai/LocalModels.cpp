@@ -14,10 +14,53 @@
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTcpServer>
-#include <QThread>
 #include <QTimer>
 
+#if defined(Q_OS_LINUX)
+#include <csignal>
+#include <sys/prctl.h>
+#elif defined(Q_OS_FREEBSD)
+#include <csignal>
+#include <sys/procctl.h>
+#elif defined(Q_OS_WIN)
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace {
+// A model takes gigabytes of memory: its server must not outlive MIDDEN when MIDDEN is killed
+// or crashes. (macOS has no such call; there only a normal exit stops the server.)
+void endWithUs(QProcess *process)
+{
+#if defined(Q_OS_LINUX)
+    process->setChildProcessModifier([] { prctl(PR_SET_PDEATHSIG, SIGTERM); });
+#elif defined(Q_OS_FREEBSD)
+    process->setChildProcessModifier([] {
+        int signal = SIGTERM;
+        procctl(P_PID, 0, PROC_PDEATHSIG_CTL, &signal);
+    });
+#elif defined(Q_OS_WIN)
+    // Windows closes the job with our last handle to it and ends what is inside.
+    static const HANDLE job = [] {
+        const HANDLE j = CreateJobObjectW(nullptr, nullptr);
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = {};
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (j)
+            SetInformationJobObject(j, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+        return j;
+    }();
+    QObject::connect(process, &QProcess::started, process, [process] {
+        const HANDLE h = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, FALSE, DWORD(process->processId()));
+        if (h && job)
+            AssignProcessToJobObject(job, h);
+        if (h)
+            CloseHandle(h);
+    });
+#else
+    Q_UNUSED(process)
+#endif
+}
+
 const char *settingKey(LocalModels::Role role)
 {
     return role == LocalModels::Embedding ? "ai/embeddingModel" : "ai/chatModel";
@@ -221,8 +264,9 @@ void LocalModels::withServer(Role role, const std::function<void(const QString &
     s.waiting = {then};
     const Model m = model(wanted);
     QStringList args = {QStringLiteral("-m"), modelPath(m), QStringLiteral("--host"), QStringLiteral("127.0.0.1"),
-                        QStringLiteral("--port"), QString::number(s.port), QStringLiteral("--threads"),
-                        QString::number(qMax(1, QThread::idealThreadCount() - 1))};
+                        QStringLiteral("--port"), QString::number(s.port)};
+    // No --threads: llama.cpp takes one for each core by itself. With one for almost every
+    // hardware thread the answer nearly stops as soon as other programs are busy too.
     if (role == Embedding)
         args << QStringLiteral("--embedding") << QStringLiteral("-c") << QStringLiteral("4096") << QStringLiteral("-b")
              << QStringLiteral("2048") << QStringLiteral("-ub") << QStringLiteral("2048");
@@ -230,6 +274,7 @@ void LocalModels::withServer(Role role, const std::function<void(const QString &
         args << QStringLiteral("-c") << QStringLiteral("8192") << QStringLiteral("--jinja");
     s.process = new QProcess(this);
     s.process->setProcessChannelMode(QProcess::MergedChannels);
+    endWithUs(s.process);
     QProcess *proc = s.process;
     connect(proc, &QProcess::finished, this, [this, role, proc](int code) {
         auto it = m_servers.find(role);

@@ -4,7 +4,7 @@
 %global microtex_commit 0e3707f6dafebb121d98b53c64364d16fefe481d
 
 Name:           midden
-Version:        0.3.1
+Version:        0.3.2
 Release:        1%{?dist}
 Summary:        Writing environment for the humanities
 
@@ -82,6 +82,9 @@ export QT_QPA_PLATFORM=offscreen MIDDEN_MUTE=1
 %{_metainfodir}/io.github.re_v0.Midden.metainfo.xml
 
 %changelog
+* Thu Dec 24 2026 re-v0 - 0.3.2-1
+- Ask the sources answers with real models, faster and also in Chinese and Japanese
+
 * Wed Dec 23 2026 re-v0 - 0.3.1-1
 - About MIDDEN links to the source of its version
 

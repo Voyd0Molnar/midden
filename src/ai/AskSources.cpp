@@ -18,6 +18,27 @@ QChar unify(QChar c)
     }
 }
 
+// Chinese and Japanese signs, with their punctuation: written without spaces, so a line
+// break between them stands for nothing.
+bool isWide(QChar c)
+{
+    const ushort u = c.unicode();
+    return (u >= 0x3000 && u <= 0x30ff) || (u >= 0x3400 && u <= 0x9fff) || (u >= 0xf900 && u <= 0xfaff)
+           || (u >= 0xff00 && u <= 0xffef);
+}
+
+// A passage on one line, as the model reads it.
+QString oneLine(const QString &text)
+{
+    const QString s = text.simplified();
+    QString out;
+    out.reserve(s.size());
+    for (qsizetype i = 0; i < s.size(); ++i)
+        if (s.at(i) != u' ' || !isWide(s.at(i - 1)) || !isWide(s.at(i + 1))) // never first or last
+            out += s.at(i);
+    return out;
+}
+
 // The text without the differences that do not count, and where each of its characters came from.
 QString normalise(const QString &text, QList<int> *origin)
 {
@@ -41,7 +62,12 @@ QString normalise(const QString &text, QList<int> *origin)
         if (c == QChar(0x00ad))
             continue;
         if (c.isSpace()) {
-            if (!out.isEmpty() && out.back() == u' ')
+            if (!out.isEmpty() && (out.back() == u' ' || isWide(out.back())))
+                continue;
+            int next = i + 1;
+            while (next < n && text.at(next).isSpace())
+                ++next;
+            if (next < n && isWide(text.at(next)))
                 continue;
             out += u' ';
             if (origin)
@@ -69,7 +95,7 @@ QJsonObject request(const QString &question, const QList<Passage> &passages)
 {
     QString list;
     for (int i = 0; i < passages.size(); ++i)
-        list += QStringLiteral("[%1] (%2)\n%3\n\n").arg(i + 1).arg(passages.at(i).label, passages.at(i).text.simplified());
+        list += QStringLiteral("[%1] (%2)\n%3\n\n").arg(i + 1).arg(passages.at(i).label, oneLine(passages.at(i).text));
     const QString system = QStringLiteral(
         "You help a researcher find evidence in their own sources. You receive numbered passages and a question. "
         "Answer only by pointing at passages: for each passage that helps to answer the question, copy the exact "
@@ -96,6 +122,9 @@ QJsonObject request(const QString &question, const QList<Passage> &passages)
                     QJsonObject{{QStringLiteral("role"), QStringLiteral("user")}, {QStringLiteral("content"), user}}}},
         {QStringLiteral("temperature"), 0},
         {QStringLiteral("max_tokens"), 900},
+        // Without this llama-server lets some models think aloud before the shape below
+        // applies: all the tokens go there and the answer comes back empty.
+        {QStringLiteral("reasoning_format"), QStringLiteral("none")},
         {QStringLiteral("response_format"),
          QJsonObject{{QStringLiteral("type"), QStringLiteral("json_schema")},
                      {QStringLiteral("json_schema"),

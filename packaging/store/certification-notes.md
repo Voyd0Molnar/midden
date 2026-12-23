@@ -71,9 +71,10 @@ certification on the Packages page.
 
 ## Certification kit
 
-`tools\windows\run-wack.ps1` on the test-signed package 0.2.0.0 (22 December 2026):
+`tools\windows\run-wack.ps1` on the test-signed package 0.3.2.0 (24 December 2026):
 overall PASS. The one optional test that reports is "Blocked executables":
-Qt's libraries, the Windows platform plugin and pandoc can start processes
+Qt's libraries (with the software OpenGL one), the Windows platform plugin and
+pandoc can start processes
 (CreateProcessW, ShellExecute), which MIDDEN does to run pandoc and the
 optional programs above; the two hits in avcodec-61.dll and
 d3dcompiler_47.dll are byte sequences, not calls.

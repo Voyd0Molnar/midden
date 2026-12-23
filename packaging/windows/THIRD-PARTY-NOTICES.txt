@@ -7,7 +7,7 @@ texts are in licenses\; the exact versions of the vcpkg libraries are listed in
 licenses\vcpkg-versions.txt.
 
 MIDDEN's own source: https://github.com/Voyd0Molnar/midden/tags - the tag with the
-version shown in Help > About MIDDEN (v0.3.1 for 0.3.1).
+version shown in Help > About MIDDEN (v0.3.2 for 0.3.2).
 
 Qt 6.8.3 (Core, Gui, Widgets, Pdf, PdfWidgets, Sql, Multimedia, Network, Svg, plugins)
   Licence: GNU LGPL 3.0 (licenses\LGPL-3.0-only.txt, with the GNU GPL 3.0 it refers to in
