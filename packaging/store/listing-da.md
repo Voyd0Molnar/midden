@@ -6,29 +6,43 @@ MIDDEN
 
 ## Kort beskrivelse
 
-Fra kilder og interviews til en færdig opgave, hvor hvert citat kan efterprøves. Et skrivemiljø til humaniora, der holder kilder, koder og konklusioner ved siden af teksten, på din egen computer.
+Du skriver, og dine kilder, interviews og noter er i samme vindue. MIDDEN holder styr på, hvilken side hvert citat kommer fra, på din egen computer, uden konto og uden sky.
 
 ## Beskrivelse
 
-MIDDEN er et skrivemiljø til specialer, afhandlinger, artikler og bøger inden for humaniora og samfundsvidenskab. Det samler alt, hvad et langt forskningsarbejde kræver, i ét vindue: kapitlerne du skriver, kilderne du citerer, interviewene du transskriberer, passagerne du koder, og konklusionerne du drager af dem. Transskription af interviews kræver whisper.cpp, et separat gratis program, som MIDDEN tilbyder at hente.
+MIDDEN (Margins, Interviews, Drafts, Data, Evidence, Notes) er et lokalt arbejdsrum til akademiske tekster, artikler, interviews og bøger inden for humaniora og samfundsvidenskab. Det samler teksteditor, PDF-læser, transskription af interviews, kvalitativ kodning og litteraturliste i ét vindue. Det virker offline og respekterer dine filer. Transskription kræver whisper.cpp, et separat gratis program, som MIDDEN henter, hvis du siger ja.
 
-Skriv i almindelig Markdown med en forhåndsvisning ved siden af teksten. Citér en kilde som [@nøgle, s. 45], og MIDDEN husker den trykte side: Ctrl+klik på citatet åbner PDF'en på den side. Markér ord i en kilde eller et interview, og tryk Ctrl+K for at kode dem eller Ctrl+L for at gøre dem til belæg for en konklusion. Kortet viser, hvordan noter, kilder og konklusioner hænger sammen, og peger på en konklusion uden belæg eller to, der modsiger hinanden.
+Navnet kommer fra arkæologien: en midden er en affaldsdynge, der er vokset gennem århundreder, og stedet, hvor de bedste fund dukker op.
 
-Du citerer med et højreklik: markér ord i en kilde, og sæt dem ind i teksten med sidetallet på plads, eller markér et citat i din tekst, og lad MIDDEN finde siden i dine kilder. Henvisninger og links fuldføres, mens du skriver, og stavningen kontrolleres med ordbøgerne i Windows på tekstens sprog, hvis Windows har det.
+DET GØR DEN I PRAKSIS
 
-Når et kapitel er færdigt, eksporterer du hele værket til DOCX eller ODT: citaterne får sidetal, litteraturlisten sættes op i din citatstil, og formler forbliver redigerbare. Send det til din vejleder, og når det kommer tilbage med kommentarer og registrerede ændringer, læser MIDDEN dem ind og viser hver bemærkning ved dens sted i teksten.
+• Skrivning med forhåndsvisning. Skriv i ren tekst eller Markdown (med vi-tilstand, hvis du vil). Den færdige tekst står ved siden af, også formler og LaTeX-diagrammer som syntakstræer eller logiske beviser.
 
-Kontrollér hele arbejdet, før du afleverer: MIDDEN viser citater med forkert sidetal, ord, der ikke står i den citerede kilde, henvisninger, der mangler i litteraturlisten, og links, der ikke fører nogen steder hen.
+• Citater og kilder. Hent PDF'er ind (også scannede) samt ODT-, DOCX- og RTF-dokumenter, og citér fra Zotero. Ctrl+klik på en henvisning åbner kilden på netop den side, du citerer. Kan du ikke huske, hvor et citat er fra? Markér det, og søg i alle projektets kilder.
 
-Alt forbliver dit. Et projekt er en almindelig mappe med tekstfiler, PDF'er og en BibTeX-litteraturliste, som du kan tage backup af, synkronisere og åbne med andre programmer. Ingen konto, ingen sky og ingen telemetri; MIDDEN virker uden internet.
+• Interviews. Slip en optagelse på vinduet, og den bliver til tekst, helt og holdent på din computer. Ret transskriptionen med afspilleren ved hånden, kod passager, og henvis til det præcise minut. Listen over rigtige navne og pseudonymer ligger i en separat, privat fil.
 
-Medfølger: pandoc til eksport. Valgfrit, hvis du installerer dem: LibreOffice (import af ODT, DOCX og RTF som kilder), Tesseract (læsning af scannede PDF'er), llama.cpp (søgning efter betydning og spørgsmål til dine kilder med lokale modeller).
+• Noter og argumenter. Forbind noterne med links, og knyt passager fra kilder og interviews til dine konklusioner. Kortet viser, hvilke påstande der ikke har noget bag sig, og hvilke der modsiger hinanden.
 
-Slip en interviewoptagelse på vinduet, og den bliver transskriberet på din computer. Det kræver whisper.cpp, et separat open source-program, og en talemodel: første gang tilbyder MIDDEN at hente begge dele (cirka 580 MB).
+• Arbejde med rettelser. Åbn den DOCX-fil, din vejleder eller bedømmer har sendt tilbage. Hver bemærkning fører til sit sted i teksten: kryds den af, eller indfør en foreslået ændring med ét klik.
+
+• Et sidste tjek, så eksport. MIDDEN gennemgår hele arbejdet og peger på forkerte sidetal, ændrede citater og huller i litteraturlisten. Eksportér til DOCX eller ODT med henvisninger og litteraturliste i den stil, du vælger.
+
+• Søg i og spørg dine kilder. Søg i noter, PDF'er og interviews på én gang; et ords andre bøjninger findes også. Du kan også stille dit eget materiale et spørgsmål gennem en lokal model. MIDDEN viser ikke opdigtede citater: modellen peger kun på passager, og du ser kun det, der virkelig står i dine filer.
+
+• Versionshistorik. Gem arbejdets etaper, sammenlign versioner afsnit for afsnit, og prøv trygt en anden variant af et kapitel.
+
+EKSTRA, HVIS DU FÅR BRUG FOR DET
+
+Disse gratis programmer installerer du selv: LibreOffice (kilder i ODT, DOCX og RTF), Tesseract (scanninger), llama.cpp (spørgsmål til kilderne og søgning efter betydning), Tectonic eller en anden LaTeX (diagrammer). Pandoc til eksport følger med. Talemodellen og whisper.cpp fylder cirka 580 MB at hente.
+
+DINE FILER OG LICENSEN
+
+Alt ligger i en almindelig mappe på din disk. Flyt projektet, eller hold op med at bruge programmet, når du vil, uden at miste noget. Ingen telemetri, ingen konto, ingen sky.
 
 Brugerfladen findes på dansk, engelsk, polsk, russisk, kinesisk (forenklet) og japansk.
 
-MIDDEN er open source under Mozilla Public License 2.0, og kildekoden ligger på GitHub. Når du køber programmet her, støtter du udviklingen og får signerede, automatiske opdateringer.
+MIDDEN er fri software under MPL 2.0. Når du køber programmet her, støtter du det videre arbejde og får automatiske opdateringer.
 
 ## Nyheder i denne version
 

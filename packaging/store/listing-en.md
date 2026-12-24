@@ -6,29 +6,43 @@ MIDDEN
 
 ## Short description
 
-From sources and interviews to a finished thesis, with every quotation traceable. A writing environment for the humanities that keeps your sources, codes and conclusions beside your text, on your own computer.
+You write, and your sources, interviews and notes are in the same window. MIDDEN keeps track of which page each quotation comes from, on your own computer, with no account and no cloud.
 
 ## Description
 
-MIDDEN is a writing environment for theses, articles and books in the humanities and social sciences. It keeps everything a long piece of research needs in one window: the chapters you write, the sources you quote, the interviews you transcribe, the passages you code, and the conclusions you draw from them. Transcribing interviews needs whisper.cpp, a separate free program that MIDDEN offers to download.
+MIDDEN (Margins, Interviews, Drafts, Data, Evidence, Notes) is a local workspace for academic texts, articles, interviews and books in the humanities and social sciences. It puts a text editor, a PDF reader, interview transcription, qualitative coding and your bibliography in one window. It works offline and leaves your files yours. Transcription needs whisper.cpp, a separate free program that MIDDEN downloads if you say yes.
 
-Write in plain Markdown, with a live preview beside the text. Quote a source as [@key, p. 45] and MIDDEN remembers the printed page: Ctrl+click the quotation and the PDF opens at that page. Select words in a source or an interview, press Ctrl+K to code them or Ctrl+L to make them evidence for a conclusion. The map shows how your notes, sources and conclusions connect, and points out a conclusion with no evidence behind it or two that contradict each other.
+The name comes from archaeology: a midden is a rubbish heap built up over centuries, and the place where the best finds turn up.
 
-Quoting takes a right click: select words in a source and put them in your text with the page already filled in, or select a quotation in your text and let MIDDEN find its page in your sources. Citations and links are completed as you type, and spelling is checked with the dictionaries of Windows, in the language of your text where Windows has one.
+WHAT IT DOES IN PRACTICE
 
-When a chapter is ready, export the whole work to DOCX or ODT: quotations get their page numbers, the bibliography is added in your citation style, and mathematics stays editable. Send it to your supervisor, and when it comes back with comments and tracked changes, MIDDEN reads them back and lists every remark next to its place in your text.
+• Writing with a live preview. Write in plain text or Markdown (with an optional vi mode). The finished page is beside it, with mathematics and LaTeX diagrams such as syntax trees or logical proofs.
 
-Before you hand it in, check the whole work: MIDDEN lists quotations cited with the wrong page, words that are not in the cited source, citations missing from the bibliography and links that lead nowhere.
+• Quotations and sources. Bring in PDFs (scans too), ODT, DOCX and RTF documents, and cite from Zotero. Ctrl+click a citation and the source opens at the very page you cite. Can't remember where a passage came from? Select it and search all the sources in your project.
 
-Everything stays yours. A project is an ordinary folder of text files, PDFs and a BibTeX bibliography, which you can back up, sync and open with other programs. There is no account, no cloud and no telemetry; MIDDEN works offline.
+• Interviews. Drop a recording on the window and it turns into text, entirely on your computer. Correct the transcript with the player at hand, code passages and cite the exact minute. The list of real names and pseudonyms stays in a separate private file.
 
-Included: pandoc for export. Optional, if you install them: LibreOffice (import ODT, DOCX and RTF as sources), Tesseract (read scanned PDFs), llama.cpp (search by meaning and questions to your sources, with local models).
+• Notes and arguments. Link your notes, and attach passages from sources and interviews to your conclusions. The map shows which claims have nothing behind them and which contradict each other.
 
-Drop a recording of an interview on the window and it is transcribed, on your computer. This needs whisper.cpp, a separate open-source program, and a speech model: the first time, MIDDEN offers to download both (about 580 MB).
+• Working with reviews. Open the DOCX your supervisor or reviewer sent back. Each remark leads to its place in the text: tick it off, or apply a suggested change with one click.
+
+• A last check, then export. MIDDEN goes through the whole work and points out wrong page numbers, altered quotations and gaps in the bibliography. Export to DOCX or ODT, with citations and bibliography in the style you choose.
+
+• Searching and asking your sources. Search notes, PDFs and interviews at once; different forms of a word are found too. You can also put a question to your own material through a local model. MIDDEN does not show made-up quotations: the model only points at passages, and what you see is only what is really in your files.
+
+• Version history. Save the stages of your work, compare versions paragraph by paragraph, and safely try another variant of a chapter.
+
+EXTRAS, IF YOU NEED THEM
+
+You install these free programs separately: LibreOffice (ODT, DOCX and RTF sources), Tesseract (scans), llama.cpp (questions to your sources and search by meaning), Tectonic or another LaTeX (diagrams). Pandoc, for export, is included. The speech model with whisper.cpp is a download of about 580 MB.
+
+YOUR FILES AND THE LICENCE
+
+Everything sits in an ordinary folder on your disk. Move the project or stop using the program whenever you like, and you lose nothing. No telemetry, no account, no cloud.
 
 The interface is in English, Polish, Russian, Danish, Chinese (Simplified) and Japanese.
 
-MIDDEN is open source, under the Mozilla Public License 2.0, and its source is on GitHub. Buying it here supports its development and gives you signed, automatic updates.
+MIDDEN is open-source software under the MPL 2.0. Buying it here supports further work and gives you automatic updates.
 
 ## What's new in this version
 

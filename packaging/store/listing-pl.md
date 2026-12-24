@@ -6,29 +6,43 @@ MIDDEN
 
 ## Krótki opis
 
-Od źródeł i wywiadów do gotowej pracy, z każdym cytatem do sprawdzenia. Środowisko pisania dla humanistów, w którym źródła, kody i wnioski są obok tekstu, na Twoim komputerze.
+Piszesz pracę, a źródła, wywiady i notatki masz w tym samym oknie. MIDDEN pilnuje, z której strony jest który cytat, i działa na Twoim komputerze, bez konta i bez chmury.
 
 ## Opis
 
-MIDDEN to środowisko do pisania prac dyplomowych, artykułów i książek z humanistyki i nauk społecznych. W jednym oknie trzyma wszystko, czego potrzebuje długa praca badawcza: rozdziały, które piszesz, źródła, które cytujesz, wywiady, które przepisujesz, fragmenty, które kodujesz, i wnioski, które z nich wyciągasz. Do przepisywania wywiadów potrzebny jest whisper.cpp, osobny bezpłatny program, którego pobranie MIDDEN proponuje.
+MIDDEN (Margins, Interviews, Drafts, Data, Evidence, Notes) to lokalne środowisko do pracy nad tekstami naukowymi, artykułami, wywiadami i książkami w humanistyce oraz naukach społecznych. Łączy edytor tekstu, przeglądarkę PDF, transkrypcję wywiadów, kodowanie jakościowe i bibliografię w jednym oknie. Działa offline i z poszanowaniem Twoich plików. Transkrypcja wymaga whisper.cpp, osobnego darmowego programu, który MIDDEN pobierze za Twoją zgodą.
 
-Piszesz w zwykłym Markdownie, z podglądem obok tekstu. Cytujesz źródło jako [@klucz, s. 45], a MIDDEN pamięta stronę z druku: Ctrl+klik w cytat otwiera PDF na tej stronie. Zaznaczasz słowa w źródle albo w wywiadzie i naciskasz Ctrl+K, żeby je zakodować, albo Ctrl+L, żeby stały się dowodem do wniosku. Mapa pokazuje, jak łączą się notatki, źródła i wnioski, i wskazuje wniosek bez dowodów albo dwa, które sobie przeczą.
+Nazwa pochodzi z archeologii i oznacza nawarstwione przez wieki śmietnisko: miejsce, z którego wyciąga się najciekawsze znaleziska.
 
-Do cytowania wystarczy prawy klik: zaznacz słowa w źródle i wstaw je do tekstu razem z numerem strony albo zaznacz cytat w swoim tekście, a MIDDEN znajdzie jego stronę w źródłach. Cytowania i odnośniki podpowiadają się przy pisaniu, a pisownię sprawdzają słowniki systemu Windows, w języku tekstu, jeśli Windows go ma.
+CO ROBI W PRAKTYCE
 
-Gdy rozdział jest gotowy, eksportujesz całą pracę do DOCX albo ODT: cytaty dostają numery stron, bibliografia pojawia się w wybranym stylu cytowania, a wzory zostają edytowalne. Wysyłasz ją promotorowi, a gdy wróci z komentarzami i śledzonymi zmianami, MIDDEN je wczytuje i pokazuje każdą uwagę przy jej miejscu w tekście.
+• Pisanie i podgląd na żywo. Piszesz w czystym tekście lub Markdownie (z opcjonalnym trybem vi). Obok masz gotowy podgląd, także wzorów matematycznych i schematów LaTeX, np. drzew składniowych czy dowodów logicznych.
 
-Zanim oddasz pracę, sprawdź ją całą: MIDDEN wymieni cytaty z błędną stroną, słowa, których nie ma w cytowanym źródle, cytowania spoza bibliografii i odnośniki donikąd.
+• Cytaty i źródła. Wczytujesz PDF-y (także skany), dokumenty ODT, DOCX i RTF, łączysz się z Zotero. Ctrl+klik na odsyłacz otwiera źródło dokładnie na cytowanej stronie. Nie pamiętasz, skąd jest fragment? Zaznacz go i wyszukaj we wszystkich źródłach projektu.
 
-Wszystko zostaje Twoje. Projekt to zwykły folder z plikami tekstowymi, PDF-ami i bibliografią BibTeX, który możesz archiwizować, synchronizować i otwierać innymi programami. Nie ma konta, chmury ani telemetrii; MIDDEN działa bez internetu.
+• Wywiady. Przeciągnij nagranie do okna, a zamieni się w tekst, w całości na Twoim komputerze. Transkrypt poprawiasz z odtwarzaczem pod ręką, oznaczasz fragmenty kodami i cytujesz konkretne minuty. Lista prawdziwych nazwisk i pseudonimów leży w osobnym, prywatnym pliku.
 
-W zestawie: pandoc do eksportu. Opcjonalnie, jeśli je zainstalujesz: LibreOffice (import ODT, DOCX i RTF jako źródeł), Tesseract (odczyt skanów PDF), llama.cpp (wyszukiwanie po znaczeniu i pytania do źródeł z lokalnymi modelami).
+• Notatki i argumentacja. Łączysz notatki linkami, a fragmenty źródeł i wywiadów podpinasz pod wnioski. Mapa pokazuje, które tezy nie mają pokrycia w materiale, a które sobie przeczą.
 
-Upuść nagranie wywiadu na okno, a zamieni się w tekst, na Twoim komputerze. Potrzebny jest do tego whisper.cpp, osobny program open source, i model mowy: za pierwszym razem MIDDEN proponuje pobranie obu (około 580 MB).
+• Praca z recenzjami. Wczytaj plik DOCX odesłany przez promotora lub recenzenta. Każda uwaga prowadzi do swojego miejsca w tekście: odhaczasz ją, a sugerowaną poprawkę wprowadzasz jednym kliknięciem.
+
+• Kontrola przed oddaniem i eksport. MIDDEN sprawdza całą pracę: wskazuje błędne numery stron, przekręcone cytaty i braki w bibliografii. Gotowy tekst eksportujesz do DOCX lub ODT, z odsyłaczami i bibliografią w wybranym stylu.
+
+• Szukanie i pytania do źródeł. Program przeszukuje notatki, PDF-y i wywiady, uwzględniając polską odmianę wyrazów. Możesz też zadać pytanie własnym materiałom przez lokalny model. MIDDEN nie pokazuje zmyślonych cytatów: model tylko wskazuje fragmenty, a na ekran trafia wyłącznie to, co naprawdę jest w Twoich plikach.
+
+• Historia wersji. Zapisujesz kolejne etapy pracy, porównujesz wersje akapit po akapicie i bezpiecznie próbujesz innych wariantów rozdziału.
+
+DODATKI, JEŚLI ICH POTRZEBUJESZ
+
+Te darmowe programy instalujesz osobno: LibreOffice (źródła w ODT, DOCX i RTF), Tesseract (skany), llama.cpp (pytania do źródeł i szukanie po znaczeniu), Tectonic lub inny LaTeX (schematy). Pandoc do eksportu jest w zestawie. Model mowy z whisper.cpp to około 580 MB do pobrania.
+
+TWOJE PLIKI I LICENCJA
+
+Wszystko leży w zwykłym folderze na dysku. W dowolnej chwili możesz przenieść projekt albo zrezygnować z programu i niczego nie tracisz. Nie ma telemetrii, konta ani chmury.
 
 Interfejs jest po polsku, angielsku, rosyjsku, duńsku, chińsku (uproszczonym) i japońsku.
 
-MIDDEN ma otwarty kod na licencji Mozilla Public License 2.0, dostępny na GitHubie. Kupując go tutaj, wspierasz rozwój programu i dostajesz podpisane, automatyczne aktualizacje.
+MIDDEN jest wolnym oprogramowaniem na licencji MPL 2.0. Zakup w tym miejscu wspiera dalszy rozwój i daje automatyczne aktualizacje.
 
 ## Co nowego w tej wersji
 
