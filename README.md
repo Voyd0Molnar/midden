@@ -3,6 +3,9 @@
 **M**argins, **I**nterviews, **D**rafts, **D**ata, **E**vidence, **N**otes —
 a local-first writing environment for the humanities.
 
+**Get it:** [Microsoft Store](https://apps.microsoft.com/detail/9P4XW3K04D5S) (Windows) ·
+[Releases](https://github.com/Voyd0Molnar/midden/releases/latest) (Linux, macOS)
+
 Stage 1 (this release):
 
 - a project is a plain folder: `text/` (your .md and .txt files), `sources/`, `export/`;
@@ -215,7 +218,7 @@ macOS, built and tested by `.github/workflows/build.yml` on GitHub:
 `SHA256SUMS` lists every file's checksum; each file has a detached signature (`.sig`) by the
 key `8E5BE1576DAA07CFFBE4FE66BCFC9EF7CA9E68B7`: `gpg --verify <file>.sig <file>`.
 
-Windows: MIDDEN is in the Microsoft Store; the recipe is in this repository
+Windows: MIDDEN is in the [Microsoft Store](https://apps.microsoft.com/detail/9P4XW3K04D5S); the recipe is in this repository
 (`tools/windows/`), but no Windows build is published here.
 
 MIDDEN collects nothing: see the [privacy policy](docs/privacy.md).
