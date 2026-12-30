@@ -6,6 +6,23 @@ a local-first writing environment for the humanities.
 **Get it:** [Microsoft Store](https://apps.microsoft.com/detail/9P4XW3K04D5S) (Windows) ·
 [Releases](https://github.com/Voyd0Molnar/midden/releases/latest) (Linux, macOS)
 
+<img src="docs/screenshots/start.png" alt="The start page: the way from a source to a finished text">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/source.png" alt="A quotation in the text and its page in the PDF"><br>Ctrl+click a citation: the source opens at the page.</td>
+<td width="50%"><img src="docs/screenshots/menu.png" alt="The right-click menu on a selected quotation"><br>Select a quotation, and MIDDEN finds its page.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/conclusions.png" alt="A conclusion with its evidence and relations"><br>Conclusions with the passages behind them.</td>
+<td width="50%"><img src="docs/screenshots/map.png" alt="The map of notes, sources and conclusions"><br>The map: what is connected, and what still needs evidence.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/search.png" alt="Search results from sources and conclusions"><br>Search the sources, interviews and chapters at once.</td>
+<td width="50%"><img src="docs/screenshots/dark.png" alt="The writing pane and the preview in a dark theme"><br>One of the 20 themes, for long evenings.</td>
+</tr>
+</table>
+
 Stage 1 (this release):
 
 - a project is a plain folder: `text/` (your .md and .txt files), `sources/`, `export/`;
